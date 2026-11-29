@@ -1,4 +1,4 @@
-# GPU Courses Built From Live Job Postings, Sans GPU
+# gpu ed, sans gpu!
 
 Complete curricula for four GPU engineering jobs — **inference, kernels, post-training, infrastructure** — whose hands-on labs run on a **simulated data-center GPU** instead of real silicon.
 
