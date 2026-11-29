@@ -1,0 +1,988 @@
+{
+  "id": "llm-post-training-engineer",
+  "platform": "simulated-gpu",
+  "hardware": {
+    "class": "data-center GPU",
+    "simulated": true,
+    "simulator": "under evaluation",
+    "gpus_per_lab": [
+      1,
+      2
+    ],
+    "note": "Labs run on a simulated data-center GPU in the lab pod; they count instructions and bytes exactly and time nothing on real hardware. Which simulator backs the labs is an open research question under active evaluation."
+  },
+  "name": "LLM Post-Training Engineering",
+  "description": "Fine-tune a small language model, then train it further with reinforcement learning on a simulated GPU, and prove on held-out data whether each step helped.",
+  "total_courses": 16,
+  "total_chapters": 62,
+  "responsibilities": [
+    "Prepare training data that a fine-tuning run can trust",
+    "Fine-tune a small pretrained language model in full and with LoRA adapters",
+    "Train a language model from rewards with policy-gradient RL, from REINFORCE to GRPO",
+    "Train from preferences and a teacher model with DPO and distillation",
+    "Build graders and rewards that score answers without being fooled",
+    "Collect rollouts and train on them including multi-turn ones",
+    "Prove the model improved on held-out data and catch what got worse",
+    "Account for a training run's memory and cut it while the results stay right",
+    "Track, debug and hand over a run so another engineer can repeat it",
+    "Spread training across two GPUs by moving gradients and weights with MoRI"
+  ],
+  "ship": [
+    {
+      "title": "Prepare training data",
+      "context": "that a fine-tuning run can trust",
+      "learn": [
+        "Turn prompt and response pairs into JSONL, apply a chat template and build a loss mask",
+        "Clean and deduplicate examples, then split training from held-out data with no overlap",
+        "Batch by length or pack sequences, and show the loss matches running each example alone"
+      ],
+      "backed_by": [
+        [
+          "first-fine-tune 1.1 lab 1",
+          "first-fine-tune 1.4 lab 1",
+          "first-fine-tune 1.4 lab 2"
+        ],
+        [
+          "first-fine-tune 1.2 lab 1",
+          "first-fine-tune 1.3 lab 1"
+        ],
+        [
+          "first-fine-tune 1.5 lab 1",
+          "first-fine-tune 1.6 lab 1",
+          "fine-tuning-in-practice 3.7 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Fine-tune a small pretrained language model",
+      "context": "in full and with LoRA adapters",
+      "learn": [
+        "Run supervised fine-tuning end to end and stop when held-out loss starts to rise",
+        "Add LoRA adapters to named layers of a frozen model and compare adapter ranks and targets",
+        "Merge a trained adapter into the base weights and check that the outputs still match"
+      ],
+      "backed_by": [
+        [
+          "first-fine-tune 2.3 lab 1",
+          "fine-tuning-in-practice 1.1 lab 2",
+          "fine-tuning-in-practice 1.2 lab 2"
+        ],
+        [
+          "fine-tuning-in-practice 1.5 lab 2",
+          "fine-tuning-in-practice 1.6 lab 1",
+          "fine-tuning-in-practice 1.7 lab 2",
+          "fine-tuning-in-practice 1.9 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 1.8 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Train a language model from rewards",
+      "context": "with policy-gradient RL, from REINFORCE to GRPO",
+      "learn": [
+        "Implement REINFORCE on a small policy, then add a baseline, importance ratios and clipping",
+        "Build the GRPO loss from group-scored answers, a clipped ratio and a KL penalty to a reference",
+        "Run GRPO on a fine-tuned model over three seeds and judge the gain with a paired confidence interval"
+      ],
+      "backed_by": [
+        [
+          "reinforcement-learning-for-llms 3.2 lab 1",
+          "reinforcement-learning-for-llms 3.4 lab 1",
+          "reinforcement-learning-for-llms 4.2 lab 1",
+          "reinforcement-learning-for-llms 4.6 lab 1"
+        ],
+        [
+          "reinforcement-learning-for-llms 5.3 lab 1",
+          "reinforcement-learning-for-llms 6.5 lab 1",
+          "reinforcement-learning-for-llms 6.7 lab 1",
+          "reinforcement-learning-for-llms 6.7 lab 2"
+        ],
+        [
+          "reinforcement-learning-for-llms 10.4 lab 1",
+          "reinforcement-learning-for-llms 10.4 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Train from preferences and a teacher model",
+      "context": "with DPO and distillation",
+      "learn": [
+        "Build chosen and rejected replies, train with the DPO loss against a frozen reference, and raise the margin",
+        "Train a student on forward KL from a frozen teacher until its held-out KL to the teacher falls",
+        "Train a student on reverse KL over its own replies, and pick the method each kind of data needs"
+      ],
+      "backed_by": [
+        [
+          "reinforcement-learning-for-llms 6.6 lab 1"
+        ],
+        [
+          "reinforcement-learning-for-llms 6.10 lab 1"
+        ],
+        [
+          "reinforcement-learning-for-llms 6.10 lab 2",
+          "reinforcement-learning-for-llms 3.6 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Build graders and rewards",
+      "context": "that score answers without being fooled",
+      "learn": [
+        "Write verifiers that extract a final answer and accept equal values such as 1/2 and 0.5",
+        "Compose a reward from correctness, format and length, and give truncated answers zero",
+        "Find answers that earn reward without solving the task and change the reward to stop them"
+      ],
+      "backed_by": [
+        [
+          "reinforcement-learning-for-llms 7.1 lab 1",
+          "reinforcement-learning-for-llms 7.1 lab 2",
+          "reinforcement-learning-for-llms 7.2 lab 1",
+          "reinforcement-learning-for-llms 7.2 lab 2"
+        ],
+        [
+          "reinforcement-learning-for-llms 7.4 lab 1",
+          "reinforcement-learning-for-llms 7.5 lab 1",
+          "reinforcement-learning-for-llms 7.6 lab 1"
+        ],
+        [
+          "reinforcement-learning-for-llms 7.7 lab 1",
+          "reinforcement-learning-for-llms 7.7 lab 2",
+          "reinforcement-learning-for-llms 9.1 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Collect rollouts and train on them",
+      "context": "including multi-turn ones",
+      "learn": [
+        "Record each answer's tokens, logprobs and reward, and find saved records whose logprobs are wrong",
+        "Measure the logprob gap between rollout and trainer from stale or FP8 weights, then close it",
+        "Let an environment reply between turns, mask the loss to the model's own tokens, and train with GRPO"
+      ],
+      "backed_by": [
+        [
+          "reinforcement-learning-for-llms 5.6 lab 1",
+          "reinforcement-learning-for-llms 5.6 lab 2"
+        ],
+        [
+          "reinforcement-learning-for-llms 6.2 lab 1",
+          "reinforcement-learning-for-llms 6.9 lab 1",
+          "reinforcement-learning-for-llms 5.7 lab 1"
+        ],
+        [
+          "reinforcement-learning-for-llms 8.1 lab 1",
+          "reinforcement-learning-for-llms 8.3 lab 1",
+          "reinforcement-learning-for-llms 8.4 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Prove the model improved",
+      "context": "on held-out data and catch what got worse",
+      "learn": [
+        "Report held-out perplexity and task accuracy for the base and fine-tuned models side by side",
+        "Run a second test set for skills that got worse, and find held-out copies of training data",
+        "Repeat runs across seeds and report a change only when its paired 95% interval excludes zero"
+      ],
+      "backed_by": [
+        [
+          "fine-tuning-in-practice 2.1 lab 1",
+          "fine-tuning-in-practice 2.2 lab 2",
+          "fine-tuning-in-practice 2.3 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 2.4 lab 1",
+          "fine-tuning-in-practice 2.6 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 2.5 lab 1",
+          "fine-tuning-in-practice 2.5 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Account for a training run's memory",
+      "context": "and cut it while the results stay right",
+      "learn": [
+        "Estimate training memory from weights, gradients, optimizer state and activations, then compare it with the measured peak",
+        "Cut memory with BF16 activations, recomputation and gradient accumulation, and show results stay right",
+        "Quantize a base model to int8, train a LoRA adapter on it, and measure the accuracy drop"
+      ],
+      "backed_by": [
+        [
+          "fine-tuning-in-practice 3.1 lab 1",
+          "fine-tuning-in-practice 3.1 lab 2",
+          "fine-tuning-in-practice 3.1 lab 3"
+        ],
+        [
+          "fine-tuning-in-practice 3.3 lab 1",
+          "fine-tuning-in-practice 3.6 lab 1",
+          "fine-tuning-in-practice 3.9 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 3.15 lab 2",
+          "fine-tuning-in-practice 3.19 lab 1",
+          "fine-tuning-in-practice 3.17 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Track, debug and hand over a run",
+      "context": "so another engineer can repeat it",
+      "learn": [
+        "Log every run's settings, seed and metrics, resume a stopped run and check a rerun repeats",
+        "Find where training blew up, roll back to a healthy checkpoint and write a reproduction report",
+        "Save a model folder a fresh program can load, and write a model card from measured facts"
+      ],
+      "backed_by": [
+        [
+          "fine-tuning-in-practice 4.1 lab 1",
+          "fine-tuning-in-practice 4.2 lab 1",
+          "fine-tuning-in-practice 4.4 lab 1",
+          "fine-tuning-in-practice 4.5 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 4.6 lab 1",
+          "reinforcement-learning-for-llms 10.3 lab 1",
+          "fine-tuning-in-practice 4.7 lab 1",
+          "fine-tuning-in-practice 4.7 lab 2"
+        ],
+        [
+          "fine-tuning-in-practice 3.14 lab 1",
+          "reinforcement-learning-for-llms 9.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Spread training across two GPUs",
+      "context": "by moving gradients and weights with MoRI",
+      "learn": [
+        "Average gradients between two GPUs with MoRI puts and show both copies stay bit-identical",
+        "Shard parameters and optimizer state with all-gather and reduce-scatter, so each GPU holds under half the training state",
+        "Split a model's layers into a two-GPU pipeline and show its gradients match one GPU's"
+      ],
+      "backed_by": [
+        [
+          "fine-tuning-in-practice 5.1 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 5.2 lab 1",
+          "fine-tuning-in-practice 5.3 lab 1"
+        ],
+        [
+          "fine-tuning-in-practice 5.4 lab 1"
+        ]
+      ]
+    }
+  ],
+  "tools_and_technologies": [
+    "simulator",
+    "Python",
+    "PyTorch",
+    "Bash",
+    "rocminfo",
+    "HIP",
+    "safetensors",
+    "NumPy",
+    "Hugging Face Transformers",
+    "Matplotlib",
+    "PEFT",
+    "Triton",
+    "MoRI",
+    "hipBLASLt",
+    "rocBLAS",
+    "MIOpen",
+    "Megatron",
+    "pytest"
+  ],
+  "learning_route": [
+    {
+      "course_id": "python-essentials-for-agent-builders",
+      "course_name": "Python Essentials for Agent Builders",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "chapter_count": 13
+    },
+    {
+      "course_id": "linux-and-shell-on-a-gpu-machine",
+      "course_name": "Linux and Shell on a GPU Machine",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "pytorch-first-tensors",
+      "course_name": "PyTorch: First Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "maths-bits-and-matrices",
+      "course_name": "Maths: Bits and Matrices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "pytorch-shapes",
+      "course_name": "PyTorch: Shapes",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "llm-basics",
+      "course_name": "LLM Basics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          4
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "maths-change-and-chance",
+      "course_name": "Maths: Change and Chance",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "pytorch-computing-with-tensors",
+      "course_name": "PyTorch: Computing With Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "chapter_count": 5
+    },
+    {
+      "course_id": "first-fine-tune",
+      "course_name": "Your First Fine-Tune",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "maths-averages-and-plots",
+      "course_name": "Maths: Averages and Plots",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "llm-inference-mechanics",
+      "course_name": "LLM Inference Mechanics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ]
+      },
+      "chapter_count": 5
+    },
+    {
+      "course_id": "from-framework-to-gpu",
+      "course_name": "From Framework to GPU",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-dtypes-and-devices",
+      "course_name": "PyTorch: Dtypes and Devices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          3
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "model-sizing",
+      "course_name": "Model Sizing",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "fine-tuning-in-practice",
+      "course_name": "Fine-Tuning in Practice",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "chapter_count": 5
+    },
+    {
+      "course_id": "reinforcement-learning-for-llms",
+      "course_name": "Reinforcement Learning for LLMs",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "chapter_count": 10
+    }
+  ],
+  "walk_order": [
+    "python-essentials-for-agent-builders 1.1",
+    "python-essentials-for-agent-builders 1.2",
+    "python-essentials-for-agent-builders 1.3",
+    "python-essentials-for-agent-builders 1.4",
+    "python-essentials-for-agent-builders 2.1",
+    "python-essentials-for-agent-builders 2.2",
+    "python-essentials-for-agent-builders 2.3",
+    "python-essentials-for-agent-builders 2.4",
+    "python-essentials-for-agent-builders 2.5",
+    "python-essentials-for-agent-builders 2.6",
+    "python-essentials-for-agent-builders 3.1",
+    "python-essentials-for-agent-builders 3.2",
+    "python-essentials-for-agent-builders 3.3",
+    "python-essentials-for-agent-builders 3.4",
+    "python-essentials-for-agent-builders 3.5",
+    "python-essentials-for-agent-builders 4.1",
+    "python-essentials-for-agent-builders 4.2",
+    "python-essentials-for-agent-builders 4.3",
+    "python-essentials-for-agent-builders 4.4",
+    "python-essentials-for-agent-builders 5.1",
+    "python-essentials-for-agent-builders 5.2",
+    "python-essentials-for-agent-builders 5.3",
+    "python-essentials-for-agent-builders 5.4",
+    "python-essentials-for-agent-builders 5.5",
+    "python-essentials-for-agent-builders 6.1",
+    "python-essentials-for-agent-builders 6.2",
+    "python-essentials-for-agent-builders 6.3",
+    "python-essentials-for-agent-builders 6.4",
+    "python-essentials-for-agent-builders 7.1",
+    "python-essentials-for-agent-builders 7.2",
+    "python-essentials-for-agent-builders 7.3",
+    "python-essentials-for-agent-builders 7.4",
+    "python-essentials-for-agent-builders 7.5",
+    "python-essentials-for-agent-builders 8.1",
+    "python-essentials-for-agent-builders 8.2",
+    "python-essentials-for-agent-builders 8.3",
+    "python-essentials-for-agent-builders 8.4",
+    "python-essentials-for-agent-builders 8.5",
+    "python-essentials-for-agent-builders 9.1",
+    "python-essentials-for-agent-builders 9.2",
+    "python-essentials-for-agent-builders 9.3",
+    "python-essentials-for-agent-builders 9.4",
+    "python-essentials-for-agent-builders 9.5",
+    "python-essentials-for-agent-builders 10.1",
+    "python-essentials-for-agent-builders 10.2",
+    "python-essentials-for-agent-builders 10.3",
+    "python-essentials-for-agent-builders 10.4",
+    "python-essentials-for-agent-builders 10.5",
+    "python-essentials-for-agent-builders 11.1",
+    "python-essentials-for-agent-builders 11.2",
+    "python-essentials-for-agent-builders 11.3",
+    "python-essentials-for-agent-builders 11.4",
+    "python-essentials-for-agent-builders 12.1",
+    "python-essentials-for-agent-builders 12.2",
+    "python-essentials-for-agent-builders 12.3",
+    "python-essentials-for-agent-builders 12.4",
+    "python-essentials-for-agent-builders 12.5",
+    "python-essentials-for-agent-builders 13.1",
+    "python-essentials-for-agent-builders 13.2",
+    "python-essentials-for-agent-builders 13.3",
+    "python-essentials-for-agent-builders 13.4",
+    "python-essentials-for-agent-builders 13.5",
+    "linux-and-shell-on-a-gpu-machine 1.1",
+    "linux-and-shell-on-a-gpu-machine 1.2",
+    "linux-and-shell-on-a-gpu-machine 1.3",
+    "linux-and-shell-on-a-gpu-machine 1.4",
+    "linux-and-shell-on-a-gpu-machine 1.5",
+    "linux-and-shell-on-a-gpu-machine 1.6",
+    "linux-and-shell-on-a-gpu-machine 1.7",
+    "linux-and-shell-on-a-gpu-machine 1.8",
+    "linux-and-shell-on-a-gpu-machine 1.9",
+    "linux-and-shell-on-a-gpu-machine 2.1",
+    "linux-and-shell-on-a-gpu-machine 2.2",
+    "linux-and-shell-on-a-gpu-machine 2.3",
+    "linux-and-shell-on-a-gpu-machine 2.4",
+    "linux-and-shell-on-a-gpu-machine 2.5",
+    "linux-and-shell-on-a-gpu-machine 2.6",
+    "linux-and-shell-on-a-gpu-machine 2.7",
+    "linux-and-shell-on-a-gpu-machine 2.8",
+    "linux-and-shell-on-a-gpu-machine 2.9",
+    "linux-and-shell-on-a-gpu-machine 2.10",
+    "linux-and-shell-on-a-gpu-machine 2.11",
+    "pytorch-first-tensors 1.1",
+    "pytorch-first-tensors 1.2",
+    "pytorch-first-tensors 1.3",
+    "pytorch-first-tensors 1.4",
+    "maths-bits-and-matrices 1.1",
+    "maths-bits-and-matrices 1.2",
+    "maths-bits-and-matrices 1.3",
+    "maths-bits-and-matrices 1.4",
+    "maths-bits-and-matrices 1.5",
+    "maths-bits-and-matrices 2.1",
+    "maths-bits-and-matrices 2.2",
+    "maths-bits-and-matrices 3.1",
+    "maths-bits-and-matrices 3.2",
+    "pytorch-shapes 1.1",
+    "pytorch-shapes 1.2",
+    "pytorch-shapes 2.1",
+    "pytorch-shapes 3.1",
+    "pytorch-shapes 3.2",
+    "llm-basics 1.1",
+    "llm-basics 1.2",
+    "llm-basics 1.3",
+    "llm-basics 1.4",
+    "llm-basics 1.5",
+    "llm-basics 1.6",
+    "llm-basics 1.7",
+    "llm-basics 1.8",
+    "llm-basics 2.1",
+    "llm-basics 2.2",
+    "llm-basics 2.3",
+    "llm-basics 2.4",
+    "maths-change-and-chance 1.1",
+    "maths-change-and-chance 1.2",
+    "maths-change-and-chance 1.3",
+    "maths-change-and-chance 1.4",
+    "maths-change-and-chance 2.1",
+    "maths-change-and-chance 3.1",
+    "maths-change-and-chance 3.2",
+    "maths-change-and-chance 3.3",
+    "maths-change-and-chance 4.1",
+    "pytorch-computing-with-tensors 1.1",
+    "pytorch-computing-with-tensors 1.2",
+    "pytorch-computing-with-tensors 2.1",
+    "pytorch-computing-with-tensors 3.1",
+    "pytorch-computing-with-tensors 3.2",
+    "pytorch-computing-with-tensors 3.3",
+    "pytorch-computing-with-tensors 3.4",
+    "pytorch-computing-with-tensors 3.5",
+    "pytorch-computing-with-tensors 4.1",
+    "pytorch-computing-with-tensors 4.2",
+    "pytorch-computing-with-tensors 4.3",
+    "pytorch-computing-with-tensors 4.4",
+    "pytorch-computing-with-tensors 5.1",
+    "pytorch-computing-with-tensors 5.2",
+    "pytorch-computing-with-tensors 5.3",
+    "pytorch-computing-with-tensors 5.4",
+    "pytorch-computing-with-tensors 5.5",
+    "pytorch-computing-with-tensors 5.6",
+    "llm-basics 4.1",
+    "llm-basics 4.2",
+    "llm-basics 4.3",
+    "llm-basics 4.4",
+    "llm-basics 4.5",
+    "llm-basics 4.6",
+    "llm-basics 4.7",
+    "first-fine-tune 1.1",
+    "first-fine-tune 1.2",
+    "first-fine-tune 1.3",
+    "first-fine-tune 1.4",
+    "first-fine-tune 1.5",
+    "first-fine-tune 1.6",
+    "first-fine-tune 2.1",
+    "first-fine-tune 2.2",
+    "first-fine-tune 2.3",
+    "maths-averages-and-plots 1.1",
+    "maths-averages-and-plots 1.2",
+    "maths-averages-and-plots 1.3",
+    "maths-averages-and-plots 1.4",
+    "maths-averages-and-plots 1.5",
+    "maths-averages-and-plots 1.6",
+    "llm-inference-mechanics 1.1",
+    "llm-inference-mechanics 1.2",
+    "llm-inference-mechanics 2.1",
+    "llm-inference-mechanics 4.1",
+    "llm-inference-mechanics 4.2",
+    "llm-inference-mechanics 5.1",
+    "llm-inference-mechanics 5.2",
+    "llm-inference-mechanics 5.3",
+    "llm-inference-mechanics 5.4",
+    "llm-inference-mechanics 5.5",
+    "llm-inference-mechanics 6.1",
+    "llm-inference-mechanics 6.2",
+    "llm-inference-mechanics 6.3",
+    "llm-inference-mechanics 6.4",
+    "llm-inference-mechanics 6.5",
+    "llm-inference-mechanics 6.6",
+    "llm-inference-mechanics 6.7",
+    "llm-inference-mechanics 6.8",
+    "from-framework-to-gpu 1.1",
+    "from-framework-to-gpu 1.2",
+    "from-framework-to-gpu 1.3",
+    "from-framework-to-gpu 1.4",
+    "pytorch-dtypes-and-devices 1.1",
+    "pytorch-dtypes-and-devices 1.2",
+    "pytorch-dtypes-and-devices 1.3",
+    "pytorch-dtypes-and-devices 3.1",
+    "pytorch-dtypes-and-devices 3.2",
+    "pytorch-dtypes-and-devices 3.3",
+    "pytorch-dtypes-and-devices 3.4",
+    "model-sizing 1.1",
+    "model-sizing 1.2",
+    "model-sizing 1.3",
+    "model-sizing 2.1",
+    "model-sizing 2.2",
+    "fine-tuning-in-practice 1.1",
+    "fine-tuning-in-practice 1.2",
+    "fine-tuning-in-practice 1.3",
+    "fine-tuning-in-practice 1.4",
+    "fine-tuning-in-practice 1.5",
+    "fine-tuning-in-practice 1.6",
+    "fine-tuning-in-practice 1.7",
+    "fine-tuning-in-practice 1.8",
+    "fine-tuning-in-practice 1.9",
+    "fine-tuning-in-practice 2.1",
+    "fine-tuning-in-practice 2.2",
+    "fine-tuning-in-practice 2.3",
+    "fine-tuning-in-practice 2.4",
+    "fine-tuning-in-practice 2.5",
+    "fine-tuning-in-practice 2.6",
+    "fine-tuning-in-practice 3.1",
+    "fine-tuning-in-practice 3.2",
+    "fine-tuning-in-practice 3.3",
+    "fine-tuning-in-practice 3.4",
+    "fine-tuning-in-practice 3.5",
+    "fine-tuning-in-practice 3.6",
+    "fine-tuning-in-practice 3.7",
+    "fine-tuning-in-practice 3.8",
+    "fine-tuning-in-practice 3.9",
+    "fine-tuning-in-practice 3.10",
+    "fine-tuning-in-practice 3.11",
+    "fine-tuning-in-practice 3.12",
+    "fine-tuning-in-practice 3.13",
+    "fine-tuning-in-practice 3.14",
+    "fine-tuning-in-practice 3.15",
+    "fine-tuning-in-practice 3.16",
+    "fine-tuning-in-practice 3.17",
+    "fine-tuning-in-practice 3.18",
+    "fine-tuning-in-practice 3.19",
+    "fine-tuning-in-practice 3.20",
+    "fine-tuning-in-practice 4.1",
+    "fine-tuning-in-practice 4.2",
+    "fine-tuning-in-practice 4.3",
+    "fine-tuning-in-practice 4.4",
+    "fine-tuning-in-practice 4.5",
+    "fine-tuning-in-practice 4.6",
+    "fine-tuning-in-practice 4.7",
+    "fine-tuning-in-practice 5.1",
+    "fine-tuning-in-practice 5.2",
+    "fine-tuning-in-practice 5.3",
+    "fine-tuning-in-practice 5.4",
+    "fine-tuning-in-practice 5.5",
+    "fine-tuning-in-practice 5.6",
+    "reinforcement-learning-for-llms 1.1",
+    "reinforcement-learning-for-llms 1.2",
+    "reinforcement-learning-for-llms 1.3",
+    "reinforcement-learning-for-llms 1.4",
+    "reinforcement-learning-for-llms 2.1",
+    "reinforcement-learning-for-llms 2.2",
+    "reinforcement-learning-for-llms 2.3",
+    "reinforcement-learning-for-llms 2.4",
+    "reinforcement-learning-for-llms 3.1",
+    "reinforcement-learning-for-llms 3.2",
+    "reinforcement-learning-for-llms 3.3",
+    "reinforcement-learning-for-llms 3.4",
+    "reinforcement-learning-for-llms 3.5",
+    "reinforcement-learning-for-llms 3.6",
+    "reinforcement-learning-for-llms 4.1",
+    "reinforcement-learning-for-llms 4.2",
+    "reinforcement-learning-for-llms 4.3",
+    "reinforcement-learning-for-llms 4.4",
+    "reinforcement-learning-for-llms 4.5",
+    "reinforcement-learning-for-llms 4.6",
+    "reinforcement-learning-for-llms 5.1",
+    "reinforcement-learning-for-llms 5.2",
+    "reinforcement-learning-for-llms 5.3",
+    "reinforcement-learning-for-llms 5.4",
+    "reinforcement-learning-for-llms 5.5",
+    "reinforcement-learning-for-llms 5.6",
+    "reinforcement-learning-for-llms 5.7",
+    "reinforcement-learning-for-llms 5.8",
+    "reinforcement-learning-for-llms 6.1",
+    "reinforcement-learning-for-llms 6.2",
+    "reinforcement-learning-for-llms 6.3",
+    "reinforcement-learning-for-llms 6.4",
+    "reinforcement-learning-for-llms 6.5",
+    "reinforcement-learning-for-llms 6.6",
+    "reinforcement-learning-for-llms 6.7",
+    "reinforcement-learning-for-llms 6.8",
+    "reinforcement-learning-for-llms 6.9",
+    "reinforcement-learning-for-llms 6.10",
+    "reinforcement-learning-for-llms 7.1",
+    "reinforcement-learning-for-llms 7.2",
+    "reinforcement-learning-for-llms 7.3",
+    "reinforcement-learning-for-llms 7.4",
+    "reinforcement-learning-for-llms 7.5",
+    "reinforcement-learning-for-llms 7.6",
+    "reinforcement-learning-for-llms 7.7",
+    "reinforcement-learning-for-llms 8.1",
+    "reinforcement-learning-for-llms 8.2",
+    "reinforcement-learning-for-llms 8.3",
+    "reinforcement-learning-for-llms 8.4",
+    "reinforcement-learning-for-llms 9.1",
+    "reinforcement-learning-for-llms 9.2",
+    "reinforcement-learning-for-llms 9.3",
+    "reinforcement-learning-for-llms 9.4",
+    "reinforcement-learning-for-llms 9.5",
+    "reinforcement-learning-for-llms 10.1",
+    "reinforcement-learning-for-llms 10.2",
+    "reinforcement-learning-for-llms 10.3",
+    "reinforcement-learning-for-llms 10.4"
+  ],
+  "capstone": {
+    "course_id": "reinforcement-learning-for-llms",
+    "chapter": 10,
+    "lesson": 4,
+    "lab": 1,
+    "lesson_title": "Apply GRPO to a pretrained model",
+    "lab_slug": "grpo-capstone"
+  },
+  "milestone": {
+    "lesson": "first-fine-tune 2.3",
+    "lesson_title": "Fine-tune for one epoch",
+    "what": "you fine-tune the small pretrained language model on the simulated GPU and show that its held-out loss fell"
+  },
+  "basic_track": {
+    "lessons": [
+      "python-essentials-for-agent-builders 1.1",
+      "python-essentials-for-agent-builders 1.2",
+      "python-essentials-for-agent-builders 1.3",
+      "python-essentials-for-agent-builders 1.4",
+      "python-essentials-for-agent-builders 2.1",
+      "python-essentials-for-agent-builders 2.2",
+      "python-essentials-for-agent-builders 3.1",
+      "python-essentials-for-agent-builders 3.2",
+      "python-essentials-for-agent-builders 3.3",
+      "python-essentials-for-agent-builders 3.4",
+      "python-essentials-for-agent-builders 3.5",
+      "python-essentials-for-agent-builders 4.1",
+      "python-essentials-for-agent-builders 4.2",
+      "python-essentials-for-agent-builders 4.3",
+      "python-essentials-for-agent-builders 4.4",
+      "python-essentials-for-agent-builders 5.1",
+      "python-essentials-for-agent-builders 5.2",
+      "python-essentials-for-agent-builders 5.3",
+      "python-essentials-for-agent-builders 6.1",
+      "python-essentials-for-agent-builders 7.1",
+      "python-essentials-for-agent-builders 7.2",
+      "python-essentials-for-agent-builders 7.3",
+      "python-essentials-for-agent-builders 7.4",
+      "python-essentials-for-agent-builders 7.5",
+      "python-essentials-for-agent-builders 8.1",
+      "python-essentials-for-agent-builders 8.2",
+      "python-essentials-for-agent-builders 8.3",
+      "python-essentials-for-agent-builders 8.4",
+      "python-essentials-for-agent-builders 8.5",
+      "python-essentials-for-agent-builders 9.1",
+      "python-essentials-for-agent-builders 9.2",
+      "python-essentials-for-agent-builders 9.3",
+      "python-essentials-for-agent-builders 9.4",
+      "python-essentials-for-agent-builders 9.5",
+      "python-essentials-for-agent-builders 10.1",
+      "python-essentials-for-agent-builders 10.2",
+      "python-essentials-for-agent-builders 10.3",
+      "python-essentials-for-agent-builders 10.4",
+      "python-essentials-for-agent-builders 10.5",
+      "python-essentials-for-agent-builders 11.1",
+      "python-essentials-for-agent-builders 11.2",
+      "python-essentials-for-agent-builders 11.3",
+      "python-essentials-for-agent-builders 11.4",
+      "python-essentials-for-agent-builders 12.1",
+      "python-essentials-for-agent-builders 12.2",
+      "python-essentials-for-agent-builders 12.3",
+      "python-essentials-for-agent-builders 12.4",
+      "python-essentials-for-agent-builders 12.5",
+      "python-essentials-for-agent-builders 13.1",
+      "python-essentials-for-agent-builders 13.2",
+      "python-essentials-for-agent-builders 13.3",
+      "linux-and-shell-on-a-gpu-machine 1.1",
+      "linux-and-shell-on-a-gpu-machine 1.2",
+      "linux-and-shell-on-a-gpu-machine 1.3",
+      "linux-and-shell-on-a-gpu-machine 1.4",
+      "linux-and-shell-on-a-gpu-machine 1.5",
+      "linux-and-shell-on-a-gpu-machine 1.6",
+      "linux-and-shell-on-a-gpu-machine 1.7",
+      "linux-and-shell-on-a-gpu-machine 2.1",
+      "linux-and-shell-on-a-gpu-machine 2.3",
+      "linux-and-shell-on-a-gpu-machine 2.7",
+      "linux-and-shell-on-a-gpu-machine 2.9",
+      "linux-and-shell-on-a-gpu-machine 2.10",
+      "pytorch-first-tensors 1.1",
+      "pytorch-first-tensors 1.2",
+      "pytorch-first-tensors 1.3",
+      "pytorch-first-tensors 1.4",
+      "maths-bits-and-matrices 1.2",
+      "maths-bits-and-matrices 1.3",
+      "maths-bits-and-matrices 1.4",
+      "maths-bits-and-matrices 1.5",
+      "maths-bits-and-matrices 2.2",
+      "maths-bits-and-matrices 3.1",
+      "maths-bits-and-matrices 3.2",
+      "pytorch-shapes 1.1",
+      "pytorch-shapes 1.2",
+      "pytorch-shapes 2.1",
+      "pytorch-shapes 3.1",
+      "pytorch-shapes 3.2",
+      "llm-basics 1.1",
+      "llm-basics 1.2",
+      "llm-basics 1.3",
+      "llm-basics 1.4",
+      "llm-basics 1.5",
+      "llm-basics 1.6",
+      "llm-basics 1.7",
+      "llm-basics 1.8",
+      "llm-basics 2.1",
+      "llm-basics 2.2",
+      "llm-basics 2.3",
+      "llm-basics 2.4",
+      "maths-change-and-chance 1.1",
+      "maths-change-and-chance 1.2",
+      "maths-change-and-chance 1.3",
+      "maths-change-and-chance 1.4",
+      "maths-change-and-chance 2.1",
+      "maths-change-and-chance 3.1",
+      "maths-change-and-chance 3.2",
+      "maths-change-and-chance 3.3",
+      "maths-change-and-chance 4.1",
+      "pytorch-computing-with-tensors 1.1",
+      "pytorch-computing-with-tensors 1.2",
+      "pytorch-computing-with-tensors 2.1",
+      "pytorch-computing-with-tensors 3.1",
+      "pytorch-computing-with-tensors 3.2",
+      "pytorch-computing-with-tensors 3.3",
+      "pytorch-computing-with-tensors 3.4",
+      "pytorch-computing-with-tensors 4.1",
+      "pytorch-computing-with-tensors 4.2",
+      "pytorch-computing-with-tensors 4.3",
+      "pytorch-computing-with-tensors 4.4",
+      "pytorch-computing-with-tensors 5.1",
+      "pytorch-computing-with-tensors 5.2",
+      "pytorch-computing-with-tensors 5.3",
+      "pytorch-computing-with-tensors 5.4",
+      "pytorch-computing-with-tensors 5.5",
+      "pytorch-computing-with-tensors 5.6",
+      "llm-basics 4.1",
+      "llm-basics 4.2",
+      "llm-basics 4.3",
+      "llm-basics 4.4",
+      "llm-basics 4.5",
+      "llm-basics 4.6",
+      "llm-basics 4.7",
+      "first-fine-tune 1.1",
+      "first-fine-tune 1.2",
+      "first-fine-tune 1.3",
+      "first-fine-tune 1.4",
+      "first-fine-tune 1.5",
+      "first-fine-tune 1.6",
+      "first-fine-tune 2.1",
+      "first-fine-tune 2.2",
+      "first-fine-tune 2.3",
+      "maths-averages-and-plots 1.2",
+      "maths-averages-and-plots 1.3",
+      "llm-inference-mechanics 1.1",
+      "llm-inference-mechanics 1.2",
+      "llm-inference-mechanics 5.1",
+      "llm-inference-mechanics 5.2",
+      "llm-inference-mechanics 5.3",
+      "llm-inference-mechanics 5.4",
+      "llm-inference-mechanics 6.1",
+      "llm-inference-mechanics 6.3",
+      "llm-inference-mechanics 6.5",
+      "pytorch-dtypes-and-devices 3.2",
+      "fine-tuning-in-practice 1.3",
+      "fine-tuning-in-practice 1.4",
+      "fine-tuning-in-practice 1.5",
+      "fine-tuning-in-practice 1.6",
+      "fine-tuning-in-practice 2.2",
+      "reinforcement-learning-for-llms 1.1",
+      "reinforcement-learning-for-llms 1.2",
+      "reinforcement-learning-for-llms 2.1",
+      "reinforcement-learning-for-llms 2.3",
+      "reinforcement-learning-for-llms 3.1",
+      "reinforcement-learning-for-llms 3.2",
+      "reinforcement-learning-for-llms 3.5",
+      "reinforcement-learning-for-llms 3.6"
+    ],
+    "lesson_count": 158,
+    "summary": "Basics first: a short end-to-end overview of the whole discipline. Take these 158 lessons in route order, then the advanced lessons. They cover the Python you need; the lab terminal and the simulated GPU; vectors, slopes, probabilities and logarithms; PyTorch shapes, gradients, modules, losses, optimizers and a training loop; how an LLM runs and trains: tokens, logits, attention, the KV cache, prefill and decode, batching, work and bytes, devices and one training step; preparing chat data and your first fine-tune with a held-out check; sampling and attention scores; averaging over many trials; the ROCm families and hidden syncs; a parameter count; freezing the base model, adding a LoRA adapter and training only it, and scoring task accuracy; and reinforcement learning up to a reward-driven REINFORCE update, an exact-answer verifier and a first look at GRPO and DPO."
+  }
+}

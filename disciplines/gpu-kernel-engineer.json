@@ -1,0 +1,1159 @@
+{
+  "id": "gpu-kernel-engineer",
+  "platform": "simulated-gpu",
+  "hardware": {
+    "class": "data-center GPU",
+    "simulated": true,
+    "simulator": "under evaluation",
+    "gpus_per_lab": [
+      1,
+      2
+    ],
+    "note": "Labs run on a simulated data-center GPU in the lab pod; they count instructions and bytes exactly and time nothing on real hardware. Which simulator backs the labs is an open research question under active evaluation."
+  },
+  "name": "GPU Kernel Engineering",
+  "description": "Write LLM GPU kernels in Triton and HIP, check each against PyTorch, and cut the instructions and bytes they use, counted on a simulated data-center GPU.",
+  "total_courses": 23,
+  "total_chapters": 78,
+  "responsibilities": [
+    "Count what a GPU kernel executes on a simulated data-center GPU",
+    "Estimate efficiency with arithmetic before you change a kernel",
+    "Write GPU kernels in Triton that work for any input size",
+    "Tune GPU kernels at the instruction level using the assembly the compiler emitted",
+    "Build the kernels LLMs depend on and prove each against PyTorch",
+    "Schedule matrix-product work across the GPU with tiles, persistent launches and split-K",
+    "Write sparse and long-context attention kernels that read fewer keys or keep less cache",
+    "Write mixture-of-experts and low-precision kernels for expert layers and FP8 and 4-bit weights",
+    "Debug and regression-test GPU kernels so a leaner kernel is never a wrong one",
+    "Port GPU kernels from CUDA to HIP and package the change for review"
+  ],
+  "ship": [
+    {
+      "title": "Count what a GPU kernel executes",
+      "context": "on a simulated data-center GPU",
+      "learn": [
+        "Report a launch's instruction count and mix over seven classes, and read a real rocprof-compute profile",
+        "Rank a PyTorch program's kernels by instructions and name each one's library, such as hipBLASLt, composable_kernel or AITER",
+        "Compare two versions of a kernel by instructions executed and by bytes moved"
+      ],
+      "backed_by": [
+        [
+          "rocm-stack 1.5 lab 1",
+          "gpu-work-and-hardware 2.6 lab 1",
+          "kernel-tuning-and-triage 2.10 lab 1"
+        ],
+        [
+          "kernel-tuning-and-triage 2.2 lab 1",
+          "from-framework-to-gpu 2.2 lab 1",
+          "llm-kernels 3.3 lab 1",
+          "llm-kernels 5.3 lab 1",
+          "llm-kernels 8.3 lab 1"
+        ],
+        [
+          "triton-kernels 2.4 lab 1",
+          "triton-kernels 2.5 lab 1",
+          "llm-kernels 9.2 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Estimate efficiency with arithmetic",
+      "context": "before you change a kernel",
+      "learn": [
+        "Count a kernel's FLOPs and bytes from shapes and dtype, and compute its arithmetic intensity",
+        "Place a kernel on the data-center GPU roofline and say whether memory or compute limits it",
+        "Compute wave occupancy from register and LDS use, and name the resource that limits it"
+      ],
+      "backed_by": [
+        [
+          "gpu-work-and-hardware 1.2 lab 1",
+          "gpu-architecture 5.2 lab 1",
+          "gpu-architecture 5.2 lab 2",
+          "kernel-tuning-and-triage 2.1 lab 1"
+        ],
+        [
+          "gpu-architecture 5.4 lab 1",
+          "gpu-architecture 5.4 lab 2",
+          "kernel-tuning-and-triage 2.1 lab 1",
+          "kernel-tuning-and-triage 2.1 lab 2"
+        ],
+        [
+          "gpu-architecture 2.5 lab 1",
+          "gpu-architecture 2.6 lab 1",
+          "kernel-tuning-and-triage 1.6 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Write GPU kernels in Triton",
+      "context": "that work for any input size",
+      "learn": [
+        "Write elementwise, row-reduction and tiled matrix-product kernels with masks for the last partial block",
+        "Fuse scale-and-bias, SwiGLU and residual-plus-RMSNorm into single kernels, checking the bytes each saves",
+        "Fix Triton compile errors and pick block and tile sizes by each run's instruction count"
+      ],
+      "backed_by": [
+        [
+          "first-gpu-kernel 2.5 lab 1",
+          "triton-kernels 3.1 lab 1",
+          "triton-kernels 4.3 lab 1",
+          "triton-kernels 4.4 lab 1"
+        ],
+        [
+          "triton-kernels 2.1 lab 1",
+          "triton-kernels 2.3 lab 1",
+          "triton-kernels 3.3 lab 2",
+          "triton-kernels 2.4 lab 1"
+        ],
+        [
+          "triton-kernels 6.1 lab 1",
+          "triton-kernels 1.3 lab 1",
+          "triton-kernels 6.3 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Tune GPU kernels at the instruction level",
+      "context": "using the assembly the compiler emitted",
+      "learn": [
+        "Read AMDGCN assembly to find loads, stores, MFMA instructions, direct-to-LDS loads and register spills",
+        "Remove LDS bank conflicts by padding, and place a missing barrier the race detector reports",
+        "Lower waves_per_eu until spills vanish, read what num_stages changes, and pick the MFMA size running fewer instructions"
+      ],
+      "backed_by": [
+        [
+          "kernel-tuning-and-triage 1.1 lab 1",
+          "kernel-tuning-and-triage 1.2 lab 1",
+          "kernel-tuning-and-triage 1.3 lab 1",
+          "gpu-architecture 3.1 lab 1",
+          "gpu-architecture 3.2 lab 1"
+        ],
+        [
+          "gpu-architecture 3.5 lab 2",
+          "gpu-architecture 4.6 lab 1",
+          "gpu-architecture 4.6 lab 2"
+        ],
+        [
+          "kernel-tuning-and-triage 1.4 lab 1",
+          "kernel-tuning-and-triage 2.4 lab 1",
+          "kernel-tuning-and-triage 1.7 lab 1",
+          "kernel-tuning-and-triage 1.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Build the kernels LLMs depend on",
+      "context": "and prove each against PyTorch",
+      "learn": [
+        "Write stable softmax and causal attention kernels, then process keys one tile at a time",
+        "Extend attention to grouped-query heads and paged KV-cache reads, and split decode across key chunks",
+        "Write FlashAttention's backward pass in Triton and check its gradients against PyTorch autograd"
+      ],
+      "backed_by": [
+        [
+          "triton-kernels 3.4 lab 1",
+          "llm-kernels 2.7 lab 1",
+          "llm-kernels 2.9 lab 1"
+        ],
+        [
+          "llm-kernels 3.1 lab 1",
+          "llm-kernels 3.4 lab 1",
+          "llm-kernels 5.1 lab 1",
+          "llm-kernels 5.2 lab 1"
+        ],
+        [
+          "llm-kernels 5.4 lab 1",
+          "llm-kernels 9.4 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Schedule matrix-product work across the GPU",
+      "context": "with tiles, persistent launches and split-K",
+      "learn": [
+        "Compute a matrix product's tiles and workgroup rounds on 256 compute units, and check them in launch records",
+        "Run a matrix product as one persistent launch with an atomic tile counter, and as stream-K",
+        "Split K for small-batch decode products, and remap workgroups so neighbouring tiles run on one XCD"
+      ],
+      "backed_by": [
+        [
+          "gpu-architecture 5.5 lab 1",
+          "llm-kernels 2.4 lab 1"
+        ],
+        [
+          "llm-kernels 5.6 lab 1"
+        ],
+        [
+          "llm-kernels 6.1 lab 1",
+          "llm-kernels 5.7 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Write sparse and long-context attention kernels",
+      "context": "that read fewer keys or keep less cache",
+      "learn": [
+        "Compute attention over kept key blocks, and decode with a sliding window, a sink logit and kept first tokens",
+        "Write an FP8 indexer kernel, and gather the top-k keys by token and by block",
+        "Store one latent vector per token in place of keys, and compute linear attention in chunked form"
+      ],
+      "backed_by": [
+        [
+          "llm-kernels 7.1 lab 1",
+          "llm-kernels 7.2 lab 1"
+        ],
+        [
+          "llm-kernels 7.3 lab 1",
+          "llm-kernels 7.4 lab 1"
+        ],
+        [
+          "llm-kernels 3.5 lab 1",
+          "llm-kernels 7.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Write mixture-of-experts and low-precision kernels",
+      "context": "for expert layers and FP8 and 4-bit weights",
+      "learn": [
+        "Pick top-k experts per token, pad each group to tiles, and fuse SwiGLU into one grouped GEMM",
+        "Quantize BF16 to FP8 E4M3 in Triton and multiply on the native FP8 matrix instruction",
+        "Multiply MXFP4 matrices with tl.dot_scaled, and multiply by 4-bit packed weights dequantized inside the kernel"
+      ],
+      "backed_by": [
+        [
+          "llm-kernels 4.1 lab 1",
+          "llm-kernels 4.4 lab 1",
+          "llm-kernels 4.5 lab 1",
+          "llm-kernels 4.7 lab 1"
+        ],
+        [
+          "llm-kernels 6.2 lab 1",
+          "llm-kernels 6.2 lab 2"
+        ],
+        [
+          "llm-kernels 6.4 lab 1",
+          "llm-kernels 6.3 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Debug and regression-test GPU kernels",
+      "context": "so a leaner kernel is never a wrong one",
+      "learn": [
+        "Find the first pipeline step that produces NaN, shrink a failing input, and stop a faulting kernel in ROCgdb",
+        "Test against PyTorch at edge shapes, extreme values and seeded random cases, run with one command",
+        "Store an instruction-count baseline and fail the check when a change makes a kernel execute more"
+      ],
+      "backed_by": [
+        [
+          "kernel-tuning-and-triage 3.1 lab 1",
+          "kernel-tuning-and-triage 3.3 lab 1",
+          "kernel-tuning-and-triage 3.4 lab 1"
+        ],
+        [
+          "triton-kernels 5.1 lab 1",
+          "triton-kernels 5.2 lab 1",
+          "triton-kernels 5.4 lab 1",
+          "kernel-tuning-and-triage 2.9 lab 1",
+          "kernel-tuning-and-triage 3.2 lab 1"
+        ],
+        [
+          "kernel-tuning-and-triage 2.6 lab 1",
+          "kernel-tuning-and-triage 2.7 lab 1",
+          "kernel-tuning-and-triage 2.7 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Port GPU kernels from CUDA to HIP",
+      "context": "and package the change for review",
+      "learn": [
+        "Write and launch a HIP C++ kernel and check every element against a CPU result",
+        "Rewrite a CUDA kernel and its host program's runtime calls as HIP, by hand and with hipify-perl",
+        "Push a kernel with tests and a before-and-after instruction table on a branch with a pull request description"
+      ],
+      "backed_by": [
+        [
+          "cpp-and-gpu-kernels 3.3 lab 1",
+          "cpp-and-gpu-kernels 3.3 lab 2"
+        ],
+        [
+          "cpp-and-gpu-kernels 3.4 lab 1",
+          "cpp-and-gpu-kernels 4.2 lab 1",
+          "cpp-and-gpu-kernels 4.2 lab 2"
+        ],
+        [
+          "llm-kernels 9.1 lab 1",
+          "llm-kernels 9.2 lab 1",
+          "llm-kernels 9.3 lab 1",
+          "llm-kernels 9.3 lab 2"
+        ]
+      ]
+    }
+  ],
+  "tools_and_technologies": [
+    "simulator",
+    "Python",
+    "PyTorch",
+    "Triton",
+    "Bash",
+    "HIP",
+    "C++",
+    "rocminfo",
+    "pytest",
+    "safetensors",
+    "Git",
+    "Matplotlib",
+    "MoRI",
+    "hipBLASLt",
+    "AITER",
+    "NumPy",
+    "hipify",
+    "rocBLAS",
+    "MIOpen",
+    "rocprof",
+    "composable_kernel",
+    "Gluon"
+  ],
+  "learning_route": [
+    {
+      "course_id": "python-essentials-for-agent-builders",
+      "course_name": "Python Essentials for Agent Builders",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "chapter_count": 13
+    },
+    {
+      "course_id": "linux-and-shell-on-a-gpu-machine",
+      "course_name": "Linux and Shell on a GPU Machine",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "rocm-stack",
+      "course_name": "The ROCm Stack",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-first-tensors",
+      "course_name": "PyTorch: First Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "first-gpu-kernel",
+      "course_name": "Your First GPU Kernel",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "pytorch-shapes",
+      "course_name": "PyTorch: Shapes",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "maths-bits-and-matrices",
+      "course_name": "Maths: Bits and Matrices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "gpu-work-and-hardware",
+      "course_name": "GPU Work and Hardware",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "pytorch-dtypes-and-devices",
+      "course_name": "PyTorch: Dtypes and Devices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "maths-change-and-chance",
+      "course_name": "Maths: Change and Chance",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "maths-averages-and-plots",
+      "course_name": "Maths: Averages and Plots",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-computing-with-tensors",
+      "course_name": "PyTorch: Computing With Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "llm-basics",
+      "course_name": "LLM Basics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          4
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "triton-kernels",
+      "course_name": "Triton Kernels",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "chapter_count": 6
+    },
+    {
+      "course_id": "cpp-and-gpu-kernels",
+      "course_name": "C++ and GPU Kernels",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "from-framework-to-gpu",
+      "course_name": "From Framework to GPU",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "rocm-troubleshooting",
+      "course_name": "ROCm Troubleshooting",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "gpu-architecture",
+      "course_name": "GPU Architecture",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "chapter_count": 5
+    },
+    {
+      "course_id": "kernel-tuning-and-triage",
+      "course_name": "Kernel Tuning and Triage",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "llm-inference-mechanics",
+      "course_name": "LLM Inference Mechanics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          5,
+          6
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "model-sizing",
+      "course_name": "Model Sizing",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "developer-tools",
+      "course_name": "Developer Tools",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "llm-kernels",
+      "course_name": "LLM Kernels",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "chapter_count": 9
+    }
+  ],
+  "walk_order": [
+    "python-essentials-for-agent-builders 1.1",
+    "python-essentials-for-agent-builders 1.2",
+    "python-essentials-for-agent-builders 1.3",
+    "python-essentials-for-agent-builders 1.4",
+    "python-essentials-for-agent-builders 2.1",
+    "python-essentials-for-agent-builders 2.2",
+    "python-essentials-for-agent-builders 2.3",
+    "python-essentials-for-agent-builders 2.4",
+    "python-essentials-for-agent-builders 2.5",
+    "python-essentials-for-agent-builders 2.6",
+    "python-essentials-for-agent-builders 3.1",
+    "python-essentials-for-agent-builders 3.2",
+    "python-essentials-for-agent-builders 3.3",
+    "python-essentials-for-agent-builders 3.4",
+    "python-essentials-for-agent-builders 3.5",
+    "python-essentials-for-agent-builders 4.1",
+    "python-essentials-for-agent-builders 4.2",
+    "python-essentials-for-agent-builders 4.3",
+    "python-essentials-for-agent-builders 4.4",
+    "python-essentials-for-agent-builders 5.1",
+    "python-essentials-for-agent-builders 5.2",
+    "python-essentials-for-agent-builders 5.3",
+    "python-essentials-for-agent-builders 5.4",
+    "python-essentials-for-agent-builders 5.5",
+    "python-essentials-for-agent-builders 6.1",
+    "python-essentials-for-agent-builders 6.2",
+    "python-essentials-for-agent-builders 6.3",
+    "python-essentials-for-agent-builders 6.4",
+    "python-essentials-for-agent-builders 7.1",
+    "python-essentials-for-agent-builders 7.2",
+    "python-essentials-for-agent-builders 7.3",
+    "python-essentials-for-agent-builders 7.4",
+    "python-essentials-for-agent-builders 7.5",
+    "python-essentials-for-agent-builders 8.1",
+    "python-essentials-for-agent-builders 8.2",
+    "python-essentials-for-agent-builders 8.3",
+    "python-essentials-for-agent-builders 8.4",
+    "python-essentials-for-agent-builders 8.5",
+    "python-essentials-for-agent-builders 9.1",
+    "python-essentials-for-agent-builders 9.2",
+    "python-essentials-for-agent-builders 9.3",
+    "python-essentials-for-agent-builders 9.4",
+    "python-essentials-for-agent-builders 9.5",
+    "python-essentials-for-agent-builders 10.1",
+    "python-essentials-for-agent-builders 10.2",
+    "python-essentials-for-agent-builders 10.3",
+    "python-essentials-for-agent-builders 10.4",
+    "python-essentials-for-agent-builders 10.5",
+    "python-essentials-for-agent-builders 11.1",
+    "python-essentials-for-agent-builders 11.2",
+    "python-essentials-for-agent-builders 11.3",
+    "python-essentials-for-agent-builders 11.4",
+    "python-essentials-for-agent-builders 12.1",
+    "python-essentials-for-agent-builders 12.2",
+    "python-essentials-for-agent-builders 12.3",
+    "python-essentials-for-agent-builders 12.4",
+    "python-essentials-for-agent-builders 12.5",
+    "python-essentials-for-agent-builders 13.1",
+    "python-essentials-for-agent-builders 13.2",
+    "python-essentials-for-agent-builders 13.3",
+    "python-essentials-for-agent-builders 13.4",
+    "python-essentials-for-agent-builders 13.5",
+    "linux-and-shell-on-a-gpu-machine 1.1",
+    "linux-and-shell-on-a-gpu-machine 1.2",
+    "linux-and-shell-on-a-gpu-machine 1.3",
+    "linux-and-shell-on-a-gpu-machine 1.4",
+    "linux-and-shell-on-a-gpu-machine 1.5",
+    "linux-and-shell-on-a-gpu-machine 1.6",
+    "linux-and-shell-on-a-gpu-machine 1.7",
+    "linux-and-shell-on-a-gpu-machine 1.8",
+    "linux-and-shell-on-a-gpu-machine 1.9",
+    "linux-and-shell-on-a-gpu-machine 2.1",
+    "linux-and-shell-on-a-gpu-machine 2.2",
+    "linux-and-shell-on-a-gpu-machine 2.3",
+    "linux-and-shell-on-a-gpu-machine 2.4",
+    "linux-and-shell-on-a-gpu-machine 2.5",
+    "linux-and-shell-on-a-gpu-machine 2.6",
+    "linux-and-shell-on-a-gpu-machine 2.7",
+    "linux-and-shell-on-a-gpu-machine 2.8",
+    "linux-and-shell-on-a-gpu-machine 2.9",
+    "linux-and-shell-on-a-gpu-machine 2.10",
+    "linux-and-shell-on-a-gpu-machine 2.11",
+    "rocm-stack 1.1",
+    "rocm-stack 1.2",
+    "rocm-stack 1.3",
+    "rocm-stack 1.4",
+    "rocm-stack 1.5",
+    "pytorch-first-tensors 1.1",
+    "pytorch-first-tensors 1.2",
+    "pytorch-first-tensors 1.3",
+    "pytorch-first-tensors 1.4",
+    "first-gpu-kernel 1.1",
+    "first-gpu-kernel 1.2",
+    "first-gpu-kernel 1.3",
+    "first-gpu-kernel 1.4",
+    "first-gpu-kernel 1.5",
+    "first-gpu-kernel 1.6",
+    "first-gpu-kernel 1.7",
+    "first-gpu-kernel 2.1",
+    "first-gpu-kernel 2.2",
+    "first-gpu-kernel 2.3",
+    "first-gpu-kernel 2.4",
+    "first-gpu-kernel 2.5",
+    "pytorch-shapes 1.1",
+    "pytorch-shapes 1.2",
+    "pytorch-shapes 2.1",
+    "pytorch-shapes 3.1",
+    "pytorch-shapes 3.2",
+    "maths-bits-and-matrices 1.1",
+    "maths-bits-and-matrices 1.2",
+    "maths-bits-and-matrices 1.3",
+    "maths-bits-and-matrices 1.4",
+    "maths-bits-and-matrices 1.5",
+    "maths-bits-and-matrices 2.1",
+    "maths-bits-and-matrices 2.2",
+    "maths-bits-and-matrices 4.1",
+    "maths-bits-and-matrices 5.1",
+    "maths-bits-and-matrices 5.2",
+    "gpu-work-and-hardware 1.1",
+    "gpu-work-and-hardware 1.2",
+    "gpu-work-and-hardware 1.3",
+    "gpu-work-and-hardware 2.1",
+    "gpu-work-and-hardware 2.2",
+    "gpu-work-and-hardware 2.3",
+    "gpu-work-and-hardware 2.4",
+    "gpu-work-and-hardware 2.5",
+    "gpu-work-and-hardware 2.6",
+    "pytorch-dtypes-and-devices 1.1",
+    "pytorch-dtypes-and-devices 1.2",
+    "pytorch-dtypes-and-devices 1.3",
+    "pytorch-dtypes-and-devices 2.1",
+    "pytorch-dtypes-and-devices 2.2",
+    "pytorch-dtypes-and-devices 2.3",
+    "pytorch-dtypes-and-devices 2.4",
+    "pytorch-dtypes-and-devices 2.5",
+    "maths-change-and-chance 1.1",
+    "maths-change-and-chance 1.2",
+    "maths-change-and-chance 1.3",
+    "maths-change-and-chance 1.4",
+    "maths-change-and-chance 2.1",
+    "maths-change-and-chance 3.1",
+    "maths-change-and-chance 3.2",
+    "maths-change-and-chance 3.3",
+    "maths-averages-and-plots 1.1",
+    "maths-averages-and-plots 1.2",
+    "maths-averages-and-plots 1.3",
+    "maths-averages-and-plots 1.4",
+    "maths-averages-and-plots 1.5",
+    "maths-averages-and-plots 1.6",
+    "pytorch-computing-with-tensors 1.1",
+    "pytorch-computing-with-tensors 1.2",
+    "pytorch-computing-with-tensors 2.1",
+    "pytorch-computing-with-tensors 3.1",
+    "pytorch-computing-with-tensors 3.2",
+    "pytorch-computing-with-tensors 3.3",
+    "pytorch-computing-with-tensors 3.4",
+    "pytorch-computing-with-tensors 3.5",
+    "llm-basics 1.1",
+    "llm-basics 1.2",
+    "llm-basics 1.3",
+    "llm-basics 1.4",
+    "llm-basics 1.5",
+    "llm-basics 1.6",
+    "llm-basics 1.7",
+    "llm-basics 1.8",
+    "llm-basics 4.1",
+    "llm-basics 4.2",
+    "llm-basics 4.3",
+    "llm-basics 4.4",
+    "llm-basics 4.5",
+    "llm-basics 4.6",
+    "llm-basics 4.7",
+    "triton-kernels 1.1",
+    "triton-kernels 1.2",
+    "triton-kernels 1.3",
+    "triton-kernels 1.4",
+    "triton-kernels 2.1",
+    "triton-kernels 2.2",
+    "triton-kernels 2.3",
+    "triton-kernels 2.4",
+    "triton-kernels 2.5",
+    "triton-kernels 3.1",
+    "triton-kernels 3.2",
+    "triton-kernels 3.3",
+    "triton-kernels 3.4",
+    "triton-kernels 3.5",
+    "triton-kernels 4.1",
+    "triton-kernels 4.2",
+    "triton-kernels 4.3",
+    "triton-kernels 4.4",
+    "triton-kernels 5.1",
+    "triton-kernels 5.2",
+    "triton-kernels 5.3",
+    "triton-kernels 5.4",
+    "triton-kernels 6.1",
+    "triton-kernels 6.2",
+    "triton-kernels 6.3",
+    "triton-kernels 6.4",
+    "cpp-and-gpu-kernels 1.1",
+    "cpp-and-gpu-kernels 1.2",
+    "cpp-and-gpu-kernels 1.3",
+    "cpp-and-gpu-kernels 1.4",
+    "cpp-and-gpu-kernels 1.5",
+    "cpp-and-gpu-kernels 2.1",
+    "cpp-and-gpu-kernels 2.2",
+    "cpp-and-gpu-kernels 2.3",
+    "cpp-and-gpu-kernels 2.4",
+    "cpp-and-gpu-kernels 2.5",
+    "cpp-and-gpu-kernels 3.1",
+    "cpp-and-gpu-kernels 3.2",
+    "cpp-and-gpu-kernels 3.3",
+    "cpp-and-gpu-kernels 3.4",
+    "cpp-and-gpu-kernels 4.1",
+    "cpp-and-gpu-kernels 4.2",
+    "cpp-and-gpu-kernels 4.3",
+    "cpp-and-gpu-kernels 4.4",
+    "from-framework-to-gpu 1.1",
+    "from-framework-to-gpu 1.2",
+    "from-framework-to-gpu 1.3",
+    "from-framework-to-gpu 1.4",
+    "from-framework-to-gpu 2.1",
+    "from-framework-to-gpu 2.2",
+    "from-framework-to-gpu 2.3",
+    "from-framework-to-gpu 2.4",
+    "from-framework-to-gpu 2.5",
+    "from-framework-to-gpu 3.1",
+    "from-framework-to-gpu 3.2",
+    "from-framework-to-gpu 3.3",
+    "from-framework-to-gpu 4.1",
+    "rocm-troubleshooting 1.1",
+    "rocm-troubleshooting 1.2",
+    "rocm-troubleshooting 1.3",
+    "gpu-architecture 1.1",
+    "gpu-architecture 1.2",
+    "gpu-architecture 1.3",
+    "gpu-architecture 1.4",
+    "gpu-architecture 1.5",
+    "gpu-architecture 1.6",
+    "gpu-architecture 1.7",
+    "gpu-architecture 1.8",
+    "gpu-architecture 2.1",
+    "gpu-architecture 2.2",
+    "gpu-architecture 2.3",
+    "gpu-architecture 2.4",
+    "gpu-architecture 2.5",
+    "gpu-architecture 2.6",
+    "gpu-architecture 2.7",
+    "gpu-architecture 3.1",
+    "gpu-architecture 3.2",
+    "gpu-architecture 3.3",
+    "gpu-architecture 3.4",
+    "gpu-architecture 3.5",
+    "gpu-architecture 3.6",
+    "gpu-architecture 3.7",
+    "gpu-architecture 4.1",
+    "gpu-architecture 4.2",
+    "gpu-architecture 4.3",
+    "gpu-architecture 4.4",
+    "gpu-architecture 4.5",
+    "gpu-architecture 4.6",
+    "gpu-architecture 4.7",
+    "gpu-architecture 4.8",
+    "gpu-architecture 5.1",
+    "gpu-architecture 5.2",
+    "gpu-architecture 5.3",
+    "gpu-architecture 5.4",
+    "gpu-architecture 5.5",
+    "kernel-tuning-and-triage 1.1",
+    "kernel-tuning-and-triage 1.2",
+    "kernel-tuning-and-triage 1.3",
+    "kernel-tuning-and-triage 1.4",
+    "kernel-tuning-and-triage 1.5",
+    "kernel-tuning-and-triage 1.6",
+    "kernel-tuning-and-triage 1.7",
+    "kernel-tuning-and-triage 1.8",
+    "kernel-tuning-and-triage 2.1",
+    "kernel-tuning-and-triage 2.2",
+    "kernel-tuning-and-triage 2.3",
+    "kernel-tuning-and-triage 2.4",
+    "kernel-tuning-and-triage 2.5",
+    "kernel-tuning-and-triage 2.6",
+    "kernel-tuning-and-triage 2.7",
+    "kernel-tuning-and-triage 2.8",
+    "kernel-tuning-and-triage 2.9",
+    "kernel-tuning-and-triage 2.10",
+    "kernel-tuning-and-triage 3.1",
+    "kernel-tuning-and-triage 3.2",
+    "kernel-tuning-and-triage 3.3",
+    "kernel-tuning-and-triage 3.4",
+    "llm-inference-mechanics 1.1",
+    "llm-inference-mechanics 1.2",
+    "llm-inference-mechanics 2.1",
+    "llm-inference-mechanics 5.1",
+    "llm-inference-mechanics 5.2",
+    "llm-inference-mechanics 5.3",
+    "llm-inference-mechanics 5.4",
+    "llm-inference-mechanics 5.5",
+    "llm-inference-mechanics 6.1",
+    "llm-inference-mechanics 6.2",
+    "llm-inference-mechanics 6.3",
+    "llm-inference-mechanics 6.4",
+    "llm-inference-mechanics 6.5",
+    "llm-inference-mechanics 6.6",
+    "llm-inference-mechanics 6.7",
+    "llm-inference-mechanics 6.8",
+    "model-sizing 1.1",
+    "model-sizing 1.2",
+    "model-sizing 1.3",
+    "model-sizing 2.1",
+    "model-sizing 2.2",
+    "developer-tools 1.1",
+    "developer-tools 1.2",
+    "developer-tools 1.3",
+    "llm-kernels 1.1",
+    "llm-kernels 1.2",
+    "llm-kernels 1.3",
+    "llm-kernels 1.4",
+    "llm-kernels 1.5",
+    "llm-kernels 2.1",
+    "llm-kernels 2.2",
+    "llm-kernels 2.3",
+    "llm-kernels 2.4",
+    "llm-kernels 2.5",
+    "llm-kernels 2.6",
+    "llm-kernels 2.7",
+    "llm-kernels 2.8",
+    "llm-kernels 2.9",
+    "llm-kernels 2.10",
+    "llm-kernels 2.11",
+    "llm-kernels 3.1",
+    "llm-kernels 3.2",
+    "llm-kernels 3.3",
+    "llm-kernels 3.4",
+    "llm-kernels 3.5",
+    "llm-kernels 4.1",
+    "llm-kernels 4.2",
+    "llm-kernels 4.3",
+    "llm-kernels 4.4",
+    "llm-kernels 4.5",
+    "llm-kernels 4.6",
+    "llm-kernels 4.7",
+    "llm-kernels 5.1",
+    "llm-kernels 5.2",
+    "llm-kernels 5.3",
+    "llm-kernels 5.4",
+    "llm-kernels 5.5",
+    "llm-kernels 5.6",
+    "llm-kernels 5.7",
+    "llm-kernels 6.1",
+    "llm-kernels 6.2",
+    "llm-kernels 6.3",
+    "llm-kernels 6.4",
+    "llm-kernels 6.5",
+    "llm-kernels 6.6",
+    "llm-kernels 7.1",
+    "llm-kernels 7.2",
+    "llm-kernels 7.3",
+    "llm-kernels 7.4",
+    "llm-kernels 7.5",
+    "llm-kernels 8.1",
+    "llm-kernels 8.2",
+    "llm-kernels 8.3",
+    "llm-kernels 8.4",
+    "llm-kernels 9.1",
+    "llm-kernels 9.2",
+    "llm-kernels 9.3",
+    "llm-kernels 9.4"
+  ],
+  "capstone": {
+    "course_id": "llm-kernels",
+    "chapter": 9,
+    "lesson": 4,
+    "lab": 1,
+    "lesson_title": "Design a causal grouped-query attention backward",
+    "lab_slug": "causal-gqa-backward"
+  },
+  "milestone": {
+    "lesson": "first-gpu-kernel 2.3",
+    "lesson_title": "Load and store blocks",
+    "what": "you write your first whole Triton GPU kernel, loading and storing blocks through a pointer, and count the bytes its loads and stores moved"
+  },
+  "basic_track": {
+    "lessons": [
+      "python-essentials-for-agent-builders 1.1",
+      "python-essentials-for-agent-builders 1.2",
+      "python-essentials-for-agent-builders 1.3",
+      "python-essentials-for-agent-builders 1.4",
+      "python-essentials-for-agent-builders 2.1",
+      "python-essentials-for-agent-builders 2.2",
+      "python-essentials-for-agent-builders 2.3",
+      "python-essentials-for-agent-builders 2.4",
+      "python-essentials-for-agent-builders 2.5",
+      "python-essentials-for-agent-builders 3.1",
+      "python-essentials-for-agent-builders 3.2",
+      "python-essentials-for-agent-builders 3.3",
+      "python-essentials-for-agent-builders 3.4",
+      "python-essentials-for-agent-builders 3.5",
+      "python-essentials-for-agent-builders 4.1",
+      "python-essentials-for-agent-builders 4.2",
+      "python-essentials-for-agent-builders 4.3",
+      "python-essentials-for-agent-builders 5.1",
+      "python-essentials-for-agent-builders 5.2",
+      "python-essentials-for-agent-builders 5.3",
+      "python-essentials-for-agent-builders 6.1",
+      "python-essentials-for-agent-builders 7.1",
+      "python-essentials-for-agent-builders 7.2",
+      "python-essentials-for-agent-builders 7.3",
+      "python-essentials-for-agent-builders 7.4",
+      "python-essentials-for-agent-builders 7.5",
+      "python-essentials-for-agent-builders 8.1",
+      "python-essentials-for-agent-builders 8.2",
+      "python-essentials-for-agent-builders 8.3",
+      "python-essentials-for-agent-builders 9.1",
+      "python-essentials-for-agent-builders 9.2",
+      "python-essentials-for-agent-builders 9.3",
+      "python-essentials-for-agent-builders 10.1",
+      "python-essentials-for-agent-builders 10.2",
+      "python-essentials-for-agent-builders 10.3",
+      "python-essentials-for-agent-builders 10.4",
+      "python-essentials-for-agent-builders 10.5",
+      "python-essentials-for-agent-builders 11.1",
+      "python-essentials-for-agent-builders 11.2",
+      "python-essentials-for-agent-builders 11.3",
+      "python-essentials-for-agent-builders 11.4",
+      "python-essentials-for-agent-builders 12.1",
+      "python-essentials-for-agent-builders 12.2",
+      "python-essentials-for-agent-builders 12.3",
+      "python-essentials-for-agent-builders 12.4",
+      "python-essentials-for-agent-builders 12.5",
+      "python-essentials-for-agent-builders 13.1",
+      "linux-and-shell-on-a-gpu-machine 1.1",
+      "linux-and-shell-on-a-gpu-machine 1.2",
+      "linux-and-shell-on-a-gpu-machine 1.3",
+      "linux-and-shell-on-a-gpu-machine 1.4",
+      "linux-and-shell-on-a-gpu-machine 1.5",
+      "linux-and-shell-on-a-gpu-machine 1.6",
+      "linux-and-shell-on-a-gpu-machine 1.7",
+      "linux-and-shell-on-a-gpu-machine 1.8",
+      "linux-and-shell-on-a-gpu-machine 1.9",
+      "linux-and-shell-on-a-gpu-machine 2.1",
+      "linux-and-shell-on-a-gpu-machine 2.3",
+      "linux-and-shell-on-a-gpu-machine 2.4",
+      "linux-and-shell-on-a-gpu-machine 2.5",
+      "linux-and-shell-on-a-gpu-machine 2.6",
+      "linux-and-shell-on-a-gpu-machine 2.7",
+      "linux-and-shell-on-a-gpu-machine 2.8",
+      "linux-and-shell-on-a-gpu-machine 2.9",
+      "linux-and-shell-on-a-gpu-machine 2.10",
+      "linux-and-shell-on-a-gpu-machine 2.11",
+      "rocm-stack 1.1",
+      "rocm-stack 1.2",
+      "rocm-stack 1.3",
+      "rocm-stack 1.4",
+      "rocm-stack 1.5",
+      "pytorch-first-tensors 1.1",
+      "pytorch-first-tensors 1.2",
+      "pytorch-first-tensors 1.3",
+      "pytorch-first-tensors 1.4",
+      "first-gpu-kernel 1.1",
+      "first-gpu-kernel 1.2",
+      "first-gpu-kernel 1.3",
+      "first-gpu-kernel 1.4",
+      "first-gpu-kernel 1.5",
+      "first-gpu-kernel 1.6",
+      "first-gpu-kernel 1.7",
+      "first-gpu-kernel 2.1",
+      "first-gpu-kernel 2.2",
+      "first-gpu-kernel 2.3",
+      "first-gpu-kernel 2.4",
+      "first-gpu-kernel 2.5",
+      "pytorch-shapes 1.1",
+      "pytorch-shapes 1.2",
+      "pytorch-shapes 2.1",
+      "pytorch-shapes 3.2",
+      "maths-bits-and-matrices 1.1",
+      "maths-bits-and-matrices 1.2",
+      "maths-bits-and-matrices 1.3",
+      "maths-bits-and-matrices 1.4",
+      "maths-bits-and-matrices 1.5",
+      "maths-bits-and-matrices 2.1",
+      "maths-bits-and-matrices 2.2",
+      "maths-bits-and-matrices 4.1",
+      "maths-bits-and-matrices 5.1",
+      "maths-bits-and-matrices 5.2",
+      "gpu-work-and-hardware 1.1",
+      "gpu-work-and-hardware 1.2",
+      "gpu-work-and-hardware 1.3",
+      "gpu-work-and-hardware 2.1",
+      "gpu-work-and-hardware 2.2",
+      "gpu-work-and-hardware 2.3",
+      "gpu-work-and-hardware 2.4",
+      "gpu-work-and-hardware 2.5",
+      "pytorch-dtypes-and-devices 1.2",
+      "pytorch-dtypes-and-devices 1.3",
+      "maths-change-and-chance 1.1",
+      "maths-change-and-chance 1.2",
+      "maths-change-and-chance 1.3",
+      "maths-change-and-chance 1.4",
+      "maths-change-and-chance 2.1",
+      "maths-averages-and-plots 1.2",
+      "maths-averages-and-plots 1.3",
+      "pytorch-computing-with-tensors 1.1",
+      "pytorch-computing-with-tensors 1.2",
+      "llm-basics 1.1",
+      "llm-basics 1.2",
+      "llm-basics 1.3",
+      "llm-basics 1.4",
+      "llm-basics 1.5",
+      "llm-basics 1.6",
+      "llm-basics 1.7",
+      "llm-basics 1.8",
+      "llm-basics 4.1",
+      "llm-basics 4.2",
+      "llm-basics 4.3",
+      "llm-basics 4.4",
+      "llm-basics 4.5",
+      "llm-basics 4.6",
+      "llm-basics 4.7",
+      "triton-kernels 1.1",
+      "triton-kernels 3.1",
+      "triton-kernels 3.2",
+      "triton-kernels 3.4",
+      "triton-kernels 5.1",
+      "triton-kernels 5.2",
+      "cpp-and-gpu-kernels 1.1",
+      "cpp-and-gpu-kernels 1.2",
+      "cpp-and-gpu-kernels 1.3",
+      "cpp-and-gpu-kernels 1.4",
+      "cpp-and-gpu-kernels 1.5",
+      "cpp-and-gpu-kernels 2.1",
+      "cpp-and-gpu-kernels 2.2",
+      "cpp-and-gpu-kernels 2.3",
+      "cpp-and-gpu-kernels 2.4",
+      "cpp-and-gpu-kernels 2.5",
+      "cpp-and-gpu-kernels 3.1",
+      "cpp-and-gpu-kernels 3.2",
+      "cpp-and-gpu-kernels 3.3",
+      "from-framework-to-gpu 1.1",
+      "from-framework-to-gpu 1.4",
+      "rocm-troubleshooting 1.1",
+      "gpu-architecture 5.1",
+      "gpu-architecture 5.2",
+      "kernel-tuning-and-triage 2.2",
+      "llm-inference-mechanics 5.1",
+      "llm-inference-mechanics 5.2",
+      "llm-inference-mechanics 5.3",
+      "developer-tools 1.1",
+      "llm-kernels 1.1"
+    ],
+    "lesson_count": 165,
+    "summary": "Basics first: a short end-to-end overview of the whole discipline. Take these 165 lessons in route order, then the advanced lessons. They cover the Python you need, with tests and configuration; the lab terminal and the simulated GPU; the ROCm stack and a kernel launch; lanes, waves, workgroups and dispatch grids up to your first whole Triton kernel and a mask for its last partial block; binary, vectors and matrix products; probabilities, averages and run-to-run spread; the parts of the data-center GPU and counting a kernel's instructions; how an LLM runs and trains: the context window and KV cache, prefill and decode, batching, compute-bound and memory-bound work, splitting work across devices and one training step; Triton row sums, row maxima and a stable softmax, checked against PyTorch with tests over edge shapes; C++ from a first program to compiling with hipcc; the ROCm families and HIP logs; FLOPs, memory bandwidth and arithmetic intensity on the simulated GPU; ranking kernels by instructions; logits, embeddings and attention scores; and the running maximum that starts online softmax."
+  }
+}

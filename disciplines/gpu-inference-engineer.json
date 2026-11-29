@@ -1,0 +1,1071 @@
+{
+  "id": "gpu-inference-engineer",
+  "platform": "simulated-gpu",
+  "hardware": {
+    "class": "data-center GPU",
+    "simulated": true,
+    "simulator": "under evaluation",
+    "gpus_per_lab": [
+      1,
+      2
+    ],
+    "note": "Labs run on a simulated data-center GPU in the lab pod; they count instructions and bytes exactly and time nothing on real hardware. Which simulator backs the labs is an open research question under active evaluation."
+  },
+  "name": "GPU Inference Engineering",
+  "description": "Run the vLLM inference engine on a simulated data-center GPU, prove it behaves correctly, and change its code. Labs count work instead of timing hardware.",
+  "total_courses": 18,
+  "total_chapters": 68,
+  "responsibilities": [
+    "Run LLMs with vLLM on a simulated GPU",
+    "Compute serving metrics and compare two engine runs by counted work",
+    "Trace GPU work in one generation step with the simulator's kernel log and instruction report",
+    "Change vLLM's scheduling and memory code in your own copy of the engine's source",
+    "Size and reuse the KV cache with cache blocks, prefix caching and CPU offload",
+    "Speed up decoding with speculative drafts and prove the reply is unchanged",
+    "Quantize a model and verify its accuracy against the unquantized original",
+    "Prepare engine changes for review with tests and CI",
+    "Write HIP code under the engine and port CUDA kernels to HIP",
+    "Split a model across two GPUs and prove the result is unchanged"
+  ],
+  "ship": [
+    {
+      "title": "Run LLMs with vLLM",
+      "context": "on a simulated GPU",
+      "learn": [
+        "Load vLLM with a tiny model on the simulated GPU, set context length and memory share, read the startup log",
+        "Run a batch of prompts in one engine load with set sampling, a seed and a cap on running requests",
+        "Constrain replies with a grammar and serve two LoRA adapters in one batch"
+      ],
+      "backed_by": [
+        [
+          "first-engine-runs 1.2 lab 1",
+          "first-engine-runs 2.2 lab 1",
+          "first-engine-runs 2.3 lab 1",
+          "first-engine-runs 2.4 lab 1",
+          "first-engine-runs 2.6 lab 2"
+        ],
+        [
+          "first-engine-runs 1.2 lab 2",
+          "llm-inference-mechanics 3.2 lab 1",
+          "llm-inference-mechanics 3.2 lab 2",
+          "inference-engine-internals 1.2 lab 1"
+        ],
+        [
+          "inference-engine-internals 6.1 lab 2",
+          "inference-engine-internals 6.2 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Compute serving metrics",
+      "context": "and compare two engine runs by counted work",
+      "learn": [
+        "Compute time to first token, time per output token, p99, throughput and goodput against a latency target from recorded timestamps",
+        "Build a before-and-after table of engine steps, tokens and KV blocks for two runs from the step report",
+        "Start vLLM's OpenAI-compatible server, predict how its /metrics counters grow, and rate-limit a replayed request log per client"
+      ],
+      "backed_by": [
+        [
+          "first-engine-runs 3.1 lab 1",
+          "first-engine-runs 3.3 lab 1",
+          "first-engine-runs 3.4 lab 1",
+          "inference-engine-internals 4.7 lab 2"
+        ],
+        [
+          "inference-engine-internals 2.5 lab 1",
+          "first-engine-runs 3.5 lab 2",
+          "inference-engine-internals 4.7 lab 1"
+        ],
+        [
+          "inference-engine-internals 6.3 lab 1",
+          "inference-engine-internals 6.4 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Trace GPU work in one generation step",
+      "context": "with the simulator's kernel log and instruction report",
+      "learn": [
+        "Count a decode step's kernel launches by library, read the top kernel's instruction mix, and replay a TunableOp file",
+        "Switch vLLM to Triton attention and call AITER's decode kernels, naming each kernel from the GPU runtime's log",
+        "Cut a decode loop's CPU waits for the GPU from four to one, then run the engine with captured graphs"
+      ],
+      "backed_by": [
+        [
+          "inference-engine-internals 5.2 lab 1",
+          "inference-engine-internals 5.2 lab 2",
+          "from-framework-to-gpu 2.2 lab 3",
+          "inference-engine-internals 5.3 lab 1",
+          "rocm-stack 1.5 lab 1",
+          "from-framework-to-gpu 2.5 lab 1"
+        ],
+        [
+          "inference-engine-internals 5.4 lab 1",
+          "inference-engine-internals 5.7 lab 1",
+          "inference-engine-internals 5.7 lab 2"
+        ],
+        [
+          "inference-engine-internals 4.5 lab 1",
+          "inference-engine-internals 4.5 lab 2",
+          "inference-engine-internals 5.5 lab 1",
+          "inference-engine-internals 5.6 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Change vLLM's scheduling and memory code",
+      "context": "in your own copy of the engine's source",
+      "learn": [
+        "Trace a request through vLLM's source, add a scheduler log line, and stop there in the Python debugger",
+        "Simulate batching under a token budget, chunked prefill and preemption, then confirm each in vLLM's step report",
+        "Write a block-pool simulation and compare its free-block counts with vLLM's own block pool class"
+      ],
+      "backed_by": [
+        [
+          "inference-engine-internals 2.3 lab 1",
+          "inference-engine-internals 2.3 lab 2",
+          "inference-engine-internals 2.4 lab 1",
+          "inference-engine-internals 4.2 lab 1"
+        ],
+        [
+          "inference-engine-internals 4.3 lab 1",
+          "inference-engine-internals 4.4 lab 1",
+          "inference-engine-internals 4.4 lab 3",
+          "inference-engine-internals 4.6 lab 1",
+          "inference-engine-internals 1.6 lab 1"
+        ],
+        [
+          "inference-engine-internals 3.6 lab 1",
+          "inference-engine-internals 3.7 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Size and reuse the KV cache",
+      "context": "with cache blocks, prefix caching and CPU offload",
+      "learn": [
+        "Work out KV bytes per token from a model config and check the blocks and GiB in vLLM's startup log",
+        "Predict vLLM's cached-token counts from 16-token block hashes and route requests to the worker holding the prefix",
+        "Store the KV cache in FP8, keep some weights in CPU memory, and reuse cached blocks from a CPU tier"
+      ],
+      "backed_by": [
+        [
+          "llm-inference-mechanics 7.1 lab 1",
+          "inference-engine-internals 1.3 lab 1",
+          "inference-engine-internals 1.5 lab 1"
+        ],
+        [
+          "llm-inference-mechanics 8.4 lab 2",
+          "llm-inference-mechanics 8.7 lab 1",
+          "llm-inference-mechanics 8.7 lab 2"
+        ],
+        [
+          "inference-engine-internals 1.9 lab 1",
+          "llm-inference-mechanics 8.5 lab 1",
+          "llm-inference-mechanics 8.5 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Speed up decoding with speculative drafts",
+      "context": "and prove the reply is unchanged",
+      "learn": [
+        "Check a small draft model's proposed tokens in one full-model pass and match the plain greedy reply",
+        "Apply the sampled acceptance rule, and pick the draft length that yields most tokens per unit of work",
+        "Build attention masks for a tree of drafts, and run the engine's n-gram drafting with tokens unchanged"
+      ],
+      "backed_by": [
+        [
+          "llm-inference-mechanics 10.1 lab 1",
+          "llm-inference-mechanics 10.1 lab 2"
+        ],
+        [
+          "llm-inference-mechanics 10.2 lab 1",
+          "llm-inference-mechanics 10.2 lab 2"
+        ],
+        [
+          "llm-inference-mechanics 10.4 lab 1",
+          "llm-inference-mechanics 10.4 lab 2",
+          "llm-inference-mechanics 10.3 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Quantize a model and verify its accuracy",
+      "context": "against the unquantized original",
+      "learn": [
+        "Quantize a tiny model's linear weights to 8-bit integers on the simulated GPU and measure the error layer by layer",
+        "Quantize to FP8 and 4 bits with AMD Quark, AWQ and GPTQ, and compare top tokens and perplexity",
+        "Load FP8 and MXFP4 checkpoints in vLLM and prove from the startup table that every layer runs its quantized kernel"
+      ],
+      "backed_by": [
+        [
+          "llm-inference-mechanics 9.1 lab 1",
+          "llm-inference-mechanics 9.4 lab 1",
+          "llm-inference-mechanics 9.5 lab 1"
+        ],
+        [
+          "inference-engine-internals 1.10 lab 1",
+          "inference-engine-internals 1.12 lab 1",
+          "inference-engine-internals 1.12 lab 2",
+          "llm-inference-mechanics 9.3 lab 1",
+          "llm-inference-mechanics 9.6 lab 1"
+        ],
+        [
+          "inference-engine-internals 1.11 lab 1",
+          "inference-engine-internals 1.11 lab 3",
+          "inference-engine-internals 3.8 lab 1",
+          "llm-inference-mechanics 9.10 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Prepare engine changes for review",
+      "context": "with tests and CI",
+      "learn": [
+        "Prove the engine returns the same tokens and logprobs with cached blocks, in a batch and alone",
+        "Find the failing unit test in vLLM's block pool tests and fix the bug it points to",
+        "Lint with ruff, add tests to a CI pipeline file, write the pull request and push a signed-off branch"
+      ],
+      "backed_by": [
+        [
+          "inference-engine-internals 3.1 lab 1",
+          "inference-engine-internals 3.2 lab 1",
+          "inference-engine-internals 3.4 lab 1"
+        ],
+        [
+          "inference-engine-internals 2.2 lab 2",
+          "inference-engine-internals 7.2 lab 1"
+        ],
+        [
+          "inference-engine-internals 7.1 lab 2",
+          "inference-engine-internals 3.5 lab 1",
+          "inference-engine-internals 7.4 lab 1",
+          "inference-engine-internals 7.3 lab 1",
+          "inference-engine-internals 7.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Write HIP code under the engine",
+      "context": "and port CUDA kernels to HIP",
+      "learn": [
+        "Write a HIP kernel, compile it with hipcc and check every element against the CPU on the simulated GPU",
+        "Rewrite a CUDA kernel and its helper as HIP, and account for AMD's 64-lane waves where CUDA assumes 32",
+        "Build a pybind11 extension with CMake and hipcc, and follow one AITER call down to its HIP source"
+      ],
+      "backed_by": [
+        [
+          "cpp-and-gpu-kernels 3.3 lab 1",
+          "cpp-and-gpu-kernels 3.3 lab 2"
+        ],
+        [
+          "cpp-and-gpu-kernels 3.4 lab 1",
+          "rocm-stack 2.2 lab 1"
+        ],
+        [
+          "cpp-and-gpu-kernels 5.5 lab 1",
+          "cpp-and-gpu-kernels 5.4 lab 1",
+          "cpp-and-gpu-kernels 5.6 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Split a model across two GPUs",
+      "context": "and prove the result is unchanged",
+      "learn": [
+        "Build an all-reduce on MoRI symmetric memory and dispatch tokens to experts across ranks, matching one GPU",
+        "Split feed-forward weights by columns and rows, and attention by heads or sequence halves, matching one GPU",
+        "Move a prompt's KV cache from prefill GPU to decode GPU, sending only the blocks the decode side lacks"
+      ],
+      "backed_by": [
+        [
+          "multi-gpu-communication 3.4 lab 1",
+          "multi-gpu-communication 3.4 lab 2",
+          "multi-gpu-communication 3.5 lab 1",
+          "multi-gpu-communication 4.1 lab 2"
+        ],
+        [
+          "multi-gpu-communication 4.2 lab 1",
+          "multi-gpu-communication 4.3 lab 1",
+          "multi-gpu-communication 4.4 lab 1",
+          "multi-gpu-communication 4.5 lab 1",
+          "multi-gpu-communication 4.6 lab 1",
+          "multi-gpu-communication 4.7 lab 1"
+        ],
+        [
+          "multi-gpu-communication 5.1 lab 1",
+          "multi-gpu-communication 5.2 lab 1",
+          "multi-gpu-communication 5.4 lab 1"
+        ]
+      ]
+    }
+  ],
+  "tools_and_technologies": [
+    "simulator",
+    "Python",
+    "PyTorch",
+    "Bash",
+    "vLLM",
+    "HIP",
+    "C++",
+    "safetensors",
+    "rocminfo",
+    "MoRI",
+    "Git",
+    "pdb",
+    "AITER",
+    "Triton",
+    "hipBLASLt",
+    "Hugging Face Transformers",
+    "Matplotlib",
+    "CMake",
+    "pybind11",
+    "pytest",
+    "NumPy",
+    "rocBLAS",
+    "MIOpen",
+    "SGLang",
+    "composable_kernel"
+  ],
+  "learning_route": [
+    {
+      "course_id": "python-essentials-for-agent-builders",
+      "course_name": "Python Essentials for Agent Builders",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "chapter_count": 13
+    },
+    {
+      "course_id": "linux-and-shell-on-a-gpu-machine",
+      "course_name": "Linux and Shell on a GPU Machine",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "pytorch-first-tensors",
+      "course_name": "PyTorch: First Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "llm-basics",
+      "course_name": "LLM Basics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "maths-bits-and-matrices",
+      "course_name": "Maths: Bits and Matrices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          4
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "maths-change-and-chance",
+      "course_name": "Maths: Change and Chance",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "maths-averages-and-plots",
+      "course_name": "Maths: Averages and Plots",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-shapes",
+      "course_name": "PyTorch: Shapes",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "pytorch-computing-with-tensors",
+      "course_name": "PyTorch: Computing With Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "first-engine-runs",
+      "course_name": "First Engine Runs",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "rocm-stack",
+      "course_name": "The ROCm Stack",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "llm-inference-mechanics",
+      "course_name": "LLM Inference Mechanics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "chapter_count": 10
+    },
+    {
+      "course_id": "developer-tools",
+      "course_name": "Developer Tools",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "cpp-and-gpu-kernels",
+      "course_name": "C++ and GPU Kernels",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "chapter_count": 4
+    },
+    {
+      "course_id": "pytorch-dtypes-and-devices",
+      "course_name": "PyTorch: Dtypes and Devices",
+      "chapters": {
+        "chapter_ids": [
+          3
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "from-framework-to-gpu",
+      "course_name": "From Framework to GPU",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "inference-engine-internals",
+      "course_name": "Inference Engine Internals",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "chapter_count": 7
+    },
+    {
+      "course_id": "multi-gpu-communication",
+      "course_name": "Multi-GPU Communication",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "chapter_count": 5
+    }
+  ],
+  "walk_order": [
+    "python-essentials-for-agent-builders 1.1",
+    "python-essentials-for-agent-builders 1.2",
+    "python-essentials-for-agent-builders 1.3",
+    "python-essentials-for-agent-builders 1.4",
+    "python-essentials-for-agent-builders 2.1",
+    "python-essentials-for-agent-builders 2.2",
+    "python-essentials-for-agent-builders 2.3",
+    "python-essentials-for-agent-builders 2.4",
+    "python-essentials-for-agent-builders 2.5",
+    "python-essentials-for-agent-builders 2.6",
+    "python-essentials-for-agent-builders 3.1",
+    "python-essentials-for-agent-builders 3.2",
+    "python-essentials-for-agent-builders 3.3",
+    "python-essentials-for-agent-builders 3.4",
+    "python-essentials-for-agent-builders 3.5",
+    "python-essentials-for-agent-builders 4.1",
+    "python-essentials-for-agent-builders 4.2",
+    "python-essentials-for-agent-builders 4.3",
+    "python-essentials-for-agent-builders 4.4",
+    "python-essentials-for-agent-builders 5.1",
+    "python-essentials-for-agent-builders 5.2",
+    "python-essentials-for-agent-builders 5.3",
+    "python-essentials-for-agent-builders 5.4",
+    "python-essentials-for-agent-builders 5.5",
+    "python-essentials-for-agent-builders 6.1",
+    "python-essentials-for-agent-builders 6.2",
+    "python-essentials-for-agent-builders 6.3",
+    "python-essentials-for-agent-builders 6.4",
+    "python-essentials-for-agent-builders 7.1",
+    "python-essentials-for-agent-builders 7.2",
+    "python-essentials-for-agent-builders 7.3",
+    "python-essentials-for-agent-builders 7.4",
+    "python-essentials-for-agent-builders 7.5",
+    "python-essentials-for-agent-builders 8.1",
+    "python-essentials-for-agent-builders 8.2",
+    "python-essentials-for-agent-builders 8.3",
+    "python-essentials-for-agent-builders 8.4",
+    "python-essentials-for-agent-builders 8.5",
+    "python-essentials-for-agent-builders 9.1",
+    "python-essentials-for-agent-builders 9.2",
+    "python-essentials-for-agent-builders 9.3",
+    "python-essentials-for-agent-builders 9.4",
+    "python-essentials-for-agent-builders 9.5",
+    "python-essentials-for-agent-builders 10.1",
+    "python-essentials-for-agent-builders 10.2",
+    "python-essentials-for-agent-builders 10.3",
+    "python-essentials-for-agent-builders 10.4",
+    "python-essentials-for-agent-builders 10.5",
+    "python-essentials-for-agent-builders 11.1",
+    "python-essentials-for-agent-builders 11.2",
+    "python-essentials-for-agent-builders 11.3",
+    "python-essentials-for-agent-builders 11.4",
+    "python-essentials-for-agent-builders 12.1",
+    "python-essentials-for-agent-builders 12.2",
+    "python-essentials-for-agent-builders 12.3",
+    "python-essentials-for-agent-builders 12.4",
+    "python-essentials-for-agent-builders 12.5",
+    "python-essentials-for-agent-builders 13.1",
+    "python-essentials-for-agent-builders 13.2",
+    "python-essentials-for-agent-builders 13.3",
+    "python-essentials-for-agent-builders 13.4",
+    "python-essentials-for-agent-builders 13.5",
+    "linux-and-shell-on-a-gpu-machine 1.1",
+    "linux-and-shell-on-a-gpu-machine 1.2",
+    "linux-and-shell-on-a-gpu-machine 1.3",
+    "linux-and-shell-on-a-gpu-machine 1.4",
+    "linux-and-shell-on-a-gpu-machine 1.5",
+    "linux-and-shell-on-a-gpu-machine 1.6",
+    "linux-and-shell-on-a-gpu-machine 1.7",
+    "linux-and-shell-on-a-gpu-machine 1.8",
+    "linux-and-shell-on-a-gpu-machine 1.9",
+    "linux-and-shell-on-a-gpu-machine 2.1",
+    "linux-and-shell-on-a-gpu-machine 2.2",
+    "linux-and-shell-on-a-gpu-machine 2.3",
+    "linux-and-shell-on-a-gpu-machine 2.4",
+    "linux-and-shell-on-a-gpu-machine 2.5",
+    "linux-and-shell-on-a-gpu-machine 2.6",
+    "linux-and-shell-on-a-gpu-machine 2.7",
+    "linux-and-shell-on-a-gpu-machine 2.8",
+    "linux-and-shell-on-a-gpu-machine 2.9",
+    "linux-and-shell-on-a-gpu-machine 2.10",
+    "linux-and-shell-on-a-gpu-machine 2.11",
+    "pytorch-first-tensors 1.1",
+    "pytorch-first-tensors 1.2",
+    "pytorch-first-tensors 1.3",
+    "pytorch-first-tensors 1.4",
+    "llm-basics 1.1",
+    "llm-basics 1.2",
+    "llm-basics 1.3",
+    "llm-basics 1.4",
+    "llm-basics 1.5",
+    "llm-basics 1.6",
+    "llm-basics 1.7",
+    "llm-basics 1.8",
+    "llm-basics 2.1",
+    "llm-basics 2.2",
+    "llm-basics 2.3",
+    "llm-basics 2.4",
+    "llm-basics 3.1",
+    "maths-bits-and-matrices 1.1",
+    "maths-bits-and-matrices 1.2",
+    "maths-bits-and-matrices 1.3",
+    "maths-bits-and-matrices 1.4",
+    "maths-bits-and-matrices 1.5",
+    "maths-bits-and-matrices 2.1",
+    "maths-bits-and-matrices 2.2",
+    "maths-bits-and-matrices 4.1",
+    "maths-change-and-chance 1.1",
+    "maths-change-and-chance 1.2",
+    "maths-change-and-chance 1.3",
+    "maths-change-and-chance 1.4",
+    "maths-change-and-chance 2.1",
+    "maths-averages-and-plots 1.1",
+    "maths-averages-and-plots 1.2",
+    "maths-averages-and-plots 1.3",
+    "maths-averages-and-plots 1.4",
+    "maths-averages-and-plots 1.5",
+    "maths-averages-and-plots 1.6",
+    "pytorch-shapes 1.1",
+    "pytorch-shapes 1.2",
+    "pytorch-shapes 2.1",
+    "pytorch-shapes 3.1",
+    "pytorch-shapes 3.2",
+    "pytorch-computing-with-tensors 1.1",
+    "pytorch-computing-with-tensors 1.2",
+    "pytorch-computing-with-tensors 2.1",
+    "llm-basics 4.1",
+    "llm-basics 4.2",
+    "llm-basics 4.3",
+    "llm-basics 4.4",
+    "llm-basics 4.5",
+    "llm-basics 4.6",
+    "llm-basics 4.7",
+    "first-engine-runs 1.1",
+    "first-engine-runs 1.2",
+    "first-engine-runs 1.3",
+    "first-engine-runs 2.1",
+    "first-engine-runs 2.2",
+    "first-engine-runs 2.3",
+    "first-engine-runs 2.4",
+    "first-engine-runs 2.5",
+    "first-engine-runs 2.6",
+    "first-engine-runs 3.1",
+    "first-engine-runs 3.2",
+    "first-engine-runs 3.3",
+    "first-engine-runs 3.4",
+    "first-engine-runs 3.5",
+    "rocm-stack 1.1",
+    "rocm-stack 1.2",
+    "rocm-stack 1.3",
+    "rocm-stack 1.4",
+    "rocm-stack 1.5",
+    "rocm-stack 2.1",
+    "rocm-stack 2.2",
+    "llm-inference-mechanics 1.1",
+    "llm-inference-mechanics 1.2",
+    "llm-inference-mechanics 2.1",
+    "llm-inference-mechanics 3.1",
+    "llm-inference-mechanics 3.2",
+    "llm-inference-mechanics 4.1",
+    "llm-inference-mechanics 4.2",
+    "llm-inference-mechanics 5.1",
+    "llm-inference-mechanics 5.2",
+    "llm-inference-mechanics 5.3",
+    "llm-inference-mechanics 5.4",
+    "llm-inference-mechanics 5.5",
+    "llm-inference-mechanics 6.1",
+    "llm-inference-mechanics 6.2",
+    "llm-inference-mechanics 6.3",
+    "llm-inference-mechanics 6.4",
+    "llm-inference-mechanics 6.5",
+    "llm-inference-mechanics 6.6",
+    "llm-inference-mechanics 6.7",
+    "llm-inference-mechanics 6.8",
+    "llm-inference-mechanics 7.1",
+    "llm-inference-mechanics 7.2",
+    "llm-inference-mechanics 7.3",
+    "llm-inference-mechanics 7.4",
+    "llm-inference-mechanics 7.5",
+    "llm-inference-mechanics 7.6",
+    "llm-inference-mechanics 7.7",
+    "llm-inference-mechanics 7.8",
+    "llm-inference-mechanics 8.1",
+    "llm-inference-mechanics 8.2",
+    "llm-inference-mechanics 8.3",
+    "llm-inference-mechanics 8.4",
+    "llm-inference-mechanics 8.5",
+    "llm-inference-mechanics 8.6",
+    "llm-inference-mechanics 8.7",
+    "llm-inference-mechanics 9.1",
+    "llm-inference-mechanics 9.2",
+    "llm-inference-mechanics 9.3",
+    "llm-inference-mechanics 9.4",
+    "llm-inference-mechanics 9.5",
+    "llm-inference-mechanics 9.6",
+    "llm-inference-mechanics 9.7",
+    "llm-inference-mechanics 9.8",
+    "llm-inference-mechanics 9.9",
+    "llm-inference-mechanics 9.10",
+    "llm-inference-mechanics 10.1",
+    "llm-inference-mechanics 10.2",
+    "llm-inference-mechanics 10.3",
+    "llm-inference-mechanics 10.4",
+    "developer-tools 1.1",
+    "developer-tools 1.2",
+    "developer-tools 1.3",
+    "developer-tools 2.1",
+    "developer-tools 2.2",
+    "developer-tools 2.3",
+    "developer-tools 2.4",
+    "developer-tools 2.5",
+    "developer-tools 3.1",
+    "developer-tools 3.2",
+    "cpp-and-gpu-kernels 1.1",
+    "cpp-and-gpu-kernels 1.2",
+    "cpp-and-gpu-kernels 1.3",
+    "cpp-and-gpu-kernels 1.4",
+    "cpp-and-gpu-kernels 1.5",
+    "cpp-and-gpu-kernels 2.1",
+    "cpp-and-gpu-kernels 2.2",
+    "cpp-and-gpu-kernels 2.3",
+    "cpp-and-gpu-kernels 2.4",
+    "cpp-and-gpu-kernels 2.5",
+    "cpp-and-gpu-kernels 3.1",
+    "cpp-and-gpu-kernels 3.2",
+    "cpp-and-gpu-kernels 3.3",
+    "cpp-and-gpu-kernels 3.4",
+    "cpp-and-gpu-kernels 5.1",
+    "cpp-and-gpu-kernels 5.2",
+    "cpp-and-gpu-kernels 5.3",
+    "cpp-and-gpu-kernels 5.4",
+    "cpp-and-gpu-kernels 5.5",
+    "cpp-and-gpu-kernels 5.6",
+    "pytorch-dtypes-and-devices 3.1",
+    "pytorch-dtypes-and-devices 3.2",
+    "pytorch-dtypes-and-devices 3.3",
+    "pytorch-dtypes-and-devices 3.4",
+    "from-framework-to-gpu 1.1",
+    "from-framework-to-gpu 1.2",
+    "from-framework-to-gpu 1.3",
+    "from-framework-to-gpu 1.4",
+    "from-framework-to-gpu 2.1",
+    "from-framework-to-gpu 2.2",
+    "from-framework-to-gpu 2.3",
+    "from-framework-to-gpu 2.4",
+    "from-framework-to-gpu 2.5",
+    "inference-engine-internals 1.1",
+    "inference-engine-internals 1.2",
+    "inference-engine-internals 1.3",
+    "inference-engine-internals 1.4",
+    "inference-engine-internals 1.5",
+    "inference-engine-internals 1.6",
+    "inference-engine-internals 1.7",
+    "inference-engine-internals 1.8",
+    "inference-engine-internals 1.9",
+    "inference-engine-internals 1.10",
+    "inference-engine-internals 1.11",
+    "inference-engine-internals 1.12",
+    "inference-engine-internals 2.1",
+    "inference-engine-internals 2.2",
+    "inference-engine-internals 2.3",
+    "inference-engine-internals 2.4",
+    "inference-engine-internals 2.5",
+    "inference-engine-internals 2.6",
+    "inference-engine-internals 3.1",
+    "inference-engine-internals 3.2",
+    "inference-engine-internals 3.3",
+    "inference-engine-internals 3.4",
+    "inference-engine-internals 3.5",
+    "inference-engine-internals 3.6",
+    "inference-engine-internals 3.7",
+    "inference-engine-internals 3.8",
+    "inference-engine-internals 4.1",
+    "inference-engine-internals 4.2",
+    "inference-engine-internals 4.3",
+    "inference-engine-internals 4.4",
+    "inference-engine-internals 4.5",
+    "inference-engine-internals 4.6",
+    "inference-engine-internals 4.7",
+    "inference-engine-internals 5.1",
+    "inference-engine-internals 5.2",
+    "inference-engine-internals 5.3",
+    "inference-engine-internals 5.4",
+    "inference-engine-internals 5.5",
+    "inference-engine-internals 5.6",
+    "inference-engine-internals 5.7",
+    "inference-engine-internals 6.1",
+    "inference-engine-internals 6.2",
+    "inference-engine-internals 6.3",
+    "inference-engine-internals 6.4",
+    "inference-engine-internals 7.1",
+    "inference-engine-internals 7.2",
+    "inference-engine-internals 7.3",
+    "inference-engine-internals 7.4",
+    "inference-engine-internals 7.5",
+    "multi-gpu-communication 1.1",
+    "multi-gpu-communication 1.2",
+    "multi-gpu-communication 1.3",
+    "multi-gpu-communication 1.4",
+    "multi-gpu-communication 1.5",
+    "multi-gpu-communication 1.6",
+    "multi-gpu-communication 1.7",
+    "multi-gpu-communication 2.1",
+    "multi-gpu-communication 2.2",
+    "multi-gpu-communication 2.3",
+    "multi-gpu-communication 2.4",
+    "multi-gpu-communication 2.5",
+    "multi-gpu-communication 2.6",
+    "multi-gpu-communication 2.7",
+    "multi-gpu-communication 2.8",
+    "multi-gpu-communication 2.9",
+    "multi-gpu-communication 3.1",
+    "multi-gpu-communication 3.2",
+    "multi-gpu-communication 3.3",
+    "multi-gpu-communication 3.4",
+    "multi-gpu-communication 3.5",
+    "multi-gpu-communication 3.6",
+    "multi-gpu-communication 4.1",
+    "multi-gpu-communication 4.2",
+    "multi-gpu-communication 4.3",
+    "multi-gpu-communication 4.4",
+    "multi-gpu-communication 4.5",
+    "multi-gpu-communication 4.6",
+    "multi-gpu-communication 4.7",
+    "multi-gpu-communication 5.1",
+    "multi-gpu-communication 5.2",
+    "multi-gpu-communication 5.3",
+    "multi-gpu-communication 5.4"
+  ],
+  "capstone": {
+    "course_id": "multi-gpu-communication",
+    "chapter": 5,
+    "lesson": 4,
+    "lab": 1,
+    "lesson_title": "Send only the blocks decode lacks",
+    "lab_slug": "send-missing-blocks"
+  },
+  "milestone": {
+    "lesson": "first-engine-runs 1.2",
+    "lesson_title": "Load the engine in Python",
+    "what": "you write the Python that loads the vLLM engine on the simulated GPU and generate a reply with it"
+  },
+  "basic_track": {
+    "lessons": [
+      "python-essentials-for-agent-builders 1.1",
+      "python-essentials-for-agent-builders 1.2",
+      "python-essentials-for-agent-builders 1.3",
+      "python-essentials-for-agent-builders 1.4",
+      "python-essentials-for-agent-builders 2.1",
+      "python-essentials-for-agent-builders 2.2",
+      "python-essentials-for-agent-builders 2.3",
+      "python-essentials-for-agent-builders 2.4",
+      "python-essentials-for-agent-builders 2.5",
+      "python-essentials-for-agent-builders 3.1",
+      "python-essentials-for-agent-builders 3.2",
+      "python-essentials-for-agent-builders 3.3",
+      "python-essentials-for-agent-builders 3.4",
+      "python-essentials-for-agent-builders 3.5",
+      "python-essentials-for-agent-builders 4.1",
+      "python-essentials-for-agent-builders 4.2",
+      "python-essentials-for-agent-builders 4.3",
+      "python-essentials-for-agent-builders 5.1",
+      "python-essentials-for-agent-builders 5.2",
+      "python-essentials-for-agent-builders 5.3",
+      "python-essentials-for-agent-builders 6.1",
+      "python-essentials-for-agent-builders 6.2",
+      "python-essentials-for-agent-builders 6.3",
+      "python-essentials-for-agent-builders 6.4",
+      "python-essentials-for-agent-builders 7.1",
+      "python-essentials-for-agent-builders 7.2",
+      "python-essentials-for-agent-builders 7.3",
+      "python-essentials-for-agent-builders 7.4",
+      "python-essentials-for-agent-builders 7.5",
+      "python-essentials-for-agent-builders 8.1",
+      "python-essentials-for-agent-builders 8.2",
+      "python-essentials-for-agent-builders 8.3",
+      "python-essentials-for-agent-builders 9.1",
+      "python-essentials-for-agent-builders 9.2",
+      "python-essentials-for-agent-builders 9.3",
+      "python-essentials-for-agent-builders 9.4",
+      "python-essentials-for-agent-builders 9.5",
+      "python-essentials-for-agent-builders 10.1",
+      "python-essentials-for-agent-builders 10.2",
+      "python-essentials-for-agent-builders 10.3",
+      "python-essentials-for-agent-builders 10.4",
+      "python-essentials-for-agent-builders 10.5",
+      "python-essentials-for-agent-builders 11.1",
+      "python-essentials-for-agent-builders 11.2",
+      "python-essentials-for-agent-builders 11.3",
+      "python-essentials-for-agent-builders 11.4",
+      "python-essentials-for-agent-builders 12.1",
+      "python-essentials-for-agent-builders 12.2",
+      "python-essentials-for-agent-builders 12.3",
+      "python-essentials-for-agent-builders 12.4",
+      "python-essentials-for-agent-builders 12.5",
+      "python-essentials-for-agent-builders 13.1",
+      "python-essentials-for-agent-builders 13.2",
+      "python-essentials-for-agent-builders 13.3",
+      "linux-and-shell-on-a-gpu-machine 1.1",
+      "linux-and-shell-on-a-gpu-machine 1.2",
+      "linux-and-shell-on-a-gpu-machine 1.3",
+      "linux-and-shell-on-a-gpu-machine 1.4",
+      "linux-and-shell-on-a-gpu-machine 1.5",
+      "linux-and-shell-on-a-gpu-machine 1.6",
+      "linux-and-shell-on-a-gpu-machine 1.7",
+      "linux-and-shell-on-a-gpu-machine 1.8",
+      "linux-and-shell-on-a-gpu-machine 1.9",
+      "linux-and-shell-on-a-gpu-machine 2.1",
+      "linux-and-shell-on-a-gpu-machine 2.3",
+      "linux-and-shell-on-a-gpu-machine 2.4",
+      "linux-and-shell-on-a-gpu-machine 2.5",
+      "linux-and-shell-on-a-gpu-machine 2.6",
+      "linux-and-shell-on-a-gpu-machine 2.7",
+      "linux-and-shell-on-a-gpu-machine 2.8",
+      "linux-and-shell-on-a-gpu-machine 2.9",
+      "linux-and-shell-on-a-gpu-machine 2.10",
+      "linux-and-shell-on-a-gpu-machine 2.11",
+      "pytorch-first-tensors 1.1",
+      "pytorch-first-tensors 1.2",
+      "pytorch-first-tensors 1.3",
+      "pytorch-first-tensors 1.4",
+      "llm-basics 1.1",
+      "llm-basics 1.2",
+      "llm-basics 1.3",
+      "llm-basics 1.4",
+      "llm-basics 1.5",
+      "llm-basics 1.6",
+      "llm-basics 1.7",
+      "llm-basics 1.8",
+      "llm-basics 2.1",
+      "llm-basics 2.2",
+      "maths-bits-and-matrices 1.1",
+      "maths-bits-and-matrices 1.2",
+      "maths-bits-and-matrices 1.3",
+      "maths-bits-and-matrices 1.4",
+      "maths-bits-and-matrices 1.5",
+      "maths-bits-and-matrices 2.1",
+      "maths-bits-and-matrices 2.2",
+      "maths-change-and-chance 1.1",
+      "maths-change-and-chance 1.2",
+      "maths-change-and-chance 1.3",
+      "maths-change-and-chance 1.4",
+      "maths-change-and-chance 2.1",
+      "maths-averages-and-plots 1.2",
+      "maths-averages-and-plots 1.3",
+      "pytorch-shapes 1.1",
+      "pytorch-shapes 1.2",
+      "pytorch-shapes 2.1",
+      "pytorch-shapes 3.1",
+      "pytorch-computing-with-tensors 1.1",
+      "pytorch-computing-with-tensors 1.2",
+      "pytorch-computing-with-tensors 2.1",
+      "llm-basics 4.1",
+      "llm-basics 4.2",
+      "llm-basics 4.3",
+      "llm-basics 4.4",
+      "llm-basics 4.5",
+      "llm-basics 4.6",
+      "llm-basics 4.7",
+      "first-engine-runs 1.1",
+      "first-engine-runs 1.2",
+      "first-engine-runs 1.3",
+      "first-engine-runs 2.1",
+      "first-engine-runs 2.2",
+      "first-engine-runs 2.5",
+      "first-engine-runs 3.1",
+      "first-engine-runs 3.2",
+      "first-engine-runs 3.3",
+      "first-engine-runs 3.4",
+      "rocm-stack 1.1",
+      "rocm-stack 1.2",
+      "rocm-stack 1.3",
+      "rocm-stack 1.4",
+      "rocm-stack 1.5",
+      "rocm-stack 2.1",
+      "llm-inference-mechanics 1.1",
+      "llm-inference-mechanics 1.2",
+      "llm-inference-mechanics 2.1",
+      "llm-inference-mechanics 5.1",
+      "llm-inference-mechanics 5.2",
+      "llm-inference-mechanics 5.3",
+      "llm-inference-mechanics 5.4",
+      "llm-inference-mechanics 6.1",
+      "llm-inference-mechanics 6.3",
+      "llm-inference-mechanics 6.4",
+      "llm-inference-mechanics 6.5",
+      "llm-inference-mechanics 7.2",
+      "llm-inference-mechanics 9.1",
+      "developer-tools 1.1",
+      "developer-tools 2.4",
+      "developer-tools 2.5",
+      "developer-tools 3.1",
+      "developer-tools 3.2",
+      "cpp-and-gpu-kernels 1.1",
+      "pytorch-dtypes-and-devices 3.1",
+      "from-framework-to-gpu 1.1",
+      "from-framework-to-gpu 1.4",
+      "inference-engine-internals 1.1",
+      "inference-engine-internals 1.2",
+      "inference-engine-internals 3.1",
+      "inference-engine-internals 5.1",
+      "multi-gpu-communication 1.1",
+      "multi-gpu-communication 1.2"
+    ],
+    "lesson_count": 159,
+    "summary": "Basics first: a short end-to-end overview of the whole discipline. Take these 159 lessons in route order, then the advanced lessons. They cover the Python you need; the lab terminal, the Linux machine and the simulated GPU; tokens, logits and the generation loop; the context window and KV cache, prefill and decode, batching, counted work on a roofline, splitting work across devices and one training step; your first engine run, loading the engine in your own Python and streaming its tokens; reading the startup log, measuring time to first token and time per output token and their percentiles; the maths and PyTorch basics behind them, matrices, variance and the work-items, waves and workgroups of a launch; the ROCm stack and a kernel launch; temperature, embeddings, attention scores, the causal mask, experts and the key-value cache; quantizing with a scale; a first C++ compile; the ROCm families; engine dtype settings, a cap on running requests, greedy-output checks and AITER kernels; and why two GPUs have to talk."
+  }
+}

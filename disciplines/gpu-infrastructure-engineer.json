@@ -1,0 +1,711 @@
+{
+  "id": "gpu-infrastructure-engineer",
+  "platform": "simulated-gpu",
+  "hardware": {
+    "class": "data-center GPU",
+    "simulated": true,
+    "simulator": "under evaluation",
+    "gpus_per_lab": [
+      1,
+      2
+    ],
+    "note": "Labs run on a simulated data-center GPU in the lab pod; they count instructions and bytes exactly and time nothing on real hardware. Which simulator backs the labs is an open research question under active evaluation."
+  },
+  "name": "GPU Infrastructure Engineering",
+  "description": "Verify ROCm and the GPUs on an AMD node, run two-GPU jobs, triage failures and automate node checks, all on a simulated GPU.",
+  "total_courses": 15,
+  "total_chapters": 36,
+  "responsibilities": [
+    "Verify a GPU node's software stack (driver, ROCm and PyTorch versions)",
+    "Inventory and select GPUs on a node, from the terminal and PyTorch",
+    "Check what a GPU container can reach its limits, device files and GPU memory caps",
+    "Run and check two-GPU jobs with MoRI, AMD's GPU-to-GPU library",
+    "Triage failed GPU jobs from logs, error messages and hung ranks",
+    "Automate node checks that run on every commit"
+  ],
+  "ship": [
+    {
+      "title": "Verify a GPU node's software stack",
+      "context": "(driver, ROCm and PyTorch versions)",
+      "learn": [
+        "Trace a GPU program from PyTorch through HIP and ROCr to the driver, and find which package ships each library",
+        "Read installed ROCm and PyTorch +rocm versions and check driver and ROCm pairs against the compatibility table",
+        "Check a HIP build holds gfx950 code, and guard FP8 code to use the encoding the GPU reports"
+      ],
+      "backed_by": [
+        [
+          "rocm-stack 1.1 lab 1",
+          "rocm-stack 1.2 lab 1",
+          "rocm-stack 1.3 lab 1",
+          "from-framework-to-gpu 1.2 lab 1",
+          "from-framework-to-gpu 1.1 lab 1",
+          "from-framework-to-gpu 1.4 lab 1"
+        ],
+        [
+          "rocm-stack 3.2 lab 1",
+          "rocm-stack 3.3 lab 1",
+          "rocm-stack 3.4 lab 1",
+          "rocm-stack 3.5 lab 1"
+        ],
+        [
+          "rocm-stack 3.8 lab 1",
+          "rocm-stack 3.8 lab 2"
+        ]
+      ]
+    },
+    {
+      "title": "Inventory and select GPUs",
+      "context": "on a node, from the terminal and PyTorch",
+      "learn": [
+        "List every GPU with rocminfo, read compute units and wave size, and save a PyTorch inventory as JSON",
+        "Choose which GPU a job sees with HIP_VISIBLE_DEVICES or ROCR_VISIBLE_DEVICES, matched by unique identifier",
+        "Work out how many GPUs a model's weights need and how many GPU-hours a budget buys"
+      ],
+      "backed_by": [
+        [
+          "rocm-stack 4.1 lab 1",
+          "rocm-stack 4.2 lab 1",
+          "rocm-stack 4.3 lab 1"
+        ],
+        [
+          "linux-and-shell-on-a-gpu-machine 2.5 lab 2",
+          "rocm-troubleshooting 2.1 lab 1",
+          "rocm-troubleshooting 2.2 lab 1",
+          "rocm-troubleshooting 2.3 lab 1"
+        ],
+        [
+          "model-sizing 1.3 lab 1",
+          "gpu-node-triage 1.4 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Check what a GPU container can reach",
+      "context": "its limits, device files and GPU memory caps",
+      "learn": [
+        "Read a pod's CPU and memory limits from its cgroup files and compare them with the node's totals",
+        "Find the device file a driver created, and check what a ROCm container's run line and CDI spec pass in",
+        "Run two capped jobs on one GPU so the one over its cap fails alone, then right-size the cap"
+      ],
+      "backed_by": [
+        [
+          "linux-and-shell-on-a-gpu-machine 2.2 lab 1",
+          "linux-and-shell-on-a-gpu-machine 2.1 lab 1"
+        ],
+        [
+          "linux-and-shell-on-a-gpu-machine 2.4 lab 2",
+          "linux-and-shell-on-a-gpu-machine 2.4 lab 1",
+          "rocm-stack 3.7 lab 1"
+        ],
+        [
+          "rocm-troubleshooting 2.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Run and check two-GPU jobs",
+      "context": "with MoRI, AMD's GPU-to-GPU library",
+      "learn": [
+        "Start two ranks with mpirun, give each its own GPU and label its metrics by GPU identifier and rank",
+        "Set up a MoRI communicator, symmetric memory and windows, then launch its put kernel into the other GPU",
+        "Build an all-reduce from MoRI exchanges and check both ranks' totals equal the sum on one GPU"
+      ],
+      "backed_by": [
+        [
+          "multi-gpu-communication 1.3 lab 1",
+          "multi-gpu-communication 1.4 lab 1",
+          "multi-gpu-communication 1.7 lab 1"
+        ],
+        [
+          "multi-gpu-communication 2.2 lab 1",
+          "multi-gpu-communication 2.3 lab 1",
+          "multi-gpu-communication 2.4 lab 1",
+          "multi-gpu-communication 2.5 lab 1",
+          "multi-gpu-communication 2.6 lab 1",
+          "multi-gpu-communication 3.1 lab 1"
+        ],
+        [
+          "multi-gpu-communication 3.2 lab 1",
+          "multi-gpu-communication 3.4 lab 1",
+          "multi-gpu-communication 3.4 lab 2",
+          "multi-gpu-communication 3.5 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Triage failed GPU jobs",
+      "context": "from logs, error messages and hung ranks",
+      "learn": [
+        "Tell a version mismatch from a path fault and name the failing layer, using HIP logs and blocking launches",
+        "Find which rank of a hung MoRI job never reached the barrier, and make every rank take one path",
+        "Cut a failing two-GPU job to its fewest stages, write a replayable report and name the root-cause rank"
+      ],
+      "backed_by": [
+        [
+          "rocm-stack 3.6 lab 1",
+          "rocm-troubleshooting 1.1 lab 1",
+          "rocm-troubleshooting 1.2 lab 1",
+          "rocm-troubleshooting 1.3 lab 1",
+          "rocm-troubleshooting 2.4 lab 1",
+          "rocm-troubleshooting 2.4 lab 2"
+        ],
+        [
+          "multi-gpu-communication 2.8 lab 1",
+          "multi-gpu-communication 2.9 lab 1"
+        ],
+        [
+          "gpu-node-triage 1.1 lab 1",
+          "gpu-node-triage 1.2 lab 1",
+          "gpu-node-triage 1.10 lab 1"
+        ]
+      ]
+    },
+    {
+      "title": "Automate node checks",
+      "context": "that run on every commit",
+      "learn": [
+        "Write a rerunnable node check that fails on a wrong ROCm version, GPU count or free disk space",
+        "Run checks from a Git hook on every commit and find the failing check and line in a saved log",
+        "Fail on instruction counts above a stored baseline, and test regular-expression failure rules with pytest"
+      ],
+      "backed_by": [
+        [
+          "gpu-node-triage 1.3 lab 1",
+          "gpu-node-triage 1.5 lab 1"
+        ],
+        [
+          "gpu-node-triage 1.6 lab 1",
+          "gpu-node-triage 1.7 lab 1"
+        ],
+        [
+          "gpu-node-triage 1.8 lab 1",
+          "gpu-node-triage 1.8 lab 2",
+          "gpu-node-triage 1.9 lab 1"
+        ]
+      ]
+    }
+  ],
+  "tools_and_technologies": [
+    "simulator",
+    "Python",
+    "PyTorch",
+    "Bash",
+    "HIP",
+    "rocminfo",
+    "MoRI",
+    "safetensors",
+    "NumPy",
+    "Triton",
+    "hipBLASLt",
+    "rocBLAS",
+    "MIOpen",
+    "Git",
+    "pytest"
+  ],
+  "learning_route": [
+    {
+      "course_id": "python-essentials-for-agent-builders",
+      "course_name": "Python Essentials for Agent Builders",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "chapter_count": 12
+    },
+    {
+      "course_id": "linux-and-shell-on-a-gpu-machine",
+      "course_name": "Linux and Shell on a GPU Machine",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "developer-tools",
+      "course_name": "Developer Tools",
+      "chapters": {
+        "chapter_ids": [
+          3
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-first-tensors",
+      "course_name": "PyTorch: First Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "pytorch-shapes",
+      "course_name": "PyTorch: Shapes",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "maths-bits-and-matrices",
+      "course_name": "Maths: Bits and Matrices",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "maths-change-and-chance",
+      "course_name": "Maths: Change and Chance",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "pytorch-computing-with-tensors",
+      "course_name": "PyTorch: Computing With Tensors",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "llm-basics",
+      "course_name": "LLM Basics",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          4
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "model-sizing",
+      "course_name": "Model Sizing",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "rocm-stack",
+      "course_name": "The ROCm Stack",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          3,
+          4
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "rocm-troubleshooting",
+      "course_name": "ROCm Troubleshooting",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2
+        ]
+      },
+      "chapter_count": 2
+    },
+    {
+      "course_id": "from-framework-to-gpu",
+      "course_name": "From Framework to GPU",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    },
+    {
+      "course_id": "multi-gpu-communication",
+      "course_name": "Multi-GPU Communication",
+      "chapters": {
+        "chapter_ids": [
+          1,
+          2,
+          3
+        ]
+      },
+      "chapter_count": 3
+    },
+    {
+      "course_id": "gpu-node-triage",
+      "course_name": "GPU Node Triage",
+      "chapters": {
+        "chapter_ids": [
+          1
+        ]
+      },
+      "chapter_count": 1
+    }
+  ],
+  "walk_order": [
+    "python-essentials-for-agent-builders 1.1",
+    "python-essentials-for-agent-builders 1.2",
+    "python-essentials-for-agent-builders 1.3",
+    "python-essentials-for-agent-builders 1.4",
+    "python-essentials-for-agent-builders 2.1",
+    "python-essentials-for-agent-builders 2.2",
+    "python-essentials-for-agent-builders 2.3",
+    "python-essentials-for-agent-builders 2.4",
+    "python-essentials-for-agent-builders 2.5",
+    "python-essentials-for-agent-builders 2.6",
+    "python-essentials-for-agent-builders 3.1",
+    "python-essentials-for-agent-builders 3.2",
+    "python-essentials-for-agent-builders 3.3",
+    "python-essentials-for-agent-builders 3.4",
+    "python-essentials-for-agent-builders 3.5",
+    "python-essentials-for-agent-builders 4.1",
+    "python-essentials-for-agent-builders 4.2",
+    "python-essentials-for-agent-builders 4.3",
+    "python-essentials-for-agent-builders 4.4",
+    "python-essentials-for-agent-builders 5.1",
+    "python-essentials-for-agent-builders 5.2",
+    "python-essentials-for-agent-builders 5.3",
+    "python-essentials-for-agent-builders 5.4",
+    "python-essentials-for-agent-builders 5.5",
+    "python-essentials-for-agent-builders 6.1",
+    "python-essentials-for-agent-builders 6.2",
+    "python-essentials-for-agent-builders 6.3",
+    "python-essentials-for-agent-builders 6.4",
+    "python-essentials-for-agent-builders 7.1",
+    "python-essentials-for-agent-builders 7.2",
+    "python-essentials-for-agent-builders 7.3",
+    "python-essentials-for-agent-builders 7.4",
+    "python-essentials-for-agent-builders 7.5",
+    "python-essentials-for-agent-builders 8.1",
+    "python-essentials-for-agent-builders 8.2",
+    "python-essentials-for-agent-builders 8.3",
+    "python-essentials-for-agent-builders 8.4",
+    "python-essentials-for-agent-builders 8.5",
+    "python-essentials-for-agent-builders 9.1",
+    "python-essentials-for-agent-builders 9.2",
+    "python-essentials-for-agent-builders 9.3",
+    "python-essentials-for-agent-builders 9.4",
+    "python-essentials-for-agent-builders 9.5",
+    "python-essentials-for-agent-builders 10.1",
+    "python-essentials-for-agent-builders 10.2",
+    "python-essentials-for-agent-builders 10.3",
+    "python-essentials-for-agent-builders 10.4",
+    "python-essentials-for-agent-builders 10.5",
+    "python-essentials-for-agent-builders 11.1",
+    "python-essentials-for-agent-builders 11.2",
+    "python-essentials-for-agent-builders 11.3",
+    "python-essentials-for-agent-builders 11.4",
+    "python-essentials-for-agent-builders 12.1",
+    "python-essentials-for-agent-builders 12.2",
+    "python-essentials-for-agent-builders 12.3",
+    "python-essentials-for-agent-builders 12.4",
+    "python-essentials-for-agent-builders 12.5",
+    "linux-and-shell-on-a-gpu-machine 1.1",
+    "linux-and-shell-on-a-gpu-machine 1.2",
+    "linux-and-shell-on-a-gpu-machine 1.3",
+    "linux-and-shell-on-a-gpu-machine 1.4",
+    "linux-and-shell-on-a-gpu-machine 1.5",
+    "linux-and-shell-on-a-gpu-machine 1.6",
+    "linux-and-shell-on-a-gpu-machine 1.7",
+    "linux-and-shell-on-a-gpu-machine 1.8",
+    "linux-and-shell-on-a-gpu-machine 1.9",
+    "linux-and-shell-on-a-gpu-machine 2.1",
+    "linux-and-shell-on-a-gpu-machine 2.2",
+    "linux-and-shell-on-a-gpu-machine 2.3",
+    "linux-and-shell-on-a-gpu-machine 2.4",
+    "linux-and-shell-on-a-gpu-machine 2.5",
+    "linux-and-shell-on-a-gpu-machine 2.6",
+    "linux-and-shell-on-a-gpu-machine 2.7",
+    "linux-and-shell-on-a-gpu-machine 2.8",
+    "linux-and-shell-on-a-gpu-machine 2.9",
+    "linux-and-shell-on-a-gpu-machine 2.10",
+    "linux-and-shell-on-a-gpu-machine 2.11",
+    "developer-tools 3.1",
+    "developer-tools 3.2",
+    "pytorch-first-tensors 1.1",
+    "pytorch-first-tensors 1.2",
+    "pytorch-first-tensors 1.3",
+    "pytorch-first-tensors 1.4",
+    "pytorch-shapes 1.1",
+    "pytorch-shapes 1.2",
+    "pytorch-shapes 2.1",
+    "maths-bits-and-matrices 1.1",
+    "maths-bits-and-matrices 1.2",
+    "maths-bits-and-matrices 1.3",
+    "maths-bits-and-matrices 1.4",
+    "maths-bits-and-matrices 1.5",
+    "maths-bits-and-matrices 2.1",
+    "maths-bits-and-matrices 2.2",
+    "maths-change-and-chance 1.1",
+    "maths-change-and-chance 1.2",
+    "maths-change-and-chance 1.3",
+    "maths-change-and-chance 1.4",
+    "maths-change-and-chance 2.1",
+    "pytorch-computing-with-tensors 1.1",
+    "pytorch-computing-with-tensors 1.2",
+    "llm-basics 1.1",
+    "llm-basics 1.2",
+    "llm-basics 1.3",
+    "llm-basics 1.4",
+    "llm-basics 1.5",
+    "llm-basics 1.6",
+    "llm-basics 1.7",
+    "llm-basics 1.8",
+    "llm-basics 4.1",
+    "llm-basics 4.2",
+    "llm-basics 4.3",
+    "llm-basics 4.4",
+    "llm-basics 4.5",
+    "llm-basics 4.6",
+    "llm-basics 4.7",
+    "model-sizing 1.1",
+    "model-sizing 1.2",
+    "model-sizing 1.3",
+    "rocm-stack 1.1",
+    "rocm-stack 1.2",
+    "rocm-stack 1.3",
+    "rocm-stack 1.4",
+    "rocm-stack 1.5",
+    "rocm-stack 3.1",
+    "rocm-stack 3.2",
+    "rocm-stack 3.3",
+    "rocm-stack 3.4",
+    "rocm-stack 3.5",
+    "rocm-stack 3.6",
+    "rocm-stack 3.7",
+    "rocm-stack 3.8",
+    "rocm-stack 4.1",
+    "rocm-stack 4.2",
+    "rocm-stack 4.3",
+    "rocm-troubleshooting 1.1",
+    "rocm-troubleshooting 1.2",
+    "rocm-troubleshooting 1.3",
+    "rocm-troubleshooting 2.1",
+    "rocm-troubleshooting 2.2",
+    "rocm-troubleshooting 2.3",
+    "rocm-troubleshooting 2.4",
+    "rocm-troubleshooting 2.5",
+    "from-framework-to-gpu 1.1",
+    "from-framework-to-gpu 1.2",
+    "from-framework-to-gpu 1.3",
+    "from-framework-to-gpu 1.4",
+    "multi-gpu-communication 1.1",
+    "multi-gpu-communication 1.2",
+    "multi-gpu-communication 1.3",
+    "multi-gpu-communication 1.4",
+    "multi-gpu-communication 1.5",
+    "multi-gpu-communication 1.6",
+    "multi-gpu-communication 1.7",
+    "multi-gpu-communication 2.1",
+    "multi-gpu-communication 2.2",
+    "multi-gpu-communication 2.3",
+    "multi-gpu-communication 2.4",
+    "multi-gpu-communication 2.5",
+    "multi-gpu-communication 2.6",
+    "multi-gpu-communication 2.7",
+    "multi-gpu-communication 2.8",
+    "multi-gpu-communication 2.9",
+    "multi-gpu-communication 3.1",
+    "multi-gpu-communication 3.2",
+    "multi-gpu-communication 3.3",
+    "multi-gpu-communication 3.4",
+    "multi-gpu-communication 3.5",
+    "multi-gpu-communication 3.6",
+    "gpu-node-triage 1.1",
+    "gpu-node-triage 1.2",
+    "gpu-node-triage 1.3",
+    "gpu-node-triage 1.4",
+    "gpu-node-triage 1.5",
+    "gpu-node-triage 1.6",
+    "gpu-node-triage 1.7",
+    "gpu-node-triage 1.8",
+    "gpu-node-triage 1.9",
+    "gpu-node-triage 1.10"
+  ],
+  "capstone": {
+    "course_id": "gpu-node-triage",
+    "chapter": 1,
+    "lesson": 10,
+    "lab": 1,
+    "lesson_title": "Attribute a failure to its root rank",
+    "lab_slug": "root-cause"
+  },
+  "milestone": {
+    "lesson": "rocm-stack 1.1",
+    "lesson_title": "Say what ROCm is",
+    "what": "you make your first check of a GPU node's software from the terminal: a GPU program run with and without its ROCm library path, and the missing library named"
+  },
+  "basic_track": {
+    "lessons": [
+      "python-essentials-for-agent-builders 1.1",
+      "python-essentials-for-agent-builders 1.2",
+      "python-essentials-for-agent-builders 1.3",
+      "python-essentials-for-agent-builders 1.4",
+      "python-essentials-for-agent-builders 2.1",
+      "python-essentials-for-agent-builders 2.2",
+      "python-essentials-for-agent-builders 2.3",
+      "python-essentials-for-agent-builders 2.4",
+      "python-essentials-for-agent-builders 2.5",
+      "python-essentials-for-agent-builders 3.1",
+      "python-essentials-for-agent-builders 3.2",
+      "python-essentials-for-agent-builders 3.3",
+      "python-essentials-for-agent-builders 3.4",
+      "python-essentials-for-agent-builders 3.5",
+      "python-essentials-for-agent-builders 4.1",
+      "python-essentials-for-agent-builders 4.2",
+      "python-essentials-for-agent-builders 4.3",
+      "python-essentials-for-agent-builders 5.1",
+      "python-essentials-for-agent-builders 5.2",
+      "python-essentials-for-agent-builders 5.3",
+      "python-essentials-for-agent-builders 6.1",
+      "python-essentials-for-agent-builders 7.1",
+      "python-essentials-for-agent-builders 7.2",
+      "python-essentials-for-agent-builders 7.3",
+      "python-essentials-for-agent-builders 7.4",
+      "python-essentials-for-agent-builders 7.5",
+      "python-essentials-for-agent-builders 8.1",
+      "python-essentials-for-agent-builders 8.2",
+      "python-essentials-for-agent-builders 8.3",
+      "python-essentials-for-agent-builders 8.4",
+      "python-essentials-for-agent-builders 9.1",
+      "python-essentials-for-agent-builders 9.2",
+      "python-essentials-for-agent-builders 9.3",
+      "python-essentials-for-agent-builders 9.4",
+      "python-essentials-for-agent-builders 10.1",
+      "python-essentials-for-agent-builders 10.2",
+      "python-essentials-for-agent-builders 10.3",
+      "python-essentials-for-agent-builders 10.4",
+      "python-essentials-for-agent-builders 10.5",
+      "python-essentials-for-agent-builders 11.1",
+      "python-essentials-for-agent-builders 11.2",
+      "python-essentials-for-agent-builders 11.3",
+      "python-essentials-for-agent-builders 11.4",
+      "python-essentials-for-agent-builders 12.1",
+      "linux-and-shell-on-a-gpu-machine 1.1",
+      "linux-and-shell-on-a-gpu-machine 1.2",
+      "linux-and-shell-on-a-gpu-machine 1.3",
+      "linux-and-shell-on-a-gpu-machine 1.4",
+      "linux-and-shell-on-a-gpu-machine 1.5",
+      "linux-and-shell-on-a-gpu-machine 1.6",
+      "linux-and-shell-on-a-gpu-machine 1.7",
+      "linux-and-shell-on-a-gpu-machine 1.8",
+      "linux-and-shell-on-a-gpu-machine 1.9",
+      "linux-and-shell-on-a-gpu-machine 2.1",
+      "linux-and-shell-on-a-gpu-machine 2.2",
+      "linux-and-shell-on-a-gpu-machine 2.3",
+      "linux-and-shell-on-a-gpu-machine 2.4",
+      "linux-and-shell-on-a-gpu-machine 2.5",
+      "linux-and-shell-on-a-gpu-machine 2.6",
+      "linux-and-shell-on-a-gpu-machine 2.7",
+      "linux-and-shell-on-a-gpu-machine 2.8",
+      "linux-and-shell-on-a-gpu-machine 2.9",
+      "linux-and-shell-on-a-gpu-machine 2.10",
+      "linux-and-shell-on-a-gpu-machine 2.11",
+      "developer-tools 3.1",
+      "developer-tools 3.2",
+      "pytorch-first-tensors 1.1",
+      "pytorch-first-tensors 1.2",
+      "pytorch-first-tensors 1.3",
+      "pytorch-first-tensors 1.4",
+      "pytorch-shapes 1.1",
+      "pytorch-shapes 1.2",
+      "pytorch-shapes 2.1",
+      "maths-bits-and-matrices 1.1",
+      "maths-bits-and-matrices 1.2",
+      "maths-bits-and-matrices 1.3",
+      "maths-bits-and-matrices 1.4",
+      "maths-bits-and-matrices 1.5",
+      "maths-bits-and-matrices 2.1",
+      "maths-bits-and-matrices 2.2",
+      "maths-change-and-chance 1.1",
+      "maths-change-and-chance 1.2",
+      "maths-change-and-chance 1.3",
+      "maths-change-and-chance 2.1",
+      "pytorch-computing-with-tensors 1.2",
+      "llm-basics 1.1",
+      "llm-basics 1.2",
+      "llm-basics 1.3",
+      "llm-basics 1.4",
+      "llm-basics 1.5",
+      "llm-basics 1.6",
+      "llm-basics 1.7",
+      "llm-basics 1.8",
+      "llm-basics 4.1",
+      "llm-basics 4.2",
+      "llm-basics 4.3",
+      "llm-basics 4.4",
+      "llm-basics 4.5",
+      "llm-basics 4.6",
+      "llm-basics 4.7",
+      "model-sizing 1.1",
+      "model-sizing 1.3",
+      "rocm-stack 1.1",
+      "rocm-stack 1.2",
+      "rocm-stack 1.3",
+      "rocm-stack 1.4",
+      "rocm-stack 1.5",
+      "rocm-stack 3.2",
+      "rocm-stack 3.3",
+      "rocm-stack 3.4",
+      "rocm-stack 4.1",
+      "rocm-stack 4.2",
+      "rocm-stack 4.3",
+      "rocm-troubleshooting 1.1",
+      "rocm-troubleshooting 1.2",
+      "rocm-troubleshooting 1.3",
+      "rocm-troubleshooting 2.1",
+      "rocm-troubleshooting 2.4",
+      "from-framework-to-gpu 1.1",
+      "from-framework-to-gpu 1.4",
+      "multi-gpu-communication 1.1",
+      "multi-gpu-communication 1.2",
+      "multi-gpu-communication 1.3",
+      "multi-gpu-communication 1.4",
+      "multi-gpu-communication 1.5",
+      "multi-gpu-communication 2.1",
+      "multi-gpu-communication 2.2",
+      "multi-gpu-communication 2.3",
+      "multi-gpu-communication 2.4",
+      "multi-gpu-communication 2.7",
+      "multi-gpu-communication 2.8",
+      "gpu-node-triage 1.3",
+      "gpu-node-triage 1.6",
+      "gpu-node-triage 1.7"
+    ],
+    "lesson_count": 134,
+    "summary": "Basics first: a short end-to-end overview of the whole discipline. Take these 134 lessons in route order, then the advanced lessons. They cover the Python you need; the lab terminal, the Linux machine, your pod's limits, shell and Python tools and your first GPU run; subprocesses; tensors on the GPU and their shapes; the maths of vectors, matrices and the matrix product, stored numbers, softmax and the logarithm; how attention works and how an LLM runs and trains; what is in a model, its parameter count and the GPUs its weights need; the ROCm stack, the driver and userspace pair, version compatibility and listing GPUs; HIP logs, blocking launches and runtime errors, hidden GPUs and naming the layer that failed; how ROCm is installed and its families; ranks, splitting work and all-reduce across two GPUs; MoRI's first steps: its environment, a communicator, symmetric memory, a barrier and the stuck rank of a hung job; and a scripted node check, run on every commit, with its failed log read."
+  }
+}
