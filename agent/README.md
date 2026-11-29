@@ -37,11 +37,21 @@ run by an agent instead of by hand. The division of labor is deliberate:
    5–8 responsibilities (each citing posting phrases) and ship groups whose
    every learn bullet names its backing labs. The catalog is the agent's
    whole universe: a reference not copied from it will fail the audit.
-3. **audit** — offline. Parses every `backed_by` reference
-   (`"<course> <chapter>.<lesson> lab <n>"`) and resolves it against the
-   route scope in `disciplines/<id>.json` plus the course outlines. Also
-   rejects responsibilities with no posting evidence. Exit 1 on any
-   unbacked claim — the same contract as a CI gate.
+3. **lessons** (`lessons.py`) — given one outline objective (its goal, the
+   learner-facing description, the lab specs), write the lesson itself:
+   a 500–900-word reading, a 5–8 question quiz, and one runnable lab
+   scaffold per spec — student file, TODOs with signatures, one assertion
+   per TODO. Output staged to `out/lessons/<course>/<ch>.<lesson>.json`.
+4. **audit** — offline, two gates. *Ship claims:* every `backed_by`
+   reference (`"<course> <chapter>.<lesson> lab <n>"`) must resolve against
+   the route scope in `disciplines/<id>.json` plus the course outlines, and
+   every responsibility needs posting evidence. *Lessons*
+   (`--lessons`): quiz within 1–10 questions with one valid answer each,
+   exactly one lab per outline spec carrying the spec's tools, a valid
+   kind and hardware mark, 1+ TODOs each with exactly one assertion, no
+   timing assertions on simulator labs (proof is counted work), and every
+   TODO signature present in the student file. Exit 1 on any violation —
+   the same contract as a CI gate.
 
 ## Running it
 
@@ -51,12 +61,16 @@ export ANTHROPIC_API_KEY=...        # or: ant auth login
 
 python3 agent/run.py                         # all 4 disciplines, both stages
 python3 agent/run.py gpu-kernel-engineer --stage research
+python3 agent/lessons.py first-gpu-kernel 1.1 1.2   # generate two lessons
 python3 agent/audit.py --proposed            # re-audit proposed analyses
+python3 agent/audit.py --lessons             # re-audit generated lessons
 python3 agent/audit.py                       # audit the committed disciplines
 ```
 
 Model: Claude Opus with web search; a run writes one evidence file and one
-proposed analysis per discipline. The audit needs no key and runs anywhere.
+proposed analysis per discipline, and one JSON per generated lesson. The
+audit needs no key and runs anywhere. Generate lessons a few at a time and
+read them — the audit catches rule violations, not bad teaching.
 
 ## Why the committed disciplines already pass
 

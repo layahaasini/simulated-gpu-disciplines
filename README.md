@@ -47,10 +47,13 @@ python3 tools/validate.py
 The reverse-engineering itself runs as an agent ([agent/](agent/)): a
 `research` stage searches live job postings and records exact quoted
 responsibility phrases with URLs, a `distill` stage turns that evidence plus
-the route's lab catalog into responsibilities and ship bullets — and a
-deterministic, offline `audit` rejects any claim not backed by a real lab on
-the route. The agent proposes into a staging area; the audit and a human
-review decide what's promoted.
+the route's lab catalog into responsibilities and ship bullets, and a
+`lessons` stage drafts full lesson content — reading, quiz, runnable lab
+scaffolds — from the outline specs. A deterministic, offline `audit`
+enforces the curriculum rules on all of it: no claim without a backing lab,
+no lab without assertions, no timing assertions on a simulator. The agent
+proposes into a staging area; the audit and a human review decide what's
+promoted.
 
 ```
 python3 agent/audit.py        # no API key needed: verify all 108 ship claims
