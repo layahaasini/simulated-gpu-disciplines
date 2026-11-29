@@ -1,0 +1,307 @@
+{
+  "track_name": "GPU Node Triage",
+  "description": "You learn to cut a failing GPU job down to a report someone else can reproduce, and to write node checks that are safe to rerun and run on every commit.",
+  "prerequisites": [
+    "Multi-GPU Communication",
+    "ROCm Troubleshooting",
+    "Python Essentials for Agent Builders",
+    "The ROCm Stack",
+    "Developer Tools",
+    "Linux and Shell on a GPU Machine"
+  ],
+  "total_chapters": 1,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "GPU Node Triage",
+      "chapters": "1",
+      "description": "You learn to cut a failing GPU job down to a report someone else can reproduce, and to write node checks that are safe to rerun and run on every commit.",
+      "focus": "Failure Reports and Automated Node Checks"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "multi-gpu-communication": {
+      "course_name": "Multi-GPU Communication",
+      "required_chapters": [
+        2,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-troubleshooting": {
+      "course_name": "ROCm Troubleshooting",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        2,
+        3,
+        9,
+        10,
+        11
+      ],
+      "required_count": 5,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1,
+        3,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Failure Reports and Automated Node Checks",
+      "phase": 1,
+      "goal": "By the end you can cut a failing two-GPU job down to the fewest stages that still fail the same way and write a report, holding the versions and the simulated GPUs it ran on, from which the failure can be repeated, write a node check script that judges free disk against the pod's own scratch limit, that asks the simulated GPUs, work out a job's energy, its cost and the GPU-hours a shared budget gives from stated power, time and prices, make the check safe to rerun, have a Git hook run the GPU checks on every commit, find the failing check and line in a saved log and in a live one, and make the checks fail when a kernel's instruction count gets worse, telling a regression from a count that stayed the same or got better and working out from the launch records that only the instructions per wave changed, write one matching rule as a Python regular expression with test lines and test it with pytest tests of your own, and attribute a two-rank failure to the rank and cause it started from with tested rules, keeping the other ranks' errors as symptoms.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Reduce a failing job",
+        "Write a failure report",
+        "Script a node check",
+        "Work out energy, cost and access",
+        "Make a check safe to rerun",
+        "Run checks on every commit",
+        "Read a failed check log",
+        "Fail on a worse count",
+        "Write and test one matching rule",
+        "Attribute a failure to its root rank"
+      ],
+      "topics": [
+        "minimal reproducer",
+        "function as a value",
+        "failure report",
+        "node check",
+        "scratch-space",
+        "board power",
+        "kilowatt-hour",
+        "PUE",
+        "GPU-hour",
+        "idempotent",
+        "Git",
+        "repository",
+        "Git hook",
+        "continuous integration",
+        "check log",
+        "baseline",
+        "regression",
+        "wave instructions",
+        "regular expression",
+        "re.search",
+        "re.compile",
+        "re.error",
+        "rule file",
+        "test line",
+        "test of your own",
+        "root cause",
+        "symptom",
+        "attribution rule"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Reduce a failing job",
+          "user_description": "You will take a prepared two-GPU job made of four named stages that fails, in which both ranks launch MoRI's put kernel at the same point, run it again with one stage left out at a time, keep each cut that still fails with the same first error line, and end with the fewest stages that still fail the same way.",
+          "labs": [
+            {
+              "name": "Cut a prepared failing two-GPU job down, stage by stage, to the fewest stages that still fail with the same error",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Write a failure report",
+          "user_description": "You will write a failure report holding the exact command of a GPU program that fails, the installed ROCm and PyTorch versions, the name and number of the simulated GPUs it ran on and the first failing log line, and check it by having a provided script repeat the failure from your report alone and refuse a report whose GPU count does not match the machine.",
+          "labs": [
+            {
+              "name": "Write a failure report holding the exact command of a failing GPU program, the installed versions, the simulated GPUs it ran on and the first failing log line, and have the supplied replay script repeat the failure from the report alone",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Script a node check",
+          "user_description": "You will write a script that compares a node's ROCm version, GPU count and free disk space with expected values, prints one pass or fail line per check, and exits non-zero when any check fails, the free space judged against the pod's own 2 GiB scratch-space limit as well as the disk, because df shows the node's disk while the pod is evicted once it writes more than its limit.",
+          "labs": [
+            {
+              "name": "Write a script that compares a node's ROCm version, GPU count and free disk space with expected values, the free space judged against the pod's own scratch-space limit as well as the disk, prints one pass or fail line per check, and exits non-zero when any check fails",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Work out energy, cost and access",
+          "user_description": "You will compute the energy a GPU job uses from a stated board power, GPU count and run time (watts times hours, in kilowatt-hours) times a stated data-centre overhead factor, its electricity cost at a stated price, the GPU-hours a fixed budget buys at a stated hourly price, and how many learners a shared node can serve in a week at a stated number of GPU-hours each; every input is a stated number and none is measured, because the simulated GPU reports no power and its run times are not the hardware's; the reading covers the energy and carbon cost of training and serving, and who gets access to compute.",
+          "labs": [
+            {
+              "name": "Work out a GPU job's energy and electricity cost, the GPU-hours a budget buys and the learners a node serves in a week, all from stated numbers",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Make a check safe to rerun",
+          "user_description": "You will add a setup step to the node check that creates its report folder and settings file and records the simulated GPUs' count and names only when they are missing, and show that a second run changes nothing; engineers call such a step idempotent.",
+          "labs": [
+            {
+              "name": "Add a setup step that creates the node check's report folder and settings file and records the simulated GPUs it found only when they are missing, and show that a second run changes nothing",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Run checks on every commit",
+          "user_description": "You will add a Git hook, a script Git runs by itself, to a prepared repository (a project folder whose history Git keeps) so that the supplied checks, which ask the simulated GPUs for their count and add two tensors on one, run each time a change is saved to that history, which Git calls a commit, and the commit is stopped when one fails; a supplied script makes the commits, you write the hook and make it runnable, and you read the check's FAIL line that stopped the commit. A Git hook runs on your own machine; continuous integration (CI) runs the same checks on a server each time a change is pushed.",
+          "labs": [
+            {
+              "name": "Add a Git hook that runs the supplied node checks, which ask the simulated GPUs themselves, on every commit, and stops the commit when one fails",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Read a failed check log",
+          "user_description": "You will find, in the saved log of a run of the checks that failed, the check that failed and the line that made it fail, and count the checks that passed; then you will run the GPU checks on the lab machine against an expectation of eight GPUs, save their log, and find the failing check in it the same way.",
+          "labs": [
+            {
+              "name": "Find, in the saved log of a failed run of the checks, the check that failed and the line that made it fail, then run the GPU checks on the lab machine with a wrong expectation, save their log and find the failing check in it the same way",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Fail on a worse count",
+          "user_description": "You will measure the simulated instruction count of a prepared GPU kernel, store it as a baseline, and make the checks fail when a later run counts more; a number that gets worse after a change is called a regression. You will then build four versions of the kernel, run each with the instruction-mix report on, say which is the same, better or a regression, and work out from the records that every version launched the same 64 waves, so only the instructions each wave ran changed (24, 23 and 27 a wave).",
+          "labs": [
+            {
+              "name": "Measure the simulated instruction count of a prepared GPU kernel, store it as a baseline, and make a check that passes while a later run counts no more",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Build four versions of one GPU kernel, run each with the instruction-mix report on, gate their counts against the first one's, and read from the records that the launch shape stayed the same (the same waves and workgroups) while the instructions each wave ran changed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_9",
+          "goal": "Write and test one matching rule",
+          "user_description": "You will write one rule, a name, a Python regular expression and two test lines that the pattern must match, into a small rules file, rules.json; load the file so that re.compile refuses a broken pattern and a test line the pattern no longer matches stops the load, each with an error naming the rule; check your rule against the first error line a GPU program writes when it runs out of its capped memory on the simulated GPU; and write two pytest tests of your own, one showing that the rule matches its test lines and one showing that a broken pattern is refused.",
+          "labs": [
+            {
+              "name": "Write one matching rule, a Python regular expression with two test lines, load it so that a broken pattern or a test line it no longer matches stops the load, check it against the out-of-memory line of a live run on the simulated GPU, and write two pytest tests of your own",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_10",
+          "goal": "Attribute a failure to its root rank",
+          "user_description": "You will gather the logs of every rank of a two-GPU job that failed, in which rank 0 ran out of its capped GPU memory and rank 1 then waited at the barrier until a time limit ended it, and write rules, each a regular expression with test lines that must match when the rules are loaded, that turn the logs into one verdict: the root cause (`gpu-memory` on rank 0) with rank 1's timeout kept as a demoted symptom, not deleted; a second pair of logs in which both ranks only time out gives `ambiguous`, and a broken pattern makes the rules refuse to load; a verdict is then checked against evidence the job did not write itself.",
+          "labs": [
+            {
+              "name": "Turn the logs of every rank of a failed two-GPU job into one verdict with rules the learner writes and tests: the rank and cause the failure started from, the other ranks' errors kept as symptoms, and `ambiguous` when the evidence fits no single cause; check the verdict against evidence the job did not write itself, the exit status the launcher saw; then write the incident report",
+              "tools": [
+                "Python",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "final_project": "Capstone (gpu-node-triage 1.10, Attribute a failure to its root rank, lab 1 root-cause): From the logs of every rank of a failing two-rank MoRI job, write rules that attribute the failure to one root rank and one cause, handle the cases the evidence cannot decide, and write an incident report. Rubric: correctness on the hidden simulator tests 30%; design and justification (report) 25%; prediction against counted matches (each log set's verdict and rule matches predicted before the run) 15%; the learner's own edge-case tests 10%; honesty about the simulator (no speed claims) 10%; 5-minute oral or written explanation 10%."
+  }
+}

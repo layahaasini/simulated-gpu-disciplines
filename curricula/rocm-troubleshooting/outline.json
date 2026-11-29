@@ -1,0 +1,262 @@
+{
+  "track_name": "ROCm Troubleshooting",
+  "description": "You learn to make a failing GPU program tell you where it failed and, on the infrastructure path, to choose which GPUs a program sees and to name the layer of the stack that is at fault.",
+  "prerequisites": [
+    "Linux and Shell on a GPU Machine",
+    "The ROCm Stack",
+    "PyTorch: First Tensors",
+    "Developer Tools",
+    "Model Sizing"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "ROCm Troubleshooting",
+      "chapters": "1-2",
+      "description": "You learn to make a failing GPU program tell you where it failed and, on the infrastructure path, to choose which GPUs a program sees and to name the layer of the stack that is at fault.",
+      "focus": "HIP Logs, Blocking Launches and Errors, Select Devices and Name the Failing Layer"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1,
+        4
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "model-sizing": {
+      "course_name": "Model Sizing",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "HIP Logs, Blocking Launches and Errors",
+      "phase": 1,
+      "goal": "By the end you can turn on HIP logging to find the first log line that reports a failure, use blocking launches to make a failing program stop at the faulty kernel launch instead of running on, and write a function that returns the error code and cause of a HIP error message and use it on the live HIP log of a program that asks the simulated GPUs for a device that does not exist.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Raise HIP log levels",
+        "Force blocking launches",
+        "Read runtime errors"
+      ],
+      "topics": [
+        "asynchronous",
+        "blocking launch",
+        "HIP_LAUNCH_BLOCKING",
+        "segmentation fault",
+        "exit status above 128",
+        "error code"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Raise HIP log levels",
+          "user_description": "You will turn on HIP logging for a prepared compiled program that fails and find the first log line that reports the failure, after first reading the program's exit status with logging off.",
+          "labs": [
+            {
+              "name": "Turn on HIP logging for a prepared compiled program that fails and find the first log line that reports the failure",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Force blocking launches",
+          "user_description": "You will run a prepared failing program without and with blocking launches, which make each GPU kernel launch wait until it finishes, and show from the last progress line the program printed that without them it runs on for two more steps after the faulty launch, and with them it stops at the faulty launch itself. You will also cut the faulting kernel's name out of the fault message.",
+          "labs": [
+            {
+              "name": "Run a prepared failing program without and with blocking launches and show, from the last progress line it printed, that it stops later without them and at the faulty launch with them",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Read runtime errors",
+          "user_description": "You will write a function that returns, for a HIP error message, its error code and its cause from a short list, pass it over six recorded messages, and find the first HIP error line in a longer output; then you will start a prepared program that counts the two simulated GPUs and asks for a seventh, with HIP logging on, and find the first error line and its cause in that live output.",
+          "labs": [
+            {
+              "name": "Write a function that returns, for a HIP error message, its error code and its cause from a supplied short list, then find the first HIP error line in the live HIP log of a prepared program that asks the simulated GPUs for a device that does not exist",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Select Devices and Name the Failing Layer",
+      "phase": 1,
+      "goal": "By the end you can hide a GPU from a program or choose which one it sees as device 0 with environment variables, telling same-named GPUs apart by their unique identifiers, run one program separately on each of two GPUs, and tell from a marker line in a failing program's saved output which layer failed (a missing ROCm library, hidden GPUs or an unreachable simulator) and run it again with the fault removed, and cap the GPU memory of two jobs sharing one GPU so that the one that overruns fails alone, then right-size its cap from its measured peak.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "HIP Logs, Blocking Launches and Errors"
+      },
+      "learning_outcomes": [
+        "Hide devices with ROCR",
+        "Order devices with HIP",
+        "Target two GPUs",
+        "Name the failing layer",
+        "Cap each workload's GPU memory"
+      ],
+      "topics": [
+        "device visibility",
+        "ROCR_VISIBLE_DEVICES",
+        "device ordinal",
+        "CUDA_VISIBLE_DEVICES",
+        "unique identifier",
+        "memory cap",
+        "co-located workloads",
+        "peak memory",
+        "GPU partition"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Hide devices with ROCR",
+          "user_description": "You will hide one of two simulated GPUs from the ROCr runtime using an environment variable and show that the number of GPUs a prepared program sees falls from 2 to 1.",
+          "labs": [
+            {
+              "name": "Hide one of two simulated GPUs from the ROCr runtime with an environment variable and show the count a program sees fall from 2 to 1",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Order devices with HIP",
+          "user_description": "You will choose which GPU a program that uses HIP, such as a PyTorch script, sees as device 0 with HIP_VISIBLE_DEVICES, telling the two simulated GPUs apart by their unique identifiers because their names are the same, and show that CUDA_VISIBLE_DEVICES, the name scripts written for another maker's GPUs already set, cuts the GPUs a PyTorch program sees from 2 to 1 in the same way.",
+          "labs": [
+            {
+              "name": "Choose which of two simulated GPUs a PyTorch script sees as device 0 with HIP_VISIBLE_DEVICES, and cut the GPUs it sees from 2 to 1 with CUDA_VISIBLE_DEVICES",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Target two GPUs",
+          "user_description": "You will run the same prepared program twice, once on each of two simulated GPUs with no data shared between the runs, and print the unique identifier of the GPU each run was given, and check that both runs print the same sum.",
+          "labs": [
+            {
+              "name": "Run the same prepared program twice, once on each of two simulated GPUs, and print the unique identifier of the GPU each run was given",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Name the failing layer",
+          "user_description": "You will run three prepared programs that each fail at a different layer (a ROCm library the loader cannot find, every GPU hidden from the runtime, the simulator out of the program's reach), save what each prints, tell from one marker line in each saved output which layer failed (the hidden-GPU case is run with the HIP log on, because PyTorch's own message is the same when the simulator is out of reach), and run each again with the fault removed for that one command.",
+          "labs": [
+            {
+              "name": "Run three prepared failing programs, save what each prints, and tell from one marker line in each saved output which layer failed",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Start each of the three failing programs again with its fault removed for that one command, and show that it now runs",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Cap each workload's GPU memory",
+          "user_description": "You will run two jobs at once on the same simulated GPU, each with its own memory cap set as a fraction of the 309,220,868,096 bytes PyTorch reports, and show that the job that asks for more than its cap fails alone with an out-of-memory error naming its cap (`589.79 MiB allowed` for 0.002) while the other job's result stays correct; then you will right-size the cap from the failed job's measured peak, peak x 1.2 rounded up to whole MiB, and show the job passes under the new cap; a serving program's memory-share setting and hardware partitions of a real GPU are the production forms of the same cap.",
+          "labs": [
+            {
+              "name": "Run two capped jobs at once on one simulated GPU, show that the one that asks for more than its cap fails alone while the other's result is right, and right-size a cap from a job's measured peak",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

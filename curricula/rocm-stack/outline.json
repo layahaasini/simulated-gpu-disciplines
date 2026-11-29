@@ -1,0 +1,510 @@
+{
+  "track_name": "The ROCm Stack",
+  "description": "You learn what ROCm is made of and which log lines each of its layers writes, how the lab's simulated GPU runs a GPU kernel and reports what it executed, how to check that installed versions fit together, and how to list a machine's GPUs with their compute units, waves and memory.",
+  "prerequisites": [
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders",
+    "PyTorch: First Tensors",
+    "Developer Tools",
+    "Model Sizing"
+  ],
+  "total_chapters": 4,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "The ROCm Stack",
+      "chapters": "1-4",
+      "description": "You learn what ROCm is made of and which log lines each of its layers writes, how the lab's simulated GPU runs a GPU kernel and reports what it executed, how to check that installed versions fit together, and how to list a machine's GPUs with their compute units, waves and memory.",
+      "focus": "The ROCm Stack and the Simulator, ROCm Libraries and CUDA Names, GPU Model, Versions and Compatibility, Listing GPUs and Their Properties"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        2,
+        8,
+        9,
+        10,
+        12
+      ],
+      "required_count": 5,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "model-sizing": {
+      "course_name": "Model Sizing",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "The ROCm Stack and the Simulator",
+      "phase": 1,
+      "goal": "By the end you can read from an error which ROCm library a GPU program could not find and see that only a program that finds it reaches the HIP runtime's log, find the files behind the HIP and ROCr layers, show that a program runs on the simulated GPU with no driver device file because the simulator stands in its place and pick each layer's lines out of a launch log, pick the four steps of a kernel launch out of the launch log and count the launches, show that the lab GPU is the simulator simulator from the message a program gives without it and start a private one, read a kernel's record in the instruction-mix report, its total and its instruction classes, and predict how its instruction count grows with the work.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Say what ROCm is",
+        "Map the stack layers",
+        "Trace a kernel launch",
+        "Run with and without the simulator",
+        "Read instruction mixes"
+      ],
+      "topics": [
+        "ROCm",
+        "runtime",
+        "AMD_LOG_LEVEL",
+        "ROCr",
+        "KFD",
+        "layer",
+        "queue",
+        "block",
+        "simulator",
+        "private simulator",
+        "SIMULATOR_RUNTIME_DIR",
+        "daemon",
+        "socket",
+        "instruction",
+        "instruction mix",
+        "instruction class",
+        "wave"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Say what ROCm is",
+          "user_description": "You will run a prepared GPU program twice, once as the lab sets it up and once with the library path cleared for that one command, read from the error which ROCm library the program could not find, and see from AMD_LOG_LEVEL=3 that only the first start reaches the HIP runtime, which writes its own log lines; ROCm is AMD's software that lets a program use an GPU, a set of shared libraries that sits between an AI program and the GPU driver.",
+          "labs": [
+            {
+              "name": "Run a prepared GPU program as the lab sets it up and again with the library path cleared, read from the error which ROCm library is missing without it, and see that only with the library found does the HIP runtime start and write its own log lines",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Map the stack layers",
+          "user_description": "You will find, on the lab machine, the file behind each of the two library layers of ROCm that a GPU program loads, HIP (the library a program calls) and ROCr (the runtime that hands work to the GPU), print the two paths top to bottom, and show what the lab has in place of the third layer: on a real machine that is KFD, the driver inside the operating system kernel, reached through the device file /dev/kfd; the lab pod has no such file, yet the same program, started with rj, adds its arrays on the simulated GPU, and its launch log holds lines from each layer: HIP's `hip_module.cpp` lines, ROCr's `Dispatch Header` lines and the simulator's launch blocks where the driver would be.",
+          "labs": [
+            {
+              "name": "Find the file behind each of ROCm's two library layers that a GPU program loads, show that the driver layer's device file is missing in the lab, show that the same program still runs on the simulated GPU, because the simulator stands where the driver would be, and count in one launch log the lines each layer writes",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Trace a kernel launch",
+          "user_description": "You will run a prepared one-kernel GPU program with the lab's launch log switched on and pick out of the log, in the order they happen, the line for each of the four steps by which one GPU kernel, a small function the GPU runs (not the operating system kernel), is launched: the program's call into HIP, the launch joining the queue, ROCr handing the launch to the GPU, and the GPU running it; then you will count the kernel's launches in the log.",
+          "labs": [
+            {
+              "name": "Run a prepared one-kernel program with the lab's launch log on and pick out, in order, the log line for each of the four steps of one GPU kernel launch",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Run with and without the simulator",
+          "user_description": "You will show that the GPU in the lab is simulator, a simulator: a program that stands in for an GPU, which the lab pod keeps running for every program you start. You will run a prepared Python program on it, start a compiled GPU program pointed at an empty simulator folder and read the simulator's own message `simulator: no daemon socket`, and then start a private simulator for one program with rj-plugin and count the simulator's kernel-launch blocks in the output.",
+          "labs": [
+            {
+              "name": "Run a prepared program on the lab's simulator, start a compiled GPU program where it cannot reach the simulator and read the simulator's own message, and start a private simulator for a program with the kernel log on",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Read instruction mixes",
+          "user_description": "You will run a prepared GPU kernel with the simulator's instruction-mix report switched on, take that kernel's record from among the runtime's copy records, one record per kernel launch, and read from it the total number of instructions run, how the seven instruction classes make it up and which class ran most; then you will predict and measure how that total grows when the kernel works on two and four times as many elements.",
+          "labs": [
+            {
+              "name": "Run a prepared GPU kernel with the simulator's instruction-mix report on, take the kernel's record from among the runtime's copy records, and read from it the total count of instructions run, how the seven instruction classes make it up, and the class run most",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict and then measure how the instruction count changes when the kernel works on two and four times as many elements",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "ROCm Libraries and CUDA Names",
+      "phase": 1,
+      "goal": "By the end you can find where each of the four core ROCm libraries is installed on the lab machine, or that it is not, look up its job in one plain line, see which of them a matrix product on the simulated GPU loads and that its launch record is a Cijk_ matrix kernel from hipBLASLt, tell them from Quark, a separate AMD tool, write a function that turns a CUDA tool or library name into its ROCm name, and check on the lab machine that the translated GPU-choosing variable changes how many simulated GPUs PyTorch sees, which translated tools are installed, and that CUDA's warp_size is the 64-lane wave.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "The ROCm Stack and the Simulator"
+      },
+      "learning_outcomes": [
+        "Name the core libraries",
+        "Translate CUDA terms"
+      ],
+      "topics": [
+        "hipBLASLt",
+        "rocBLAS",
+        "AITER",
+        "MoRI",
+        "CUDA"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Name the core libraries",
+          "user_description": "You will find where each of the four core ROCm libraries is installed on the lab machine, or that it is not installed, look up its one-line plain-English job in a supplied list, so that the lab can print path and job side by side, check from the list of files a prepared program has loaded after a matrix product on the simulated GPU which of the four that product actually used, and read in the product's launch record that it ran as one `Cijk_` matrix kernel from that library.",
+          "labs": [
+            {
+              "name": "Find where each of the four core ROCm libraries is installed on the lab machine, or that it is not, read its one-line job from a list, check which of them a matrix product on the simulated GPU actually loads, and read in its launch record that the product ran as a `Cijk_` matrix kernel from that library",
+              "tools": [
+                "Bash",
+                "hipBLASLt",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Translate CUDA terms",
+          "user_description": "You will write a function that uses a lookup table to turn a CUDA tool or library name found in a tutorial into its ROCm name, and rewrite a tutorial sentence with it; then you will check translations on the lab machine: setting the translated GPU-choosing variable, HIP_VISIBLE_DEVICES, to 0, 1,0 and -1 makes PyTorch see 1, 2 and 0 simulated GPUs, of the translated tools hipcc, rocgdb and amd-smi are installed while MIGraphX is not (amd-smi is installed but needs a real GPU to run), and PyTorch's CUDA name warp_size reports the 64 lanes of a wave, so code ported from CUDA that assumes 32-thread warps (a mask or a loop sized 32) covers only half of an AMD wave and must be ported to 64 lanes.",
+          "labs": [
+            {
+              "name": "Write a function that uses a lookup table to turn a CUDA tool or library name into its ROCm name, then check translations on the lab machine: the ROCm variable that picks GPUs really changes how many simulated GPUs PyTorch sees, which translated tools are installed, and that the CUDA name `warp_size` PyTorch keeps reports the 64 lanes of a wave",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "GPU Model, Versions and Compatibility",
+      "phase": 1,
+      "goal": "By the end you can read the GPU model and count from a simulator config and tell which config matches the simulated GPUs PyTorch sees, find the installed ROCm version from its version file and compare it with the ROCm version the PyTorch that runs on the simulated GPU was built for, check against a table that a GPU (taken from the simulated GPUs themselves), operating system, driver and ROCm version work together, show from the HIP log that the machine's userspace starts a GPU kernel where the simulator stands in for the driver, choose the PyTorch wheel that matches a ROCm version and show the running build computes on the simulated GPU's gfx950 chip, name the pair of versions behind a recorded error, or show from a live library error that the path, not a version, is at fault, check the device files and groups a ROCm container is given and show how the lab pod reaches its GPUs without them, and build for the GPU architecture you run on, guarding architecture-specific choices such as the FP8 encoding.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "The ROCm Stack and the Simulator"
+      },
+      "learning_outcomes": [
+        "Read a simulator config",
+        "Read the compatibility table",
+        "Match driver and userspace",
+        "Check installed versions",
+        "Pick a framework build",
+        "Diagnose version mismatches",
+        "Run ROCm in a container",
+        "Build for the GPU you run on"
+      ],
+      "topics": [
+        "data-center GPU",
+        "compatibility table",
+        "ROCm version",
+        "CSV file",
+        "csv.DictReader",
+        "userspace",
+        "kernel module",
+        "install prefix",
+        "hidden file",
+        "framework",
+        "wheel",
+        "symbol",
+        "container image",
+        "docker run line",
+        "container runtime",
+        "CDI spec",
+        "user group",
+        "device group",
+        "capability",
+        "PATH variable",
+        "hipcc",
+        "offload target",
+        "code object bundle",
+        "architecture guard",
+        "FP8 encoding"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Read a simulator config",
+          "user_description": "You will read a simulator config file, a text file of settings written as JSON, and say which GPU model it describes (an data-center GPU, the GPU every lab simulates) and how many of them: the number the file gives, or one when it gives none; then you will read the model and the count of the simulated GPUs PyTorch sees in the pod and tell which of the two configs the pod's simulator matches.",
+          "labs": [
+            {
+              "name": "Read a simulator config file, report which GPU model it describes and how many of them, and check which of the two configs matches the simulated GPUs PyTorch sees in this pod",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Read the compatibility table",
+          "user_description": "You will write a function that reads a compatibility table and returns whether a GPU, operating system and ROCm version work together, and lists every ROCm version the table supports for a GPU and operating system, lowest first; then you will take the GPU model from the simulated GPUs themselves, check that both report the same one, and list the versions the table gives this machine's GPU.",
+          "labs": [
+            {
+              "name": "Write a function that reads a compatibility table and says whether a GPU, an operating system and a ROCm version work together, then take the GPU model from the simulated GPUs themselves and list the versions the table gives for it",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Match driver and userspace",
+          "user_description": "You will read the version of the GPU driver (a kernel module, code loaded into the operating system kernel) and the version of the ROCm libraries (userspace, everything outside the kernel) from recorded version reports, because the lab pod has no real GPU driver to ask, and check against a table that they are a supported pair; then you will read the lab machine's own userspace version from its version file and show from the HIP log that this userspace starts a compiled GPU program's kernel on the simulated GPU, which stands where the driver would be.",
+          "labs": [
+            {
+              "name": "Read the driver version and the ROCm library version from recorded version reports and check them against the table of supported pairs, then read the userspace version of the lab machine itself and show from the HIP log that its userspace starts a GPU kernel on the simulated GPU, which stands where the driver would be",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Check installed versions",
+          "user_description": "You will find which ROCm version is installed on a machine by finding the install prefix, the folder ROCm was installed into (in the lab a Python package folder named _rocm_sdk_core; on many other machines /opt/rocm), and reading the version file .info/version inside it, the whole text and its first number; then you will read from the version of the PyTorch that adds two tensors on the simulated GPU the ROCm version it was built for, the part after `+rocm`, say whether it is the same as the installed one, and see that PyTorch's HIP version is a different number, the HIP runtime's own.",
+          "labs": [
+            {
+              "name": "Find the folder ROCm is installed into, read the installed version from the version file inside it, and check that the PyTorch that runs on the simulated GPU was built for exactly that ROCm version, read from the `+rocm` part of its own version, not from its HIP version, which is the HIP runtime's own number",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Pick a framework build",
+          "user_description": "You will write a function that chooses, among PyTorch wheels already known to match an installed ROCm version and Python version, the wheel, an installable build of PyTorch (the Python framework AI programs use to drive a GPU), with the newest PyTorch version; then you will read the same three parts from the PyTorch that is running and show that it is a ROCm build running on the simulated GPU's gfx950 chip by adding two tensors there and getting the CPU's result.",
+          "labs": [
+            {
+              "name": "Choose, from a list of PyTorch wheel file names, the one built for an installed ROCm version and Python version, then read the same three parts from the PyTorch that is running and show it is a ROCm build that computes on the simulated GPU's gfx950 chip",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Diagnose version mismatches",
+          "user_description": "You will read four recorded error messages, each with the versions installed on its machine, and name for each the pair of versions that disagrees, or that no version is at fault; then you will cause one library error live by starting a GPU program with the library path removed, see that it is the library kind, and that the same program runs on the simulated GPU once the path is back, so the fault is the path, not a version.",
+          "labs": [
+            {
+              "name": "Read recorded error messages together with the versions installed and name the pair of versions that disagrees, then cause one library error live with a GPU program and see that it is a path fault, not a version fault",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_7",
+          "goal": "Run ROCm in a container",
+          "user_description": "You will read the run line and the CDI spec that give a ROCm container its GPUs on a real node and check what they pass: the two device files /dev/kfd and /dev/dri, the video and render groups, and for CDI device 0 exactly /dev/kfd, one card and one render node; then you will show that your own lab pod has neither device file, no capabilities and no container runtime, and that its programs reach the simulated GPUs only through the simulator's socket: an attached Python sees two gfx950 GPUs, a detached one none.",
+          "labs": [
+            {
+              "name": "Check what a real node's ROCm container run line and CDI spec pass to the container, then show that the lab pod has none of it and reaches the simulated GPUs only through the simulator, attached or detached",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_8",
+          "goal": "Build for the GPU you run on",
+          "user_description": "You will build one HIP program for gfx942 only and for gfx942 and gfx950 together, list the code objects each bundle holds with a supplied listing command, and show that the gfx942-only build launches nothing on the simulated gfx950 GPU while the program still exits 0 unless it checks the launch error (`device kernel image is invalid`), while the two-target build runs and is correct; then you will write a guard that reads the architecture PyTorch reports (gfx950) and picks the FP8 encoding that architecture uses (`float8_e4m3fn` on gfx950, `float8_e4m3fnuz` on gfx942), logging a fallback reason for any other, and see from a supplied FP8 product that forcing the wrong encoding on gfx950 makes hipBLASLt, the ROCm library of matrix-product kernels, refuse the product.",
+          "labs": [
+            {
+              "name": "Build one HIP program for gfx942 only and for gfx942 and gfx950, list the code objects in each bundle, and show that the gfx942-only build launches nothing on the simulated gfx950 GPU yet exits 0, while the two-target build runs correctly",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a guard that picks the FP8 encoding of the architecture PyTorch reports and logs a fallback for an architecture it does not know, and see from a supplied FP8 product that the wrong encoding makes hipBLASLt refuse it on the simulated gfx950 GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Listing GPUs and Their Properties",
+      "phase": 1,
+      "goal": "By the end you can list the lab machine's devices with rocminfo, count its GPUs and give the index of the last one, pull a GPU agent's device type, compute units, instruction set and wave size out of rocminfo's full report, save a GPU inventory of names, memory, compute units, wave size and largest workgroup as a JSON file whose length and compute units you check against rocminfo.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "The ROCm Stack and the Simulator"
+      },
+      "learning_outcomes": [
+        "List GPUs",
+        "Enumerate runtime devices",
+        "Query GPUs from Python"
+      ],
+      "topics": [
+        "agent",
+        "ISA",
+        "gfx950",
+        "lane",
+        "inventory",
+        "workgroup"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "List GPUs",
+          "user_description": "You will list the GPUs in the lab machine with rocminfo, the ROCm tool that prints every device the runtime can use, count its GPUs, print every device's name, and give the GPU index of the last GPU, the number programs use to pick it: 0 for the first GPU listed, 1 for the next.",
+          "labs": [
+            {
+              "name": "List the devices of the lab machine with rocminfo, count its GPUs and give the index of the last one",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Enumerate runtime devices",
+          "user_description": "You will read rocminfo's full report of the devices the ROCr runtime sees, each of which it calls an agent, count the agents, and pull out for the last agent listed, a GPU, its device type, its number of compute units (the blocks of cores the GPU is built from), its ISA, the name of the instruction set its chip runs, which rocminfo prints on the agent's own Name line, two spaces in: gfx950 for the simulated GPU, and its wave size, the 64 lanes of a wave.",
+          "labs": [
+            {
+              "name": "Read rocminfo's report of the runtime's agents and pull out, for the last agent listed, a GPU, its device type, its number of compute units, its chip name and the size of its waves",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Query GPUs from Python",
+          "user_description": "You will build a GPU inventory from Python: one dataclass per GPU holding its index, name, memory size, compute units (256), wave size (64) and largest workgroup (1,024 work-items) as PyTorch reports them, saved as a JSON file, with the number of entries and the compute units checked against what rocminfo lists when you run it as a subprocess.",
+          "labs": [
+            {
+              "name": "Build a GPU inventory from PyTorch, one dataclass per GPU holding its name, memory, compute units, wave size and largest workgroup, save it as JSON, and check its length and its compute units against rocminfo",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}
