@@ -75,6 +75,16 @@ def verify_file(path: Path) -> dict:
             print(f"  ?? {where}: could not fetch ({exc}) — open it yourself:")
             print(f"     {posting['url']}")
             continue
+        # Canary: a board can answer 200 with a different page than a browser
+        # shows (a job index, a script-rendered shell). If the posting's own
+        # title is not in the text, the page did not serve the posting — that
+        # cannot disprove a quote, so it is unverifiable, not a failure.
+        if normalize(posting["title"]) not in text:
+            counts["unverifiable"] += len(posting["phrases"])
+            print(f"  ?? {where}: page did not serve the posting "
+                  f"(title not in page text) — open it yourself:")
+            print(f"     {posting['url']}")
+            continue
         for phrase in posting["phrases"]:
             if normalize(phrase) in text:
                 counts["found"] += 1
