@@ -1,8 +1,19 @@
 # GPU engineering disciplines, without the GPUs
 
-Four job-ready GPU engineering disciplines — complete curricula whose hands-on labs are designed to run on a **simulated data-center GPU** (a cycle-level GPU simulator) instead of real GPU hardware.
+Four job-shaped GPU engineering disciplines — **612 lessons, 815 hands-on labs** — whose labs run on a **simulated data-center GPU** (a cycle-level simulator: a program that imitates a GPU precisely enough to run real GPU code and count every instruction) instead of real silicon. Reverse-engineered from live job postings by an agent pipeline, and machine-checked at every stage.
 
-GPU programming education has a bootstrapping problem: the hardware you need to learn on costs more per hour than most learners can spend. This project tests how far a cycle-level GPU simulator can carry a real curriculum — which lessons genuinely need silicon, and which only need the *behavior* of a GPU: kernels launched, instructions counted, memory moved, ranks communicating.
+**The one rule everything here obeys:** a discipline may not claim *"you'll learn X"* unless a named hands-on lab makes you actually do X. That rule is enforced by plain Python, offline, in under a minute:
+
+```
+git clone https://github.com/layahaasini/simulated-gpu-disciplines
+cd simulated-gpu-disciplines
+python3 tools/validate.py   # 4 disciplines and 29 course outlines agree
+python3 agent/audit.py      # all 108 "you'll learn" claims resolve to labs
+```
+
+![The pipeline: live job postings feed research, distill, design and lessons stages, gated by a deterministic audit, an evidence verifier and a human review](docs/pipeline.svg)
+
+GPU programming education has a bootstrapping problem: the hardware you need to learn on costs more per hour than most learners can spend. This project tests how far a cycle-level GPU simulator can carry a real curriculum — which lessons genuinely need silicon, and which only need the *behavior* of a GPU: kernels launched, instructions counted, memory moved, GPUs exchanging data.
 
 ## The four disciplines
 
