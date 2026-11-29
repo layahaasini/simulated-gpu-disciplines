@@ -1,0 +1,250 @@
+{
+  "discipline": "gpu-kernel-engineer",
+  "retrieved": "2026-11-29",
+  "role": "GPU kernel engineer (19 core GPU kernel roles plus 5 related inference-performance roles)",
+  "postings": [
+    {
+      "title": "Triton Compiler and Kernel Software Engineer",
+      "company": "AMD",
+      "url": "https://careers.amd.com/careers-home/jobs/92626?lang=en-us",
+      "phrases": [
+        "Create high-performance kernels for attention, GEMM, MoE, and other AI workloads.",
+        "Analyze compute, memory, communication, occupancy, register usage, and generated code.",
+        "Resolve complex correctness and performance issues across single- and multi-GPU workloads.",
+        "Contribute designs and implementations to upstream Triton and LLVM/MLIR."
+      ]
+    },
+    {
+      "title": "Sr. Software Engineer - AI Triton Kernels",
+      "company": "AMD",
+      "url": "https://careers.amd.com/careers-home/jobs/86744?lang=en-us",
+      "phrases": [
+        "author state-of-the-art performant Triton/Gluon kernels for ML kernels powering the latest and greatest AI models",
+        "analyze bottlenecks to make AMD GPUs the best-in-class platform for Triton-powered AI workloads"
+      ]
+    },
+    {
+      "title": "Senior GPU Kernel Development Engineer",
+      "company": "AMD",
+      "url": "https://careers.amd.com/careers-home/jobs/93491?lang=en-us",
+      "phrases": [
+        "Design, implement, profile, and optimize GPU kernels, with a strong focus on maximizing hardware utilization and application performance",
+        "Perform deep performance characterization across compute, memory bandwidth, cache hierarchy, synchronization, kernel scheduling, and execution efficiency to identify and eliminate bottlenecks",
+        "Lead the optimization of LLMs, quantized models, and emerging AI workloads for AMD GPU architectures"
+      ]
+    },
+    {
+      "title": "Sr. Software Development Engineer \u2013 GPU Kernel Development",
+      "company": "AMD",
+      "url": "https://careers.amd.com/careers-home/jobs/87598?lang=en-us",
+      "phrases": [
+        "Create and optimize GPU kernels to maximize performance for specific AI operations",
+        "Design and optimize deep learning models specifically for AMD GPU performance",
+        "analyze and improve training and inference performance on AMD GPUs"
+      ]
+    },
+    {
+      "title": "Triton Compiler/GPU Kernel Performance Engineer",
+      "company": "AMD",
+      "url": "https://careers.amd.com/careers-home/jobs/79527?lang=en-us",
+      "phrases": [
+        "define and drive end-to-end performance strategy for AI workloads on AMD GPUs",
+        "defining, analyzing, and optimizing performance across the full stack"
+      ]
+    },
+    {
+      "title": "Senior Inference Engineer, GPU Kernel Optimization",
+      "company": "NVIDIA",
+      "url": "https://jobs.nvidia.com/careers/job/893396599937",
+      "phrases": [
+        "GPU kernel microbenchmarking: measuring competing kernel implementations at real-silicon fidelity",
+        "agentic optimization systems that improve GPU kernels at the assembly layer",
+        "validate findings with rigorous silicon measurements"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer, LLM Inference",
+      "company": "NVIDIA",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Senior-Software-Engineer--Deep-Learning-Inference_JR2016753",
+      "phrases": [
+        "Write and tune GPU kernels (CUDA, Triton) for operators like fused MoE layers, SSM state updates, and quantized GEMMs",
+        "Profile inference pipelines using NVIDIA's profiling and simulation tools",
+        "Correlate simulation predictions against real hardware across data center and edge devices"
+      ]
+    },
+    {
+      "title": "Senior Software Engineer, AI Inference Systems",
+      "company": "NVIDIA",
+      "url": "https://jobs.nvidia.com/careers/job/893392030572?domain=nvidia.com&hl=en&visitor_id=linkedin",
+      "phrases": [
+        "Develop, optimize, and benchmark GPU kernels (hand-tuned and compiler-generated) using techniques such as fusion, autotuning, and memory/layout optimization",
+        "profile and optimize the inference framework (vLLM)"
+      ]
+    },
+    {
+      "title": "Performance Engineer, GPU",
+      "company": "Anthropic",
+      "url": "https://job-boards.greenhouse.io/anthropic/jobs/4926227008",
+      "phrases": [
+        "Develop custom kernels for emerging quantization formats and mixed-precision techniques",
+        "Build performance modeling frameworks to predict and optimize GPU utilization",
+        "Profile and eliminate performance bottlenecks in production serving infrastructure"
+      ]
+    },
+    {
+      "title": "Performance Engineer",
+      "company": "Anthropic",
+      "url": "https://job-boards.greenhouse.io/anthropic/jobs/4020350008",
+      "phrases": [
+        "Implement GPU kernels to adapt our models to low-precision inference",
+        "Implement low-latency high-throughput sampling for large language models",
+        "Build quantitative models of system performance"
+      ]
+    },
+    {
+      "title": "Software Engineer, Kernel Performance & AI Tooling",
+      "company": "OpenAI",
+      "url": "https://openai.com/careers/software-engineer-kernel-performance-and-ai-tooling-san-francisco/",
+      "phrases": [
+        "Optimize production kernels end to end by formulating optimization problems, running search loops, analyzing bottlenecks, debugging generated implementations, and landing improvements into production",
+        "Develop observability, diagnostics, and validation infrastructure"
+      ]
+    },
+    {
+      "title": "Member of Technical Staff, CUDA/GPU Kernel",
+      "company": "xAI",
+      "url": "https://job-boards.greenhouse.io/xai/jobs/4427873007",
+      "phrases": [
+        "Developing and improving low-level CUDA kernel optimizations for state-of-the-art inference and training software stack",
+        "Implementing features for attention kernel by extending existing kernels or writing them from scratch",
+        "Reasoning about register pressure, shared-memory usage and GPU utilization through tools such as Nsight and removing bottlenecks"
+      ]
+    },
+    {
+      "title": "Software Engineer - Kernels/CUDA (C++)",
+      "company": "xAI",
+      "url": "https://job-boards.greenhouse.io/xai/jobs/5052040007",
+      "phrases": [
+        "Develop and tune low-level CUDA kernels (GeMM, Attention, etc.), using CUTLASS, Tensor Cores, and Nsight for maximum performance",
+        "Profile, debug, and eliminate bottlenecks across GPU memory hierarchy, networking fabric, filesystems, and multi-GPU operation"
+      ]
+    },
+    {
+      "title": "Software Engineer - GPU Kernels",
+      "company": "Baseten",
+      "url": "https://jobs.ashbyhq.com/baseten/ddb5bc98-6116-49a2-802e-1c05398663f1/",
+      "phrases": [
+        "Design and implement high-performance GPU kernels for key",
+        "Write and optimize code using CUDA, PTX assembly, and architecture-specific techniques"
+      ]
+    },
+    {
+      "title": "Member of Technical Staff, Kernels",
+      "company": "Magic",
+      "url": "https://magic.dev/careers/42010571-7943-43d5-b182-c77d8342b088",
+      "phrases": [
+        "Design and implement kernels that support high-performance long-context behavior",
+        "Focus on robustness, extensive testing, and functional correctness, while pushing on performance",
+        "Evaluate porting Magic's compute kernels to alternative hardware options"
+      ]
+    },
+    {
+      "title": "GPU Kernel Engineer",
+      "company": "Sciforium",
+      "url": "https://jobs.ashbyhq.com/Sciforium/dc02d540-3a2d-4a35-af27-bf443a19384e",
+      "phrases": [
+        "design and optimize custom GPU kernels that power next-generation large-scale AI systems",
+        "from low-level kernel development to integrating optimized ops into high-level ML frameworks"
+      ]
+    },
+    {
+      "title": "Systems Research Engineer, GPU Programming",
+      "company": "Together AI",
+      "url": "https://boards.greenhouse.io/togetherai/jobs/4188119007",
+      "phrases": [
+        "developing and optimizing GPU-accelerated kernels and algorithms for ML/AI applications",
+        "co-design GPU kernels and model architecture"
+      ]
+    },
+    {
+      "title": "Member of Technical Staff, Performance Optimization",
+      "company": "Fireworks AI",
+      "url": "https://jobs.ashbyhq.com/fireworks/7ad6d17e-950e-4413-be33-9c1489f069d8",
+      "phrases": [
+        "Profile system performance to detect and resolve GPU- and kernel-level bottlenecks",
+        "Implement low-level optimizations using CUDA, Triton, and other performance tooling",
+        "Implement GPU kernels for the new low-precision scheme and run experiments to find optimal speed-quality tradeoff"
+      ]
+    },
+    {
+      "title": "Research Engineer, GPU Performance",
+      "company": "Mistral AI",
+      "url": "https://jobs.ashbyhq.com/mistral.ai/de9344e8-cba8-4855-9272-c3a1711b85ca",
+      "phrases": [
+        "writing the low-level code that extracts the maximum capacity from high-end hardware",
+        "Profile, benchmark and squeeze performance out of large-scale training and inference on thousands of GPUs"
+      ]
+    },
+    {
+      "title": "Senior AI Performance Engineer - LLM Inference (vLLM)",
+      "company": "AMD",
+      "url": "https://careers.amd.com/jobs/88008?lang=en-us",
+      "phrases": [
+        "push AI inference performance to the limit on AMD GPUs, with vLLM as the primary serving framework"
+      ]
+    },
+    {
+      "title": "Senior Performance Engineer - LLM Inference Frameworks",
+      "company": "NVIDIA",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Senior-Performance-Engineer---LLM-Inference-Frameworks_JR2016624",
+      "phrases": [
+        "Design, implement, and optimize high\u2011performance inference pipelines for large language models running on GPUs",
+        "Profile and tune model execution across the stack - from scheduler design to kernel fusions"
+      ]
+    },
+    {
+      "title": "Performance Engineer, Inference Systems",
+      "company": "Anthropic",
+      "url": "https://job-boards.greenhouse.io/anthropic/jobs/5224564008",
+      "phrases": [
+        "tracing a tail-latency regression from request timing down through routing and batching into a kernel overhead",
+        "tightening a correctness eval so it catches an output regression introduced by a quantization change"
+      ]
+    },
+    {
+      "title": "Software Engineer - Training/Inference (C++)",
+      "company": "xAI",
+      "url": "https://job-boards.greenhouse.io/xai/jobs/4533894007",
+      "phrases": [
+        "Optimize latency and throughput of model inference under real production workloads.",
+        "Benchmark, fine-tune, and accelerate inference engines (including low-level GPU kernel work and code generation)."
+      ]
+    },
+    {
+      "title": "Software Engineer - Model Products",
+      "company": "Baseten",
+      "url": "https://jobs.ashbyhq.com/baseten/2fdb06a3-ea27-40ee-bf64-0d51e01b8464",
+      "phrases": [
+        "Profile and optimize TensorRT-LLM kernels, analyze CUDA kernel performance, implement custom CUDA operators",
+        "tune memory allocation patterns for maximum throughput"
+      ]
+    }
+  ],
+  "caveats": [
+    "Widened scope: the last 5 postings (AMD Senior AI Performance Engineer - LLM Inference (vLLM); NVIDIA Senior Performance Engineer - LLM Inference Frameworks; Anthropic Performance Engineer, Inference Systems; xAI Software Engineer - Training/Inference (C++); Baseten Software Engineer - Model Products) are related inference-performance/serving roles where kernels are part of the job, not the main job. The first 19 are core GPU kernel roles.",
+    "Pages were not opened in a browser. Each quote was checked word for word against page text pulled from the URL by the search tool, not against a results snippet. Searches ran out before full text could be retrieved for a few pages.",
+    "'Open' means the page was live with no 'closed' notice. It is not proof the posting is still taking applicants. Two NVIDIA postings marked 'No longer accepting applications' were dropped.",
+    "All postings are on the employer's own careers page or applicant system (Greenhouse, Ashby, Workday). Job-board copies were excluded.",
+    "HIP requirement gap: every posting mentioning HIP, ROCm or AMD Instinct is from AMD or Sciforium (backed by AMD). All other employers use NVIDIA tools (CUDA, Triton, CUTLASS, Nsight).",
+    "Possibly stale postings: NVIDIA Senior Software Engineer, AI Inference Systems (about 205 days old; other copies exist under different requisition numbers); Anthropic Performance Engineer (about 507 days old, possibly a standing posting; quotes come from its list of 'representative projects'); Baseten Software Engineer - GPU Kernels (dated about 500 days ago but still on Baseten's open-jobs board); Baseten Software Engineer - Model Products (about 415 days old).",
+    "NVIDIA Senior Software Engineer, LLM Inference: the URL says 'Deep Learning Inference'. An older-looking copy on jobs.nvidia.com was counted as the same posting.",
+    "AMD Triton Compiler/GPU Kernel Performance Engineer (Shanghai): the page puts non-breaking spaces between some words of the phrase 'defining, analyzing, and optimizing performance across the full stack'.",
+    "Baseten Software Engineer - GPU Kernels: the phrase 'Design and implement high-performance GPU kernels for key' is truncated. Per the notes, the sentence continues with matrix multiplications, attention and mixture-of-experts routing, but that continuation was not quoted.",
+    "AMD Senior AI Performance Engineer - LLM Inference (vLLM): only one responsibility phrase could be verified. The rest of the retrieved text was qualifications.",
+    "xAI Software Engineer - Kernels/CUDA (C++): the page header says 'SpaceXAI'.",
+    "Locations from the notes: AMD #1-3 San Jose, AMD Sr. Software Development Engineer \u2013 GPU Kernel Development Santa Clara, AMD Triton Compiler/GPU Kernel Performance Engineer Shanghai, AMD vLLM role Helsinki. No locations were noted for the other postings.",
+    "Evidence for kernel correctness checking is thin: only Magic ('functional correctness'), AMD Triton Compiler and Kernel Software Engineer ('correctness and performance issues') and Anthropic Inference Systems ('correctness eval'). None names PyTorch as the reference.",
+    "Evidence for counting instructions and bytes: AMD Triton Compiler and Kernel Software Engineer ('register usage, and generated code'), xAI Member of Technical Staff, CUDA/GPU Kernel ('register pressure, shared-memory usage') and NVIDIA Senior Inference Engineer, GPU Kernel Optimization ('assembly layer').",
+    "Evidence for measuring on a simulated GPU is very thin: only NVIDIA Senior Software Engineer, LLM Inference mentions simulation. Meta's 'AI Kernels & Performance Optimization \u2014 MTIA Software' posting mentions 'Kernels on simulators and emulators' but was excluded because MTIA is Meta's own chip, not a GPU."
+  ]
+}
