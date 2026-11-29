@@ -27,6 +27,10 @@ run by an agent instead of by hand. The division of labor is deliberate:
                                                            └─────────────────┘
 ```
 
+(The `design` and `lessons` stages follow the same pattern as the figure:
+agent output staged under `out/`, audited immediately, promoted only by a
+human.)
+
 1. **research** — web search for 6–10 live postings for the role, on any
    vendor's GPU stack; the posting must describe hands-on data-center-GPU
    work. Records exact quoted responsibility phrases with the URL of each
@@ -37,15 +41,26 @@ run by an agent instead of by hand. The division of labor is deliberate:
    5–8 responsibilities (each citing posting phrases) and ship groups whose
    every learn bullet names its backing labs. The catalog is the agent's
    whole universe: a reference not copied from it will fail the audit.
-3. **lessons** (`lessons.py`) — given one outline objective (its goal, the
+3. **design** (`design.py`) — the from-scratch path: given claims
+   distilled with `--no-catalog` (before any curriculum exists), design
+   the curriculum itself in three sub-stages — `route` (an ordered course
+   route with chapter scopes and the capstone), `outlines` (every lesson
+   and lab stub of each designed course), `bind` (fill every claim's
+   `backed_by` from the designed labs). Everything staged to
+   `out/design/<discipline>/`, audited immediately.
+4. **lessons** (`lessons.py`) — given one outline objective (its goal, the
    learner-facing description, the lab specs), write the lesson itself:
    a 500–900-word reading, a 5–8 question quiz, and one runnable lab
    scaffold per spec — student file, TODOs with signatures, one assertion
    per TODO. Output staged to `out/lessons/<course>/<ch>.<lesson>.json`.
-4. **audit** — offline, two gates. *Ship claims:* every `backed_by`
+5. **audit** — offline, three gates. *Ship claims:* every `backed_by`
    reference (`"<course> <chapter>.<lesson> lab <n>"`) must resolve against
    the route scope in `disciplines/<id>.json` plus the course outlines, and
-   every responsibility needs posting evidence. *Lessons*
+   every responsibility needs posting evidence. *Designs* (`--design`):
+   staged routes and outlines follow the structural rules — `obj_CC_L`
+   ids matching their chapters, 1–3 labs per lesson with tools, a basic
+   lesson in every chapter, resolvable `builds_on` chains, a real capstone
+   chapter — and every bound claim resolves to a designed lab. *Lessons*
    (`--lessons`): quiz within 1–10 questions with one valid answer each,
    exactly one lab per outline spec carrying the spec's tools, a valid
    kind and hardware mark, 1+ TODOs each with exactly one assertion, no
@@ -65,6 +80,11 @@ python3 agent/lessons.py first-gpu-kernel 1.1 1.2   # generate two lessons
 python3 agent/audit.py --proposed            # re-audit proposed analyses
 python3 agent/audit.py --lessons             # re-audit generated lessons
 python3 agent/audit.py                       # audit the committed disciplines
+
+# the from-scratch path: claims first, then design the curriculum itself
+python3 agent/run.py gpu-kernel-engineer --stage distill --no-catalog
+python3 agent/design.py gpu-kernel-engineer  # route → outlines → bind, audited
+python3 agent/audit.py --design              # re-audit staged designs
 ```
 
 Model: Claude Opus with web search; a run writes one evidence file and one
@@ -79,3 +99,9 @@ read them — the audit catches rule violations, not bad teaching.
 agent's proposals are held to: the pipeline can regenerate the role analysis
 from today's market and show, claim by claim, where the live evidence has
 drifted from the committed curriculum.
+
+The committed curricula were derived by hand with this same method; the
+design stage makes the derivation itself re-runnable. A from-scratch run
+(`--no-catalog`, then `design.py`) produces a complete staged curriculum
+for the same role, so the designed skeleton can be compared against the
+committed one course by course — same claims, same rules, same audit.

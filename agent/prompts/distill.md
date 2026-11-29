@@ -34,6 +34,12 @@ The hard rule, the same one the deterministic audit enforces afterwards:
 for an outcome you want to claim, weaken or drop the claim — do not stretch
 a loosely related lab to cover it.
 
+One exception: if the LAB CATALOG section below says no labs exist yet,
+this is a from-scratch design. Produce the responsibilities and ship
+groups on the evidence alone, with every `backed_by` list empty — the
+design stage creates the labs from your claims, and a bind step fills the
+references afterwards.
+
 ---
 
 EVIDENCE:

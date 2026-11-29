@@ -15,6 +15,10 @@ Stages, per discipline:
              by labs that exist on the route
              → agent/out/<id>.proposed.json  (then audited immediately)
 
+With --no-catalog, distill runs before any curriculum exists: claims come
+out unbound, and agent/design.py designs the route, the course outlines
+and the labs from them — the from-scratch path.
+
 The proposed analysis is a staging artifact: a human reviews it (and the
 audit must pass) before anything is promoted into disciplines/*.json or the
 discipline pages under docs/. The agent proposes; the validator disposes.
@@ -189,16 +193,25 @@ def research(client, disc: dict) -> Path:
     return out
 
 
-def distill(client, disc: dict) -> Path:
-    """Stage 2: evidence + lab catalog → responsibilities and ship bullets."""
+def distill(client, disc: dict, no_catalog: bool = False) -> Path:
+    """Stage 2: evidence + lab catalog → responsibilities and ship bullets.
+
+    With no_catalog, the claims are distilled before any labs exist (the
+    from-scratch path): backed_by stays empty, and agent/design.py designs
+    the curriculum from these claims and binds them afterwards.
+    """
     ev_path = AGENT_DIR / "evidence" / f"{disc['id']}.json"
     evidence = json.loads(ev_path.read_text())
 
-    # The catalog grounds the agent: it may only back claims with these labs.
-    catalog = build_lab_catalog(disc)
-    catalog_lines = "\n".join(
-        f"- `{ref}` — {name[:160]}" for ref, name in catalog.items()
-    )
+    if no_catalog:
+        catalog_lines = ("(no labs exist yet — agent/design.py designs them "
+                         "from these claims; leave every backed_by list empty)")
+    else:
+        # The catalog grounds the agent: it may only back claims with these labs.
+        catalog = build_lab_catalog(disc)
+        catalog_lines = "\n".join(
+            f"- `{ref}` — {name[:160]}" for ref, name in catalog.items()
+        )
 
     msg = call(
         client,
@@ -219,6 +232,10 @@ def distill(client, disc: dict) -> Path:
     print(f"  proposed: {len(data['responsibilities'])} responsibilities, "
           f"{len(data['ship'])} ship groups → {out.relative_to(ROOT)}")
 
+    if no_catalog:
+        print(f"  claims unbound — next: python3 agent/design.py {disc['id']}")
+        return out
+
     # Machine-check the agent's claims right away.
     errors = audit_proposed(disc, data)
     if errors:
@@ -238,6 +255,13 @@ def main() -> int:
                         help="discipline ids (default: all)")
     parser.add_argument("--stage", choices=["research", "distill", "all"],
                         default="all")
+    parser.add_argument("--no-catalog", action="store_true",
+                        help="distill claims before any labs exist; "
+                             "agent/design.py designs the curriculum next")
+    parser.add_argument("--name", help="role name for a discipline id with "
+                                       "no disciplines/<id>.json yet")
+    parser.add_argument("--description", help="role description for a new "
+                                              "discipline id")
     opts = parser.parse_args()
 
     try:
@@ -253,12 +277,20 @@ def main() -> int:
 
     client = anthropic.Anthropic()
     for disc_id in ids:
-        disc = load_discipline(disc_id)
+        if (ROOT / "disciplines" / f"{disc_id}.json").exists():
+            disc = load_discipline(disc_id)
+        elif opts.name and opts.description:
+            disc = {"id": disc_id, "name": opts.name,
+                    "description": opts.description}
+        else:
+            print(f"{disc_id}: no disciplines/{disc_id}.json — pass --name "
+                  f"and --description for a new discipline", file=sys.stderr)
+            return 1
         print(f"{disc_id} ({disc['name']})")
         if opts.stage in ("research", "all"):
             research(client, disc)
         if opts.stage in ("distill", "all"):
-            distill(client, disc)
+            distill(client, disc, no_catalog=opts.no_catalog)
     return 0
 
 
