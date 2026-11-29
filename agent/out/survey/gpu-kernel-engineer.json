@@ -1,0 +1,470 @@
+{
+  "discipline": "gpu-kernel-engineer",
+  "surveyed": "2026-11-29",
+  "role": "GPU Kernel Engineering (LLM GPU kernels in Triton/HIP, validated vs PyTorch, optimized on data-center GPUs)",
+  "sample_size": 88,
+  "queries": [
+    "GPU kernel engineer job Triton",
+    "GPU kernel engineer HIP ROCm job",
+    "AMD GPU kernel engineer LLM job",
+    "Triton kernel engineer hiring",
+    "CUDA kernel engineer LLM inference job",
+    "ML kernel engineer job posting",
+    "AI kernel optimization engineer careers",
+    "ROCm software engineer kernel job",
+    "Senior GPU kernel engineer greenhouse",
+    "GPU kernel engineer lever.co",
+    "performance engineer GPU kernels LLM careers",
+    "AITER composable_kernel engineer job",
+    "hipBLASLt engineer job",
+    "deep learning kernel engineer PyTorch job",
+    "inference kernel engineer job remote",
+    "GPU compute kernel developer job MI300",
+    "machine learning compiler kernel engineer job",
+    "GPU kernel engineer linkedin",
+    "GPU performance engineer CUDA Triton ashbyhq",
+    "kernel engineer FlashAttention job",
+    "AMD AITER kernel engineer job",
+    "AMD software engineer AITER kernels job",
+    "AMD MIOpen engineer job",
+    "AMD rocBLAS engineer job",
+    "AMD composable kernel engineer job",
+    "AMD hipBLASLt GEMM tuning job",
+    "Triton kernel engineer startup ashby",
+    "GPU kernel engineer CUTLASS Triton job",
+    "Together AI kernel engineer job",
+    "Fireworks AI GPU kernel engineer"
+  ],
+  "tracked": [
+    {
+      "term": "Triton",
+      "count": 48,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://careers.amd.com/careers-home/jobs/79527?lang=en-us"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        }
+      ],
+      "percent": 54.5
+    },
+    {
+      "term": "PyTorch",
+      "count": 40,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://www.tealhq.com/job/software-engineer-ai-triton-kernels_7ea1a808e57f85d0b8a7de1ad241ab469ab24"
+        },
+        {
+          "company": "eBay",
+          "url": "https://freehire.me/jobs/llm-inference-engineer-ebay-3ug2nrvq"
+        }
+      ],
+      "percent": 45.5
+    },
+    {
+      "term": "C++",
+      "count": 30,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://freehire.me/jobs/gpu-kernel-engineer-advanced-micro-devices-inc-tysxbkix"
+        },
+        {
+          "company": "IFM",
+          "url": "https://zapply.jobs/jobs/6bdb5671-aebe-4843-82de-fe480bca82c3/"
+        }
+      ],
+      "percent": 34.1
+    },
+    {
+      "term": "Python",
+      "count": 23,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://www.dreamworkhq.com/job/b9ff6aeb-042d-4918-80ff-1eb4d7f18bcd"
+        },
+        {
+          "company": "eBay",
+          "url": "https://freehire.me/jobs/llm-inference-engineer-ebay-3ug2nrvq"
+        }
+      ],
+      "percent": 26.1
+    },
+    {
+      "term": "HIP",
+      "count": 17,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.dreamworkhq.com/job/b9ff6aeb-042d-4918-80ff-1eb4d7f18bcd"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        },
+        {
+          "company": "Modular",
+          "url": "https://zapply.jobs/jobs/9ea98abc-2795-4db2-b0c7-4b830729c880/"
+        }
+      ],
+      "percent": 19.3
+    },
+    {
+      "term": "composable_kernel",
+      "count": 9,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.dice.com/job-detail/9218d461-743e-4884-8514-7a4ef48cac93?q=Remote+limit+30"
+        },
+        {
+          "company": "Meta",
+          "url": "https://aiengineerjobs.com/jobs/software-engineer-ai-kernels-performance-optimization-mtia-software-1329123a"
+        },
+        {
+          "company": "MindSource",
+          "url": "https://freehire.me/jobs/amd-gpu-performance-engineer-mindsource-kbq4gw56"
+        }
+      ],
+      "percent": 10.2
+    },
+    {
+      "term": "AITER",
+      "count": 5,
+      "examples": [
+        {
+          "company": "MindSource",
+          "url": "https://freehire.me/jobs/amd-gpu-performance-engineer-mindsource-kbq4gw56"
+        },
+        {
+          "company": "DigitalOcean",
+          "url": "https://4dayweek.io/job/staff-engineer-inference-optimizations-at-digitalocean-bf5f972c"
+        },
+        {
+          "company": "Cerebras",
+          "url": "https://jobs.eclipse.capital/companies/cerebras-2/jobs/84621724-software-engineer-gpu-inference"
+        }
+      ],
+      "percent": 5.7
+    },
+    {
+      "term": "Gluon",
+      "count": 3,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.tealhq.com/job/software-engineer-ai-triton-kernels_7ea1a808e57f85d0b8a7de1ad241ab469ab24"
+        },
+        {
+          "company": "AMD",
+          "url": "https://zapply.jobs/jobs/126cb614-ccb8-4344-a838-bcb40d86e31f/"
+        }
+      ],
+      "percent": 3.4
+    },
+    {
+      "term": "hipBLASLt",
+      "count": 2,
+      "examples": [
+        {
+          "company": "Cerebras",
+          "url": "https://jobs.eclipse.capital/companies/cerebras-2/jobs/84621724-software-engineer-gpu-inference"
+        },
+        {
+          "company": "AMD",
+          "url": "https://freehire.me/jobs/ai-framework-eng-vllm-ci-advanced-micro-devices-inc-lylg3ohy"
+        }
+      ],
+      "percent": 2.3
+    },
+    {
+      "term": "rocBLAS",
+      "count": 2,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://zapply.jobs/jobs/f95d06de-ee36-4791-81fc-07c28a36913c/"
+        },
+        {
+          "company": "AMD",
+          "url": "https://jobs.aihub.masstech.org/companies/ngcodec-inc/jobs/59138214-ml-ai-software-engineer-triton-gpu-kernel-optimization&gsessionid=Xmbs64P1-rKq1YhsvynooZzC9JWjZGBm3Xv5BkxbKvxngSsaJA7o3A"
+        }
+      ],
+      "percent": 2.3
+    },
+    {
+      "term": "simulator",
+      "count": 1,
+      "examples": [
+        {
+          "company": "NVIDIA",
+          "url": "https://workopia.io/jobs/21865668996b6a017895fcb1940f9bea"
+        }
+      ],
+      "percent": 1.1
+    },
+    {
+      "term": "MIOpen",
+      "count": 1,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://jobs.aihub.masstech.org/companies/ngcodec-inc/jobs/59138214-ml-ai-software-engineer-triton-gpu-kernel-optimization&gsessionid=Xmbs64P1-rKq1YhsvynooZzC9JWjZGBm3Xv5BkxbKvxngSsaJA7o3A"
+        }
+      ],
+      "percent": 1.1
+    },
+    {
+      "term": "rocprof",
+      "count": 1,
+      "examples": [
+        {
+          "company": "Cerebras",
+          "url": "https://jobs.eclipse.capital/companies/cerebras-2/jobs/84621724-software-engineer-gpu-inference"
+        }
+      ],
+      "percent": 1.1
+    },
+    {
+      "term": "Bash",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "rocminfo",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "pytest",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "safetensors",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "Git",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "Matplotlib",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "MoRI",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "NumPy",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    },
+    {
+      "term": "hipify",
+      "count": 0,
+      "examples": [],
+      "percent": 0.0
+    }
+  ],
+  "emergent": [
+    {
+      "term": "CUDA",
+      "count": 59,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://www.dreamworkhq.com/job/b9ff6aeb-042d-4918-80ff-1eb4d7f18bcd"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        }
+      ],
+      "percent": 67.0
+    },
+    {
+      "term": "Profiling (Nsight / profilers / profiling tools)",
+      "count": 42,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://workplays.it/en/offer/amd-ml-kernel-development-and-optimization-engineer-on-gpu"
+        }
+      ],
+      "percent": 47.7
+    },
+    {
+      "term": "FlashAttention / attention kernels",
+      "count": 29,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.tealhq.com/job/software-engineer-ai-triton-kernels_7ea1a808e57f85d0b8a7de1ad241ab469ab24"
+        },
+        {
+          "company": "MakerMaker",
+          "url": "https://www.jobleads.com/us/job/kernel-engineer--san-francisco--e94a0b36769fb890d17807400c0bee3b0"
+        },
+        {
+          "company": "MWDN",
+          "url": "https://freehire.me/jobs/cuda-ai-performance-engineer-for-llm-inference-mwdn-ltd-7bgnqvu3"
+        }
+      ],
+      "percent": 33.0
+    },
+    {
+      "term": "CUTLASS / CuTe",
+      "count": 26,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.dice.com/job-detail/9218d461-743e-4884-8514-7a4ef48cac93?q=Remote+limit+30"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        },
+        {
+          "company": "NVIDIA",
+          "url": "https://jobs.nvidia.com/careers/job/893396599937"
+        }
+      ],
+      "percent": 29.5
+    },
+    {
+      "term": "vLLM",
+      "count": 24,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.tealhq.com/job/software-engineer-ai-triton-kernels_7ea1a808e57f85d0b8a7de1ad241ab469ab24"
+        },
+        {
+          "company": "NVIDIA",
+          "url": "https://jobs.nvidia.com/careers/job/893396599937"
+        },
+        {
+          "company": "MWDN",
+          "url": "https://freehire.me/jobs/cuda-ai-performance-engineer-for-llm-inference-mwdn-ltd-7bgnqvu3"
+        }
+      ],
+      "percent": 27.3
+    },
+    {
+      "term": "ROCm",
+      "count": 22,
+      "examples": [
+        {
+          "company": "Sciforium",
+          "url": "https://www.wearedevelopers.com/jobs/48412-gpu-kernel-engineer"
+        },
+        {
+          "company": "AMD",
+          "url": "https://zapply.jobs/jobs/126cb614-ccb8-4344-a838-bcb40d86e31f/"
+        },
+        {
+          "company": "FriendliAI",
+          "url": "https://simplify.jobs/p/4b265e97-d1af-4712-baa8-3e6bd1e04c6d/GPU-Kernel-Engineer"
+        }
+      ],
+      "percent": 25.0
+    },
+    {
+      "term": "SGLang",
+      "count": 20,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.tealhq.com/job/software-engineer-ai-triton-kernels_7ea1a808e57f85d0b8a7de1ad241ab469ab24"
+        },
+        {
+          "company": "NVIDIA",
+          "url": "https://jobs.nvidia.com/careers/job/893396599937"
+        },
+        {
+          "company": "MWDN",
+          "url": "https://freehire.me/jobs/cuda-ai-performance-engineer-for-llm-inference-mwdn-ltd-7bgnqvu3"
+        }
+      ],
+      "percent": 22.7
+    },
+    {
+      "term": "Quantization / low precision (FP8/INT8)",
+      "count": 18,
+      "examples": [
+        {
+          "company": "AMD",
+          "url": "https://www.dreamworkhq.com/job/d2633d0c-f81f-477b-ba10-f29abd177918"
+        },
+        {
+          "company": "NVIDIA",
+          "url": "https://workopia.io/jobs/21865668996b6a017895fcb1940f9bea"
+        },
+        {
+          "company": "IFM",
+          "url": "https://zapply.jobs/jobs/6bdb5671-aebe-4843-82de-fe480bca82c3/"
+        }
+      ],
+      "percent": 20.5
+    }
+  ],
+  "caveats": [
+    "All counts come from search snippets and listing-page extracts of about 1,500 characters per page, not full job descriptions. Any term in the part of a posting I did not see is missed, so every count is a minimum. Common tools like Python, Git, Bash, NumPy and pytest are probably the most undercounted.",
+    "The sample is 88 distinct postings after merging job-board copies. For example, AMD's 'Triton Compiler and Kernel Software Engineer' appeared on 7 boards and is counted once. Two Google 'GPU Performance Engineer' IDs were merged because they look like the same job in different locations. I left out stale items (LinkedIn postings from 2023, a Modular posting removed in 2025, a Mercor gig from Feb 2025) and unrelated Linux-kernel and driver roles.",
+    "The sample leans heavily toward AMD (about 22 postings) and NVIDIA (about 13), because several queries named AMD/ROCm libraries. Aggregator boards (zapply.jobs, freehire.me) supplied a large share of the pages. This pushes up the ROCm-specific counts (HIP, CK, AITER) compared with the wider market, which is mostly CUDA.",
+    "The search tool hit its usage limit after 30 queries. The remaining planned queries (vLLM/SGLang, OpenAI, Microsoft, Intel, Qualcomm, Cohere, d-Matrix, Lambda, Hugging Face) were never run.",
+    "The name 'Triton' is ambiguous: some matches could refer to NVIDIA's Triton Inference Server rather than the Triton kernel language. I found no explicit Inference Server references in the snippets.",
+    "The composable_kernel count includes the abbreviation 'CK'. Two AMD postings call it 'Compute Kernel (CK)', which I took to mean the same library. HIP was matched only as a standalone, case-sensitive word. 'simulator' matched just one NVIDIA posting, which mentions 'simulation tools' for profiling. A Genmo match ('simulate... the physical world') was a false positive and was removed.",
+    "Git was matched only as the standalone word 'Git'; GitHub mentions were not counted. MoRI was matched case-sensitively and never appeared. The zero counts for rocminfo, pytest, safetensors, Matplotlib, NumPy, hipify and Bash mean the terms were absent from the snippets, not necessarily from the full postings.",
+    "The emergent 'Profiling' term combines Nsight with generic words like 'profiling' and 'profiler', so it is broader than one tool. 'FlashAttention / attention kernels' also matches any mention of 'attention'.",
+    "Several postings come from contractor or annotation platforms (OpenTrain, Anyone AI, Weekday, MWDN) or from unnamed recruiters (hotfix.jobs, and a zapply 'GPU Kernel Authoring' listing). One (1801 Haleon Argentina) looks low-quality. I kept them all because they are live listings for close variants of the role."
+  ]
+}
