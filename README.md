@@ -1,4 +1,4 @@
-# GPU Education Built From Live Job Postings, Sans GPU
+# GPU Courses Built From Live Job Postings, Sans GPU
 
 Four job-shaped GPU engineering disciplines — **612 lessons, 815 hands-on labs** — whose labs run on a **simulated data-center GPU** (a cycle-level simulator: a program that imitates a GPU precisely enough to run real GPU code and count every instruction) instead of real silicon. Reverse-engineered from live job postings by an agent pipeline, and machine-checked at every stage.
 
