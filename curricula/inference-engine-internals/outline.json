@@ -1,0 +1,1392 @@
+{
+  "track_name": "Inference Engine Internals",
+  "description": "You work inside the vLLM engine: configure it and read from launch records what its 16-bit setting changes on the GPU, serve FP8 and 4-bit weights and an FP8 KV cache and prove at start-up that each is active, read, test and extend its source, follow and simulate its scheduler and run its steps as GPU work, count the GPU work of one decode step and see its attention backend, graphs and AITER kernels, constrain its output, serve adapters and read its metrics, and prepare a small change as a pull request, with most labs on the simulated GPU and the labs that read source, lint a file or use git on the CPU.",
+  "prerequisites": [
+    "LLM Basics",
+    "First Engine Runs",
+    "LLM Inference Mechanics",
+    "Developer Tools",
+    "Linux and Shell on a GPU Machine",
+    "The ROCm Stack",
+    "Python Essentials for Agent Builders",
+    "PyTorch: Dtypes and Devices"
+  ],
+  "total_chapters": 7,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Inference Engine Internals",
+      "chapters": "1-7",
+      "description": "You work inside the vLLM engine: configure it and read from launch records what its 16-bit setting changes on the GPU, serve FP8 and 4-bit weights and an FP8 KV cache and prove at start-up that each is active, read, test and extend its source, follow and simulate its scheduler and run its steps as GPU work, count the GPU work of one decode step and see its attention backend, graphs and AITER kernels, constrain its output, serve adapters and read its metrics, and prepare a small change as a pull request, with most labs on the simulated GPU and the labs that read source, lint a file or use git on the CPU.",
+      "focus": "Engine Settings, KV Blocks, Quantized Weights and Source, Work From a Source Copy, Output Tests and the Block Pool, The Scheduler Loop and CPU Waits, One Decode Step on AMD, Structured Output, Adapters and Metrics, From Fix to Pull Request"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-engine-runs": {
+      "course_name": "First Engine Runs",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "required_count": 6,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        8,
+        9,
+        11
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Engine Settings, KV Blocks, Quantized Weights and Source",
+      "phase": 1,
+      "goal": "By the end you can load vLLM with 16-bit weights and find where its startup log says so, split the memory it asks for into weights, activations, workspace and KV cache, store its KV cache in FP8 and read the bytes and blocks that gives, see from the simulator's launch records that a float16 matrix product runs a different kernel than a float32 one, cap the running requests and see the others wait in the step report, check the KV cache size the engine logs against your own bytes-per-token sum, read from the step report how KV blocks are used and predict the peak for two requests, see a request paused and redone when the cache is too small and predict when that happens, find the scheduler and the model runner in vLLM's source and count from a saved device report the GPUs and compute units the runner has, and find the functions that do the same three jobs in the source of SGLang, a second engine. You can also quantize weights to FP8 and to 4 bits with AMD's Quark (plain rounding, AWQ and GPTQ) and load the checkpoints in the engine, reading the kernels and bytes they bring.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Start with a dtype",
+        "Cap running requests",
+        "Confirm the KV cache size",
+        "Find the scheduler",
+        "Watch KV blocks",
+        "Preempt by recompute",
+        "Find the model runner",
+        "Compare SGLang with vLLM",
+        "Store the KV cache in FP8",
+        "Quantize weights to FP8 with Quark",
+        "Load quantized checkpoints in the engine",
+        "Compare AWQ and GPTQ with plain rounding"
+      ],
+      "topics": [
+        "BF16",
+        "activations",
+        "activation peak",
+        "running queue",
+        "block pool",
+        "preemption",
+        "recompute",
+        "model runner",
+        "SGLang",
+        "radix cache",
+        "FP8 KV cache",
+        "cache dtype",
+        "W8A8",
+        "checkpoint export",
+        "quant_method",
+        "weight bytes in the engine",
+        "MXFP4 checkpoint in the engine",
+        "AWQ",
+        "GPTQ",
+        "calibration batch",
+        "round to nearest",
+        "SmoothQuant"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Start with a dtype",
+          "user_description": "You will load the engine with 16-bit weights and find the three places in the startup log that say so; then you will run one layer's query projection on the simulated GPU in float32 and in float16 and see from the simulator's two launch records that the dtype changes which matrix-product kernel the GPU runs (its name carries the type code) while the result agrees within float16's precision. The lab pod runs the engine with float16 weights only. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine with 16-bit weights and find the three places in the startup log that say so",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run one layer's query projection on the simulated GPU in float32 and in float16, the 16-bit format the engine loaded with in lab 1, and show from the two launch records that the dtype changes which matrix-product kernel the GPU runs (its name carries the type code), while the result stays the same within float16's precision",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Cap running requests",
+          "user_description": "You will limit the engine to two running requests, run four prompts of four new tokens and see in the step report that the others wait; the reading adds that the cap (max_num_seqs) is a ceiling a deployment tunes against its memory and latency targets. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Limit how many requests the engine runs at once and show from the step report that the others wait",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Confirm the KV cache size",
+          "user_description": "You will find the KV cache blocks, tokens and GiB in vLLM's startup log and check them against your own calculation of bytes per token (head size from head_dim when the config gives it): the tokens are the blocks times 16, and the blocks times 16 times your bytes per token, rounded as the log rounds, is the logged GiB; then you will split the memory the engine asked for (its share of the GPU) into its parts: the weights (2,760,192 bytes by the engine's own count for the tiny model), the activation peak of the profiling pass it makes before any prompt, a workspace of about 80 MB that the matrix library takes at its first product (79,695,872 bytes on the lab image) and the KV cache, working out from the log's figures what the parts other than the KV cache take. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Find the KV cache blocks, tokens and GiB in vLLM's startup log and check them against your own bytes-per-token sum",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Find the scheduler",
+          "user_description": "You will locate vLLM's scheduler class in the installed source and find the lines where it creates the two queues it keeps, running and waiting, and where its schedule method starts.",
+          "labs": [
+            {
+              "name": "Locate vLLM's scheduler class in the installed source and find where it creates its two request queues and where its schedule method starts",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Watch KV blocks",
+          "user_description": "You will read from the step report the KV blocks in use while one request of eight new tokens runs: at its first step, at its peak and after it has finished, check each against the tokens the request holds, and predict the peak for two requests. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Read the KV blocks in use from the step report at the first step, at the peak and at the end of one request, and check each against the tokens the request holds",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the most KV blocks two requests of different lengths hold together, then check the prediction with the step report",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Preempt by recompute",
+          "user_description": "You will run three 30-token prompts through an engine whose KV cache has four usable blocks of 16 tokens and see in the step report that it pauses one request when two of them need a third block, and redoes its work later; then you will predict from block counts which of two sets of requests gets a request paused. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Give the engine a KV cache of four usable blocks and find in the step report the request it pauses and redoes",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict from block counts which of two sets of requests gets a request paused, then check both on the engine",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Find the model runner",
+          "user_description": "You will locate the class that runs the model's forward pass on the GPU, name what the scheduler hands it, and count from a saved rocminfo report of the lab machine the GPUs it can run on and the compute units of each.",
+          "labs": [
+            {
+              "name": "Locate the class that runs the model's forward pass on the GPU, print what the scheduler hands it, and count, from a saved rocminfo report of the lab machine, the GPUs the model runner has to run on and the compute units of each",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Compare SGLang with vLLM",
+          "user_description": "You will find, in provided excerpts of the source of SGLang, a second inference engine, and of vLLM, the function that does each of three jobs (choosing the next batch, finding a cached prefix, evicting), using one search word per job. No SGLang is run. The reading adds SGLang's DetokenizerManager, the separate process that turns token IDs back into text so the scheduler never waits for it.",
+          "labs": [
+            {
+              "name": "Find, in supplied excerpts of both engines' source, the function that does each of three jobs, using one search word per job",
+              "tools": [
+                "Python",
+                "vLLM",
+                "SGLang",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_9",
+          "goal": "Store the KV cache in FP8",
+          "user_description": "You will load the engine with kv_cache_dtype=\"fp8\" and 64 KV blocks, find the attention backend line that says so (ROCM_ATTN [kv_cache=fp8]), read in the engine each layer's KV tensor, stored as bytes (dtype uint8: 524,288 bytes per layer for 64 blocks against 1,048,576 for float16 in a saved run), and the block count the planner worked out before the override (9,984 against 4,992: twice the blocks for the same memory), and check that the greedy tokens equal a saved float16 run's; the reading adds that FP8 KV pays when the 16-bit pool is full, read as the blocks against the concurrency they admit. The lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine with an FP8 KV cache of 64 blocks, find the attention line that says so, read each layer's KV tensor and the planner's block count, and check the greedy tokens against a saved float16 run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_10",
+          "goal": "Quantize weights to FP8 with Quark",
+          "user_description": "You will quantize the tiny model's linear layers to FP8 E4M3 with AMD's Quark on the CPU (weights and inputs each with one scale per tensor, the output head left in 16 bits), compare the fake-quantized model's logits and top tokens with the 16-bit model's, export a checkpoint whose config names quant_method quark and whose linear weights are float8_e4m3fn, and predict its weight bytes (each FP8 linear weight half its float16 bytes), checking the prediction with the GPU memory counter when you place the exported tensors on the simulated GPU. Quark runs on the CPU, as deployments quantize before serving.",
+          "labs": [
+            {
+              "name": "Quantize the tiny model's linear layers to FP8 with Quark on the CPU, the output head left in 16 bits, compare the fake-quantized model with the 16-bit one by its logits and top tokens, and export a checkpoint whose linear weights are float8_e4m3fn",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the dtype and shape of every tensor of a supplied Quark FP8 checkpoint, predict the GPU bytes they take, and check the prediction with the GPU memory counter on the simulated GPU, seeing each FP8 linear weight take half its float16 bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_11",
+          "goal": "Load quantized checkpoints in the engine",
+          "user_description": "You will load a supplied Quark FP8 checkpoint of the tiny model in the engine, find in the startup table that its 8 linear layers run ROCmFP8ScaledMMLinearKernel while the embedding and output head stay unquantized, and generate greedy tokens; then compare with the float16 load before and after: the weights' bytes by the engine's own count against 2,760,192 and the KV cache memory each startup log reports at the same share (the FP8 checkpoint leaves none, so its engine loads with 64 blocks set by hand), reading bytes from the engine because the startup log's GiB figure rounds them away; then load a supplied 4-bit MXFP4 checkpoint and read from the startup table that all 8 linear layers run the MXFP4 kernel while the embedding and the output head stay unquantized. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the supplied Quark FP8 checkpoint in the engine, read from the startup table which kernel its linear layers run and which layers stay unquantized, and check its greedy tokens against a saved run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compare the FP8 checkpoint's engine with the float16 one: the weights' bytes by the engine's own count against 2,760,192, predicted from the FP8 linear weights and the small scale tensors the checkpoint adds, and the KV cache memory each engine's startup log reports at the same memory share (the FP8 engine is loaded with 64 blocks set by hand because its share leaves none)",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load a supplied 4-bit MXFP4 checkpoint of the tiny model in the engine and read from the startup table that all 8 linear layers run the MXFP4 kernel while the embedding and head stay unquantized, checking the tokens against a saved run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_12",
+          "goal": "Compare AWQ and GPTQ with plain rounding",
+          "user_description": "You will quantize the tiny model's linear weights to 4 bits in groups of 32 with Quark on the CPU in three ways, plain rounding to the nearest step (your own), AWQ (scales chosen from the activations of a few calibration batches) and GPTQ (each column's rounding error pushed onto the columns not yet rounded), and compare each with the 16-bit model by the largest logit difference and the top-token agreement (0.77 for AWQ and 0.75 for GPTQ in the measured runs). The reading explains SmoothQuant and W8A8 against weight-only quantization.",
+          "labs": [
+            {
+              "name": "Quantize the tiny model's linear weights to 4 bits in groups of 32 on the CPU by plain rounding to the nearest step and with Quark's AWQ, and compare each with the 16-bit model by the largest logit difference and the top-token agreement",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Quantize the tiny model's linear weights to 4 bits in groups of 32 with Quark's GPTQ on the CPU, which rounds one column at a time and pushes each column's error onto the columns not yet rounded, and compare it with the 16-bit model and with plain rounding results saved from lab 1's reference run",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Work From a Source Copy",
+      "phase": 1,
+      "goal": "By the end you can make your own copy of vLLM's source that Python imports first and show from launch records that an edit to a copy moves work onto the simulated GPU, run unit tests against vLLM's block pool (one of them checking the GPU memory its blocks stand for) and find a failing test, its line and the GPU memory it measured, list the source files a prompt passes through from the generate call to the scheduler and the line in each that calls the next, add a log line to the scheduler and count it against the step report's GPU steps, build a before-and-after table of engine steps, generated tokens and peak KV blocks, predict the GPU memory those blocks hold, check it on the GPU and mark what changed or got worse, and change the model code the engine runs through its model registry instead of a fork.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Engine Settings, KV Blocks, Quantized Weights and Source"
+      },
+      "learning_outcomes": [
+        "Work from a source copy",
+        "Run the unit tests",
+        "Find the request path",
+        "Add a log line",
+        "Build a regression table",
+        "Change model code through the registry"
+      ],
+      "topics": [
+        "source copy",
+        "PYTHONPATH",
+        "editable install",
+        "unit test",
+        "regression",
+        "model registry",
+        "plugin",
+        "out-of-tree change"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Work from a source copy",
+          "user_description": "You will show with a small supplied package that Python imports from the first folder on PYTHONPATH, so that an edit to a copy placed there takes effect on the next import: your edit moves the package's sum from the CPU to the simulated GPU, and the sum's kernel launch appears in the simulator's launch records only for the edited copy; then you will make your own copy of the lab's vLLM source, which cannot be edited where it is installed: a copy made of links to the installed files, in which you replace the one file you edit with a real copy, and you will show that the edit takes effect.",
+          "labs": [
+            {
+              "name": "Show with a small supplied package that Python imports from the first folder on PYTHONPATH and that an edit to a copy there takes effect, by changing in your copy the device the package computes on, so that the same program moves its work from the CPU to the simulated GPU, shown by the sum's kernel launch that appears in the simulator's launch records only for the edited copy",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Make your own copy of the lab's vLLM source out of links, put it ahead of the installed one and make a one-line edit that takes effect",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Run the unit tests",
+          "user_description": "You will run a supplied file of unit tests for vLLM's block pool class against the lab's vLLM, one of which checks the GPU memory the pool's blocks stand for, and report which tests passed and which failed; then you will run one test by name and find the failing test, the line of its failed assertion and the GPU memory figure it measured.",
+          "labs": [
+            {
+              "name": "Run a supplied file of unit tests for vLLM's block pool class against the lab's vLLM, one of which checks the GPU memory the pool's blocks stand for, and report which tests passed and which failed",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "pytest",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run one test by name, then find the failing test, the line of its failed assertion and the GPU memory figure it reports, in a supplied test file for a small block pool that keeps its blocks in a tensor on the simulated GPU",
+              "tools": [
+                "Bash",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Find the request path",
+          "user_description": "You will use text search to list, in order, the vLLM source files one prompt passes through from the generate call to the engine scheduler, and the line in each that calls the next; the reading follows the way back, where the tokenizers library's DecodeStream turns token IDs into text one token at a time and holds back a piece that is only part of a character (the first byte of \u00e9) until the next token completes it; this is the other meaning of decode, turning token IDs into text (llm-basics 1.3), not the decode phase that makes the next token (llm-basics 4.3).",
+          "labs": [
+            {
+              "name": "Use text search to list, in order, the vLLM source files one prompt passes through from the generate call to the engine scheduler",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find, for each hop of the request path, the line that calls the next hop",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Add a log line",
+          "user_description": "You will add a log message to the scheduler in your own copy of vLLM's source, run one prompt of four new tokens through the in-process engine on the simulated GPU and count your message once per call of the scheduler: one more than the GPU steps that produced a token in the step report. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Add a log message to the scheduler in your own copy of vLLM's source, run one prompt through the in-process engine on the simulated GPU and count your message once per scheduler call, one more than the GPU steps that produced a token in the step report",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Build a regression table",
+          "user_description": "You will build a before-and-after table of token-producing engine steps, generated tokens and peak KV blocks in use for two runs of the same four prompts on one engine load, all four at once and then two at a time, and mark every count that changed; then you will predict the GPU memory the peak KV blocks of three supplied before-and-after tables hold, check each prediction against the GPU memory counter when that many KV blocks are placed on the simulated GPU, and mark what got worse. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Build a before-and-after table of token-producing steps, generated tokens and peak KV blocks in use for two runs of the same prompts, and mark every count that changed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read three supplied before-and-after count tables, turn each table's peak KV blocks into the GPU memory they hold by allocating that many blocks of the tiny model's KV cache on the simulated GPU, and mark which counts, GPU memory included, got worse",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Change model code through the registry",
+          "user_description": "You will change the code the engine runs for the tiny model without editing vLLM: register your own model class for LlamaForCausalLM with vLLM's ModelRegistry (a subclass whose compute_logits calls a supplied Triton kernel and counts its calls), load the engine in process, read that the engine runs your class (MyLlama), count your method's calls for 8 generated tokens (19 in the measured run: the warm-up and profiling passes add to the 8), check that the greedy tokens equal a saved stock run's and that the SHA-256 of vLLM's installed Llama source file is the same before and after; the reading compares this with a fork and with platform plugins (vllm.platform_plugins, the way vLLM-ATOM adds AMD's kernels), which keep a change visible and reversible, and says that the stock engine runs the tiny model through the Transformers backend (TransformersForCausalLM: vLLM running the Hugging Face transformers library's own model code when it has none of its own for a model), so the override also switches it to vLLM's own Llama code. The lab loads the engine once (one to one and a half minutes). You will also read from the engine's parameters that the override leaves the 15 weight tensors and their 2,755,072 bytes unchanged, while model_memory_usage moves from the stock 2,760,192 to 2,791,936 bytes by vLLM's own rotary cache buffer.",
+          "labs": [
+            {
+              "name": "Register your own model class for LlamaForCausalLM with vLLM's model registry, load the engine in process, and show that it runs your class and your method, gives the stock model's tokens and leaves vLLM's installed source unchanged",
+              "tools": [
+                "Python",
+                "Triton",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Output Tests and the Block Pool",
+      "phase": 1,
+      "goal": "By the end you can test that the engine gives the same output when it reuses cached blocks and when it batches (greedy tokens, logprobs within a tolerance), compare token outputs with one comparison on the simulated GPU whose launches do not grow with the number of prompts, measure how much of a tolerance float16 storage uses by itself and the GPU memory it saves, show from launch records that batching changes a row's last digits only where the batch is a different launch, make sampled output repeat with a fixed seed, run a GPU check and test commands from a pipeline file and find the failing step in its log, write a block pool simulation with a free list and reference counts and predict the GPU memory of the KV cache its blocks stand for, show on vLLM's own block pool that a shared block adds no GPU memory, compare a saved simulation run with vLLM's block pool call by call, tell the engine's raw logprobs from its processed ones, and make a load prove at start-up that every optimization it asked for is active.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Work From a Source Copy"
+      },
+      "learning_outcomes": [
+        "Match greedy outputs",
+        "Compare logprobs",
+        "Fix the random seed",
+        "Test under batching",
+        "Run tests from a pipeline",
+        "Simulate vLLM's block pool",
+        "Test against vLLM",
+        "Prove every optimization is active"
+      ],
+      "topics": [
+        "equivalence test",
+        "tolerance",
+        "raw and processed logprobs",
+        "nat",
+        "random seed",
+        "determinism",
+        "batch invariance",
+        "continuous integration",
+        "pipeline file",
+        "YAML",
+        "runner",
+        "free list",
+        "reference count",
+        "start-up check",
+        "silent fallback",
+        "module walker"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Match greedy outputs",
+          "user_description": "You will check that greedy generation on the in-process engine gives, for four prompts of four new tokens, the same tokens when the engine reuses cached prompt blocks (a second run of the same prompts) as when it computes them fresh (the first run); then you will report where two supplied sets of greedy outputs first differ, with a loop on the CPU and with one comparison of token tensors on the simulated GPU, check that both agree, and see in the simulator's launch records that the GPU report is the same few launches for 8 prompts as for 6. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Check that greedy generation gives the same tokens when the engine reuses cached prompt blocks as when it computes them fresh",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Report the prompt and position at which two supplied sets of greedy outputs first differ, once with a loop on the CPU and once for all prompts at once with one comparison of two token tensors on the simulated GPU, and check that both reports agree and that the simulator's launch records show the GPU report as the same few launches whatever the number of prompts",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Compare logprobs",
+          "user_description": "You will compare per-token logprobs between two runs of the same prompts, one computed fresh and one that reuses cached blocks, and pass the test only if every difference is within a stated tolerance; then you will find the smallest tolerance two supplied sets of logprobs pass at, measure on the simulated GPU how much of it storing the logprobs in float16 uses by itself, and see that the float16 copy takes half the GPU memory and is made by one kernel launch; then you will sample with a temperature of 0.7 and top-k 5, score the same saved token IDs again in one prefill at temperature 1 with no filters, and see that the engine's raw logprobs (logprobs_mode raw_logprobs) match that rescoring to within 5e-4 while its processed logprobs (after temperature and top-k) differ from it by about 2.4 to 2.5 nats, so a trainer that needs the policy's own logprobs must ask for raw ones (in training with rewards the model being trained is called the policy, and its trainer needs the probabilities the model itself gave each token). Each engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Compare per-token logprobs between a fresh run and a run that reuses cached blocks, and pass only if every difference is within a tolerance",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the smallest tolerance at which two supplied sets of logprobs pass and the positions that fail below it, then store the same logprobs on the simulated GPU in float16, as the engine does, and measure how much of the tolerance the 16-bit rounding alone uses and how much GPU memory the 16-bit copy saves, with the cast itself seen as one kernel launch in the simulator's launch records",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Sample with a temperature and top-k from an engine that reports processed logprobs, rescore the same saved token IDs in one prefill at temperature 1 with no filters, and see how far the engine's reported logprobs are from the policy's own, against a saved run of an engine that reports raw ones",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Fix the random seed",
+          "user_description": "You will make sampled outputs repeatable by fixing the random seed, shown on two prompts of three new tokens generated twice with a seed and twice without, and see in the step report that the engine runs the same GPU steps either way: the seed changes only which tokens are drawn. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Make sampled outputs repeatable by fixing the random seed, and see in the step report that seeded and unseeded runs do the same GPU steps while only the sampled tokens change",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Test under batching",
+          "user_description": "You will check whether a prompt gives the same four tokens alone and inside a batch of four, and report the first position where they differ, if any; then you will report the earliest change in supplied outputs at four batch sizes, measure on the simulated GPU how far one row of a layer-sized matrix product moves when it is computed inside batches of 8 and of 64 rows, and see from the simulator's launch records that it moves only where the batch is a different launch (8 rows: the same kernel and 16 workgroups as one row, no change; 64 rows: 64 workgroups, a change of about 5e-7); the reading adds a second source of run-to-run change, kernels that add floats with atomics in whatever order the workgroups finish, which makes a sum differ in its last digits from run to run. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Check whether a prompt gives the same tokens alone and inside a full batch, and report the first position where they differ",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read supplied outputs of one prompt at four batch sizes and report where batching changed it, then compute one layer-sized matrix product on the simulated GPU for row 0 alone and inside batches of 8 and of 64 rows, measure how far row 0 moves, and see from the simulator's launch records why: at 8 rows the batch is the same launch as one row (same kernel, 16 workgroups) and row 0 keeps every digit, at 64 rows it is a different launch (64 workgroups) and row 0 moves by about 5e-7",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Run tests from a pipeline",
+          "user_description": "You will write a pipeline file that lists a GPU check and two test commands, run it with the lab's pipeline runner (the supplied script bodha_pipeline.py, which runs each step in order and stops at the first failure) and find in its log the GPU the check used and the failing step; then you will find in a supplied log the step whose GPU check failed because it hid the GPU, correct the pipeline file and run it clean on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Write a pipeline file with a GPU check and two test commands, run it with the pipeline runner on the lab machine, whose simulated GPU the check finds, and find in its log the GPU the check used and the failing step",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the failing step and its error line in a supplied pipeline log whose GPU check failed because the step hid the simulated GPU, correct the pipeline file and run it clean on the GPU",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Simulate vLLM's block pool",
+          "user_description": "You will write a Python simulation of a free list with reference counts that hands out and takes back blocks the way vLLM's block pool does (blocks leave from the front of the list and freed blocks go back to the front), predict the GPU memory of the KV cache those blocks stand for and check it with the GPU memory counter, write a request's keys into its blocks on the simulated GPU; then, on vLLM's own block pool, share a block between two requests, release them one at a time, find a leaked block, and show that a request sharing a block adds no GPU memory where a private copy adds the block's bytes.",
+          "labs": [
+            {
+              "name": "Write a simulation of a free list with reference counts that hands out and takes back blocks the way vLLM's block pool does, then make the KV cache those block numbers stand for on the simulated GPU, check its size in GPU memory and write one request's keys into the blocks the pool gave it",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Share a block of vLLM's own block pool between two requests, release the requests one at a time and find a block that leaked, and show on the simulated GPU that a shared block is one copy of the keys: the second request's view of it adds no GPU memory and sees a write made through the cache, while a private copy adds the block's 8,192 bytes of keys",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_7",
+          "goal": "Test against vLLM",
+          "user_description": "You will run the allocate and free calls of a saved block pool simulation run on vLLM's own block pool class and compare the free counts after each call, allowing for the one block vLLM keeps in reserve, and predict the KV cache bytes a pool of that size stands for, checked on the simulated GPU, and the bytes the reserved block keeps from requests.",
+          "labs": [
+            {
+              "name": "Run the allocate and free calls of a saved block pool simulation run on vLLM's own block pool class, compare the free counts after each call, and work out the KV cache a pool of that size stands for in GPU memory, checked on the simulated GPU, and how many of its bytes vLLM's reserved block 0 keeps from requests",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_8",
+          "goal": "Prove every optimization is active",
+          "user_description": "You will write a start-up check that fails a load whose optimizations silently fell back: from the engine's own startup table and objects it asserts the kernel each setting should bring (8 linear layers on ROCmFP8ScaledMMLinearKernel for an FP8 checkpoint, ROCM_ATTN [kv_cache=fp8] and uint8 KV tensors for an FP8 KV cache), passes on the engine you load with the supplied FP8 checkpoint, and names the missing optimization on a saved real log of a checkpoint with one layer left out of quantization (7 FP8 linear layers and 3 unquantized) and on a saved 16-bit KV log; then quantize every nn.Linear of the tiny model to FP8 with a module walker on the simulated GPU and see in the launch records that attention, which the model calls as a function rather than a module, still runs its 16-bit-or-wider kernel: a walker that only looks at modules leaves it out.",
+          "labs": [
+            {
+              "name": "Write a start-up check that lists every optimization a load asked for and did not get, pass it on the engine you load with the supplied FP8 checkpoint, and see it name the missing optimization on saved real logs of a checkpoint with one layer left out and of a 16-bit KV cache",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Quantize every linear layer of the tiny model to FP8 with a module walker on the simulated GPU and see in the launch records that attention, which the model calls as a function and not as a module, still runs its own kernel untouched",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "The Scheduler Loop and CPU Waits",
+      "phase": 1,
+      "goal": "By the end you can find where each job starts in vLLM's schedule function, stop the engine there with the Python debugger and print the call chain and queue sizes, simulate choosing a batch under a token budget and run the chosen step as one matrix product on the simulated GPU, split a long prompt across steps and prefill it in chunks on the GPU with the same scores as one pass while its cache grows in GPU memory, simulate pausing the newest request when the cache is full and check that cache's bytes with the GPU memory counter, read from launch records how a step's rows (at two budgets, with and without chunks, and the tokens a pause makes the GPU compute again) become work-items, workgroups and waves, see the engine serve requests in priority order and cap the tokens of every step with chunked prefill, predict and cut the points in a decode step where the CPU waits for the GPU, and trade time to first token against time per output token with the token budget, judged by goodput against a stated SLO.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Work From a Source Copy"
+      },
+      "learning_outcomes": [
+        "Read the scheduler loop",
+        "Step through a request",
+        "Form a batch",
+        "Chunk a long prefill",
+        "Find where the CPU waits",
+        "Preempt and recompute",
+        "Trade first-token time against token time with a budget"
+      ],
+      "topics": [
+        "token budget",
+        "admission",
+        "priority scheduling",
+        "max_num_batched_tokens",
+        "service-level objective",
+        "goodput",
+        "latency trade-off"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Read the scheduler loop",
+          "user_description": "You will write down, in source order, the line at which each of five named jobs starts in the schedule function of vLLM's engine scheduler.",
+          "labs": [
+            {
+              "name": "Find vLLM's scheduler file and write down, in source order, the line at which each of five named jobs of its schedule function starts",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Step through a request",
+          "user_description": "You will run the in-process engine under the Python debugger with commands read from a file, stop it at the first call of the scheduler's schedule function, and print the chain of calls that led there and the sizes of its running and waiting queues. Each lab run loads the engine once under the debugger (one to two minutes in all).",
+          "labs": [
+            {
+              "name": "Stop the in-process engine at the first call of its scheduler with the Python debugger and print the calls that led there and the sizes of its two queues",
+              "tools": [
+                "Bash",
+                "vLLM",
+                "pdb",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Form a batch",
+          "user_description": "You will simulate how waiting requests are chosen for the next step under a token budget, run the chosen step's tokens as the rows of one layer's matrix product on the simulated GPU and match a CPU product, then run the simulation to the end at two budgets, find the request that can never be admitted, work out the rows of each budget's busiest step, and read from the simulator's launch record of that step's product how many work-items, workgroups and waves its rows became and the most of the GPU's 256 compute units it could reach; then you will load the engine with scheduling_policy=\"priority\" and one running request at a time, send four prompts with priorities 3, 2, 1 and 0, and read from the step report that they run in priority order, the lowest value first (first steps 0, 5, 10 and 15 for priorities 0, 1, 2 and 3 in the measured run), each to its end before the next. The reading adds priority as an earlier virtual arrival time and SLO-aware scheduling (an SLO, service-level objective, is a promised limit such as a first token within a stated time for 99% of requests; inference-engine-internals 4.7 works with one). The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Simulate how waiting requests are chosen for the next engine step under a token budget, then build that step's batch on the simulated GPU: every chosen request adds its tokens as rows of one input, so one matrix product of a layer serves the whole step",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run the batch simulation to the end at two token budgets, find a request that can never be admitted, and read from the simulator's launch record of the busiest step's matrix product at each budget how many work-items, workgroups and waves that step's rows became and how many of the GPU's 256 compute units it could occupy",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the engine with priority scheduling and one running request at a time, send four prompts with priorities 3, 2, 1 and 0, and read from the step report that they run in priority order, the lowest value first, each to its end before the next starts",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Chunk a long prefill",
+          "user_description": "You will extend a batch simulation to split a long prompt across steps, prefill a long prompt of the tiny model in chunks on the simulated GPU with the earlier chunks' keys and values kept in GPU memory (the counter grows chunk by chunk) and get the same scores as one whole-prompt pass, then count from saved schedules how many steps sooner the other requests finish, work out the rows of the busiest step with and without chunks (96 against 56) and compare the launch records of that step's matrix product; then load the engine with chunked prefill and a budget of 16 tokens per step (max_num_batched_tokens=16), send a 100-token prompt beside a short one and read from the step report that no step schedules more than 16 tokens: the long prompt arrives in chunks of 16 and the short prompt joins next to its last chunk. The reading adds mixing prefill chunks into decode batches and holding short prefills back so they do not interrupt decode. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Extend the batch simulation so that a long prompt is prefilled over several engine steps, then prefill a long prompt of the tiny model on the simulated GPU in chunks, keeping the keys and values of earlier chunks in GPU memory, and show it gives the same scores as one whole-prompt pass while the cached keys and values grow the GPU memory counter chunk by chunk",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count how many steps sooner the short requests finish when the long prompt is chunked and how much later the long one does, work out the rows the busiest step gives the GPU with and without chunks, and see in the simulator's launch records of that step's matrix product that a chunk caps the rows of one launch",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the engine with chunked prefill and a budget of 16 tokens per step, send a 100-token prompt beside a short one, predict the tokens of every step and check the prediction against the step report",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Find where the CPU waits",
+          "user_description": "You will predict from the source of one decode step of the tiny model the lines where the CPU stops and waits for the GPU's result, check them against the waits a supplied counting wrapper records while the step runs on the simulated GPU, and write a four-token decode loop that waits once, at the end, where a supplied loop waits four times; the reading adds the CPU work around a step that is not a wait, tokenizing on the CPU, and how engines cut it (incremental BPE, the Rust BPE encoder fastokens behind vLLM's VLLM_USE_FASTOKENS=1 and Dynamo's --tokenizer fastokens), and names tokenizer-free designs (BLT, H-Net) and SuperBPE as research directions.",
+          "labs": [
+            {
+              "name": "Predict from the source of one decode step the lines where the CPU stops and waits for the GPU's result, and check them against the waits a supplied counting wrapper records while the step runs on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a four-token decode loop that keeps each chosen token on the GPU and waits for the GPU once, at the end, where the supplied loop waits four times",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Preempt and recompute",
+          "user_description": "You will simulate pausing the newest request when the cache is full and rerunning it later, predict the bytes of that cache as KV blocks of the tiny model and check them with the GPU memory counter on the simulated GPU, then count from saved schedules the tokens computed twice, find the smallest cache that avoids it and the GPU memory it adds, and read the launch record of the recomputed tokens as one layer's matrix product on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Simulate pausing the newest request when the KV cache is full and running it again later, and hold that cache as real GPU memory: a pool of KV blocks of the tiny model on the simulated GPU, whose size in bytes you predict and the GPU memory counter confirms",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count the tokens computed twice because of preemption, find the smallest cache that avoids it and what it costs in GPU memory, and see the repeated work on the simulated GPU: the recomputed tokens are rows of one layer's matrix product, whose launch record the simulator writes",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Trade first-token time against token time with a budget",
+          "user_description": "You will run the same 12 requests through the in-process engine at max_num_batched_tokens 32 and 256 and read from the step report, for every request, the steps until its first token and the steps between its later tokens; then, from a supplied file of recorded per-request timestamps of the same two settings (data, not measured), compute TTFT and TPOT percentiles, throughput in tokens per second and goodput against a stated SLO, and say which setting meets the SLO and why, in counted steps. Each engine lab run loads the engine twice.",
+          "labs": [
+            {
+              "name": "Run the same 12 requests through the in-process engine at max_num_batched_tokens 32 and 256, read from the step report for every request the steps until its first token and the steps between its later tokens, and say which budget gives earlier first tokens and which steadier later ones, in counted steps",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "From a supplied file of recorded per-request timestamps of the same two budget settings (written for the lesson, not measured), compute each request's TTFT and TPOT, their 99th percentiles, the throughput in tokens per second and the goodput against a stated SLO, and say which setting meets the SLO",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "One Decode Step on AMD",
+      "phase": 1,
+      "goal": "By the end you can find in two startup logs what the AITER switch changes and list the switches under it, count from the simulator's kernel log the GPU kernels one decode step launches and group them by name, work out how many of the GPU's compute units the most-launched kernel's largest launch could fill, report that step on one page: kernels, instruction mix, sync points and the GPU memory held, with the KV cache's share of it predicted, choose the engine's attention backend and name its kernels, capture a step as a graph and replay it with one launch call, load the engine with graph capture, and name AITER's decode kernels and the input layouts they need.",
+      "builds_on": {
+        "chapter_id": 4,
+        "topic": "The Scheduler Loop and CPU Waits"
+      },
+      "learning_outcomes": [
+        "Enable AITER kernels",
+        "Count kernel launches",
+        "Report one decode step",
+        "Choose the attention backend",
+        "Capture and replay a graph",
+        "Run the engine with graph capture",
+        "Name AITER's decode kernels"
+      ],
+      "topics": [
+        "AITER sub-switch",
+        "attention backend",
+        "fusion",
+        "replay",
+        "static input buffer",
+        "captured batch sizes",
+        "cudagraph mode",
+        "compilation mode",
+        "kernel layout",
+        "shuffled layout"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Enable AITER kernels",
+          "user_description": "You will set the VLLM_ROCM_USE_AITER environment variable, which switches on AITER, AMD's library of fast GPU kernels, to 0 before loading the engine, and read a saved startup log of a load made with the variable at 1: you will find the two lines the switch changes (the attention backends offered and the fusions enabled) and the lines AITER itself prints, among them the kernel it chooses for each matrix-product shape; then you will list, from the installed vLLM's own source and without importing it, the switches under VLLM_ROCM_USE_AITER (one per kind of kernel: attention, linear layers, mixture-of-experts layers, norms and more) with their default values, which choose AITER per kind when the main switch is on. The engine lab loads the engine once; the lab pod never loads with AITER on.",
+          "labs": [
+            {
+              "name": "Load the engine with VLLM_ROCM_USE_AITER set to 0 and find, in a saved startup log of a load with the variable at 1, the lines the switch changes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "AITER",
+                "simulator"
+              ]
+            },
+            {
+              "name": "List, from the installed vLLM's own source and without importing vLLM, the switches under VLLM_ROCM_USE_AITER with their defaults",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Count kernel launches",
+          "user_description": "You will run one decode step of the tiny model on a private simulator with its kernel log and instruction-mix report switched on, and count the GPU kernels the step launched and how many different kernels they were; then you will group the launches of saved decode-step logs by kernel name, count the launches of each of two steps, and work out from the most-launched kernel's launch records how many of the GPU's compute units its largest launch could fill; the reading decodes the tile size and stage tags that matrix-library and AITER kernel names carry (in a hipBLASLt name MT32x16x256 is the tile, DTLA1/DTLB1 direct-to-LDS loads and PGR4 the stage depth; an AITER Triton name spells out BLOCK_SIZE_M, BLOCK_SIZE_N, BLOCK_SIZE_K, num_warps and num_stages).",
+          "labs": [
+            {
+              "name": "Run one decode step of the tiny model on a private simulator with its kernel log and instruction-mix report on, and count the GPU kernels the step launched",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Group the launches of saved decode-step kernel logs by kernel name, count the launches of each decode step in a log of two steps, and find how much of the GPU the most-launched kernel's largest launch could fill: its workgroups against the 256 compute units",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Report one decode step",
+          "user_description": "You will fill in a one-page report for one decode step of the tiny model in four sections over two labs: the kernels launched and the instruction mix of the most-launched kernel, then the sync points and the GPU memory held, where you predict the bytes of the step's KV cache and check that the GPU memory counter holds at least those and the weights.",
+          "labs": [
+            {
+              "name": "Fill in the first two sections of a decode-step report from the simulator's launch records of one decode step of the tiny model: the kernels launched and the instruction mix of the most-launched kernel",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Fill in the last two sections of the decode-step report, the sync points and the GPU memory held, and put the four sections together on one page",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Choose the attention backend",
+          "user_description": "You will read from a saved startup log which attention backends vLLM offered on the lab image and which it picked (ROCM_ATTN out of ROCM_ATTN, ROCM_AITER_UNIFIED_ATTN and TRITON_ATTN, with KV blocks of 16), load the engine yourself with attention_backend=\"TRITON_ATTN\", find the table row that names it, generate 2 tokens and count from the GPU runtime's kernel log the attention kernels of that generate (kernel_unified_attention and reshape_and_cache_kernel_flash, each once per layer and step: 4 and 4), and check that the greedy tokens equal the saved run of the default backend's; the reading adds that backends route each call by architecture, keep separate prefill and decode kernels, and that AITER's attention takes only one KV layout. The lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Read from a saved startup log which attention backends vLLM offered and picked on the lab image, load the engine with the Triton attention backend, and count from the GPU runtime's kernel log the attention kernels of a 2-token generate, checking the tokens against the default backend's saved run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Capture and replay a graph",
+          "user_description": "You will capture a small two-layer network's forward pass on the simulated GPU as a graph (a saved list of kernel launches), replay it with new inputs copied into the captured input tensor and see from the GPU runtime's log that a replay is one graph launch call where the eager pass made one kernel-launch call and two matrix-library launch calls, while the launch records show the same three kernels and the outputs are equal; then show that replacing the input tensor instead of copying into it gives a stale result, and pad a batch of 3 up to the nearest captured size of 4, as engines snap a decode batch to the sizes they captured. The reading says what graphs save (the CPU's launch work, not the kernels' own work) and why an engine keeps an eager path as its reference, and has one paragraph on names and objects: `x = new` makes the name x point at a new tensor and leaves the captured one untouched, while `x.copy_(new)` writes the new numbers into the tensor the graph reads.",
+          "labs": [
+            {
+              "name": "Capture a two-layer network's forward pass as a graph on the simulated GPU, replay it with new inputs copied into the captured input, and read from the GPU runtime's log and the launch records that a replay is one graph launch call running the same three kernels as the eager pass",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show that a captured graph keeps reading the tensor it captured, so replacing the input instead of copying into it gives a stale result, and pad a batch up to the nearest captured size as engines do",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Run the engine with graph capture",
+          "user_description": "You will load the engine without enforce_eager but with full graph capture and no compilation (compilation_config mode 0, cudagraph_mode FULL, capture sizes 1, 2 and 4), find in its startup log that it captured 3 graphs and runs with cudagraph_mode FULL, and check that the greedy tokens of two prompts equal a saved eager run's; the reading explains the production default, torch.compile plus piecewise and full graphs (no lab uses it: its first compile is too slow on the simulator), and that the simulator shows no speed-up, so the lab checks counts and tokens only. The lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine without enforce_eager but with full graph capture and no compilation, find in its startup log that it captured 3 graphs, and check the greedy tokens against a saved eager run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_7",
+          "goal": "Name AITER's decode kernels",
+          "user_description": "You will call three of AITER's decode kernels on the simulated GPU and name each from the GPU runtime's kernel log (not from the instruction-mix plugin, under which AITER cannot start): its paged decode attention (aiter::pa_bf16_noquant_gqa8_1tg_4w), whose result matches a PyTorch reference only when the values are stored in AITER's shuffled block layout and is silently wrong in the plain layout, its latent-attention decode (aiter::mla_dec_stage1_bf16_a16w16_subQ16_mqa16 then _fwd_kernel_stage2_asm) and its int8 matrix product (a composable_kernel kernel_gemm_xdl_cshuffle_v3_multi_d); the reading adds AITER's fused mixture-of-experts kernel, whose module builds for over 150 s in the lab pod.",
+          "labs": [
+            {
+              "name": "Call AITER's paged decode attention on the simulated GPU with keys and values laid out the way it needs, check it against a PyTorch reference, see the plain value layout give a silently wrong result, and name its kernel from the GPU runtime's kernel log",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "AITER",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Call AITER's latent-attention decode and its int8 matrix product on the simulated GPU, check both against PyTorch, and name each kernel and the library family it comes from from the GPU runtime's kernel log",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "AITER",
+                "composable_kernel",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "project_name": "Structured Output, Adapters and Metrics",
+      "phase": 1,
+      "goal": "By the end you can mask the tokens a grammar forbids, as a packed bitmask applied on the simulated GPU, and make the engine return replies that always parse while its bitmask kernel runs every step; serve two LoRA adapters and the base model in one batch and see different tokens per adapter from the adapter kernels; start the engine's server and read from its metrics the counters that repeat exactly, leaving the timings that do not; and limit abuse at serving time with a per-client token limit and input and output checks, counting what each rejects in a recorded request log.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Output Tests and the Block Pool"
+      },
+      "learning_outcomes": [
+        "Constrain output with a grammar",
+        "Serve two LoRA adapters",
+        "Read the server's metrics",
+        "Limit abuse at serving time"
+      ],
+      "topics": [
+        "structured output",
+        "constrained decoding",
+        "token mask",
+        "bitmask",
+        "grammar",
+        "xgrammar",
+        "shift and bit operators",
+        "ord",
+        "LoRA rank",
+        "multi-LoRA serving",
+        "adapter slot",
+        "vllm serve",
+        "server",
+        "HTTP request",
+        "port",
+        "endpoint",
+        "OpenAI-compatible endpoint",
+        "/metrics",
+        "Prometheus text format",
+        "counter",
+        "histogram",
+        "abuse limit",
+        "token bucket",
+        "content-safety check",
+        "prompt injection"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_06_1",
+          "goal": "Constrain output with a grammar",
+          "user_description": "You will work out, for each state of a small pattern (three digits, a dash, two letters from a to c), which of the tiny model's 98 tokens are allowed, set every other logit to minus infinity on the simulated GPU, pack the allowed set into 32-bit words (4 words for 98 tokens), the reading teaching the shift and bit operators on one worked byte (1 << 3 is 8, 8 OR 1 is 9, (9 >> 3) & 1 is 1) and ord, the character code of a letter, and see a supplied function apply your packed bitmask to a batch of logits on the GPU with the same result as the plain mask; then load the engine with structured output for that pattern and check that every reply of four sampled prompts matches it, while the unconstrained reply does not, and count from the GPU runtime's kernel log the engine's _apply_grammar_bitmask_kernel launches. The reading adds JSON schemas and choices, grammars written from a tool's --help or schema, and a syntax check with an unconstrained retry. The engine lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Work out the tokens a small pattern allows in each state, mask the others to minus infinity on the simulated GPU, pack the allowed set into 32-bit words and see a supplied function apply the packed bitmask to a batch of logits with the same result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the engine with structured output for the pattern, check that every sampled reply matches it while an unconstrained reply does not, and count the engine's bitmask kernel launches in the GPU runtime's log",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_2",
+          "goal": "Serve two LoRA adapters",
+          "user_description": "You will load the engine with LoRA serving on (two adapter slots of rank up to 8) and send one generate call of three identical prompts, the first to the base model and the others to two supplied adapters, and see different greedy tokens for each in one batch, count the adapter kernels in the GPU runtime's kernel log (_lora_shrink_kernel and _lora_expand_kernel beside the base model's kernels), and see with the GPU memory counter that the first adapter batch allocates nothing new because the adapter slots were set aside at load. The lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine with two LoRA adapter slots, send three identical prompts in one generate call, the first to the base model and the others to two supplied adapters, and see different tokens per adapter, the adapter kernels in the GPU runtime's log, and no new GPU memory for the first adapter batch",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_3",
+          "goal": "Read the server's metrics",
+          "user_description": "You will start vLLM's OpenAI-compatible server on the tiny model, send a fixed set of three greedy requests of 8 tokens through a supplied request client, scrape its /metrics page before and after and report the counters that grew (prompt tokens +27, generated tokens +24, finished requests +3, tokens per step counted 24 times, gaps between tokens counted 21 times), predicting each from the requests, while the latency sums vary from run to run and are never compared; the reading adds fixed-length requests (min_tokens, ignore_eos) so counters repeat, comparing at fixed interactivity and the noise of a few percent real benchmarks carry. The lab starts the server once.",
+          "labs": [
+            {
+              "name": "Start vLLM's OpenAI-compatible server on the tiny model, send a fixed set of three greedy requests, scrape /metrics before and after, and match the counters that grew to your predictions from the requests, leaving the latency sums aside",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_4",
+          "goal": "Limit abuse at serving time",
+          "user_description": "You will replay a recorded log of 60 requests to a served model through a per-client token bucket (a limit on tokens refilled at a set rate), an input check that refuses prompts holding a phrase of a supplied policy list and an output check that withholds replies that do, report per client the requests served, limited and refused, and show that the limit stops the one client that floods the log while the others are never limited; the reading covers misuse and abuse of served models (floods, scraping, prompt injection, jailbreak attempts), rate limits and quotas, content-safety classifiers placed before and after the model, logging for abuse review and the cost of refusing ordinary requests.",
+          "labs": [
+            {
+              "name": "Replay a recorded request log through a per-client token bucket, an input check and an output check, and count per client what is served, limited and refused",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 7,
+      "project_name": "From Fix to Pull Request",
+      "phase": 1,
+      "goal": "By the end you can find vLLM's lint command and sign-off rule and make a file pass the linter, fix a block pool bug that a failing unit test points to and add tests that catch it, one of them showing on the simulated GPU that a shared block's keys are no longer overwritten, add a unit test and an equivalence test that also compares the engine's token-producing steps to a pipeline file and run it until every step passes, write a pull request description with the test results, a counted-work table from real step reports and the predicted and checked GPU memory of the peak KV blocks, and commit the fix on a signed-off branch and push it to a practice remote.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Output Tests and the Block Pool"
+      },
+      "learning_outcomes": [
+        "Read the contribution rules",
+        "Make a small fix",
+        "Show before and after",
+        "Add engine tests to CI",
+        "Prepare the pull request"
+      ],
+      "topics": [
+        "contribution guide",
+        "lint",
+        "pull request",
+        "description",
+        "review",
+        "upstream"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_07_1",
+          "goal": "Read the contribution rules",
+          "user_description": "You will find in a supplied excerpt of vLLM's contributing page the lint command and the sign-off line it requires, then run ruff, the linter that command runs, on a supplied file and fix what it reports until it passes.",
+          "labs": [
+            {
+              "name": "Find in a supplied excerpt of vLLM's contributing page the lint command and the checks it asks for, and write the sign-off line a commit must carry",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run ruff, the linter that the page's pre-commit command runs, on a supplied file and fix what it reports until it passes",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_2",
+          "goal": "Make a small fix",
+          "user_description": "You will write the corrected free function for the lab's small copy of vLLM's block pool, the one a given failing unit test points to, and add two checks that catch the bug: one on the pool's free queue, and one on the simulated GPU, where the pool's blocks are rows of a KV tensor and the faulty free lets a new request overwrite keys another request still reads.",
+          "labs": [
+            {
+              "name": "Write the corrected free function for the lab's small copy of vLLM's block pool, the one a failing unit test points to, and add a check that shows what the bug does on the GPU: the pool's blocks are rows of a KV tensor in GPU memory, and a shared block freed too early is handed to a new request that overwrites the keys another request still reads",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_3",
+          "goal": "Show before and after",
+          "user_description": "You will write the pull request description for a supplied fix and put its equivalence test results, a counted-work table from the step reports of two real engine runs, and the GPU memory of the peak KV blocks before and after in it, predicted by you and checked by placing those blocks on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Write the pull request description for a supplied fix, with its equivalence test result, a table of counted work before and after taken from the step reports of two real engine runs, and the GPU memory the peak KV blocks of each run hold, predicted by you and checked by placing those blocks on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_4",
+          "goal": "Add engine tests to CI",
+          "user_description": "You will add a unit test and one equivalence test (one engine load, eight tokens) to a supplied pipeline file and run it with the lab's pipeline runner until every step passes, the equivalence step also checking that the cached pass ran as many token-producing GPU steps as the fresh one. The pipeline run that passes loads the engine once.",
+          "labs": [
+            {
+              "name": "Add a unit test and an equivalence test to a pipeline file and run it until every step passes",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_5",
+          "goal": "Prepare the pull request",
+          "user_description": "You will commit a supplied fix, its tests and its description on one new branch with a sign-off line and push the branch to the lab's practice remote, where a pull request would be opened.",
+          "labs": [
+            {
+              "name": "Commit a supplied fix, its test and its description on one new branch with a sign-off line and push the branch to the lab's practice remote",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

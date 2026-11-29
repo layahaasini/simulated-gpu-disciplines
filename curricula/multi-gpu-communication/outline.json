@@ -1,0 +1,854 @@
+{
+  "track_name": "Multi-GPU Communication",
+  "description": "You learn why the GPUs of one job must exchange data, build that exchange step by step on two simulated GPUs, from copies through the CPU that the launch records show to one-sided writes with MoRI and the collectives built from them, split one model layer and one attention computation across them, and, on the inference path, run prefill on one GPU and decode on the other.",
+  "prerequisites": [
+    "PyTorch: First Tensors",
+    "Developer Tools",
+    "Python Essentials for Agent Builders",
+    "PyTorch: Shapes",
+    "The ROCm Stack",
+    "Linux and Shell on a GPU Machine",
+    "LLM Inference Mechanics",
+    "LLM Basics",
+    "PyTorch: Computing With Tensors"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Multi-GPU Communication",
+      "chapters": "1-5",
+      "description": "You learn why the GPUs of one job must exchange data, build that exchange step by step on two simulated GPUs, from copies through the CPU that the launch records show to one-sided writes with MoRI and the collectives built from them, split one model layer and one attention computation across them, and, on the inference path, run prefill on one GPU and decode on the other.",
+      "focus": "Two GPUs, Ranks and All-Reduce, MoRI Communicators, Symmetric Memory and Barriers, One-Sided Writes and a MoRI All-Reduce, Splitting a Layer Across Two GPUs, Prefill on One GPU, Decode on Another"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        9,
+        12
+      ],
+      "required_count": 2,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "required_count": 4,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        4
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Two GPUs, Ranks and All-Reduce",
+      "phase": 1,
+      "goal": "By the end you can place tensors on two GPUs and move one across by way of the CPU, seeing in the launch records that the moves are copies, list what each GPU must send the other in a split job and count its bytes, start a job as two ranks with mpirun with each rank on its own simulated GPU, told apart by identifier, sum a tensor split into one shard per rank, carry out an all-reduce by hand so that every rank holds the total on its own GPU while the GPUs only copy, count how often the CPU has to start one over many steps and predict each start as one more kernel launch in the simulator's launch records, and label each rank's GPU metrics by GPU identifier and rank so that two ranks' series never collide.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Use two GPUs",
+        "See why GPUs talk",
+        "Number the ranks",
+        "Split work across GPUs",
+        "Sum with all-reduce",
+        "Count collectives per layer",
+        "Label GPU metrics by GPU and rank"
+      ],
+      "topics": [
+        "multi-GPU job",
+        "job",
+        "rank",
+        "mpirun",
+        "shard",
+        "collective",
+        "step",
+        "metric",
+        "Prometheus text format",
+        "label",
+        "series"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Use two GPUs",
+          "user_description": "You will place two tensors on two simulated GPUs and move one to the other by way of the CPU, then add two tensors that start on different GPUs on one of them, and see in the launch records that the moves are copies and the addition one kernel, while a direct copy from one simulated GPU to the other stops its process.",
+          "labs": [
+            {
+              "name": "Place two tensors on two simulated GPUs and move one to the other by way of the CPU, see in the launch records that those moves are copies and the addition one kernel, and see a direct copy from one simulated GPU to the other stop its process",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "See why GPUs talk",
+          "user_description": "You will take one described job that is too big for one GPU and is split across two, write for each GPU the list of tensors it must send the other before either can finish, check the lists with a supplied stand-in that places each tensor on its own simulated GPU, copies the planned ones across by way of the CPU and stops when an item is missing, and count the bytes each GPU must send, checked against the GPU memory the copies take where they arrive; the lists have the same form whether the job trains a model or runs one.",
+          "labs": [
+            {
+              "name": "Work out, for a described job split across two GPUs, the list of tensors each GPU must send the other before either can finish, check the lists with a stand-in that runs the two halves on the two simulated GPUs, and count the bytes each GPU must send, checked against the GPU memory the copies take where they arrive",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Number the ranks",
+          "user_description": "You will start one job (a program run to do one piece of work) as two processes with mpirun, a command that starts several copies of one program, print each copy's rank number, 0 or 1, and have each rank put a tensor on the simulated GPU with its own number, sum it there and print the GPU index and identifier read back from the tensor; later labs start their two ranks with a supplied launcher, launch.launch, which wraps this same mpirun command.",
+          "labs": [
+            {
+              "name": "Start one job as two processes with mpirun, print each copy's rank number, and have each rank pick the simulated GPU with its own number and show, by that GPU's identifier, the GPU it computed on",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Split work across GPUs",
+          "user_description": "You will split a tensor into two shards, one per rank, sum each shard on its own GPU, told apart by the GPU's identifier, and add the two sums on the CPU to get the same number as summing the whole tensor.",
+          "labs": [
+            {
+              "name": "Split a tensor into two shards, sum each on its own simulated GPU, told apart by the GPU's identifier, and add the two sums on the CPU to match the sum of the whole tensor",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Sum with all-reduce",
+          "user_description": "You will work out what every rank holds after an all-reduce, the step that adds every rank's tensor together element by element and gives every rank the total, and carry it out by hand for tensors that each start on a rank's own simulated GPU, adding by way of the CPU, checking that every rank ends with the total on its own GPU and seeing in the launch records that the GPUs only copied while the CPU added.",
+          "labs": [
+            {
+              "name": "Work out what every rank holds after an all-reduce, carry it out by hand for tensors that each start on a rank's own simulated GPU, check every rank ends with the total on its own GPU, and see in the launch records that the GPUs only copied while the CPU added",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Count collectives per layer",
+          "user_description": "You will count how many times the CPU has to start a collective in a prepared two-GPU program that needs one all-reduce per step (one layer of a model is such a step), for 1, 10 and 100 steps, count again with the program in the mode in which the GPU starts them itself, and predict that each CPU-started all-reduce adds one addition kernel launch on the simulated GPU, checked in the launch records (3 for 3 steps, 7 for 7).",
+          "labs": [
+            {
+              "name": "Count how many times the CPU starts a collective in a prepared two-GPU program for 1, 10 and 100 steps, count again when the GPU starts them itself, and read from the simulator's launch records that every collective the CPU starts becomes one more kernel launch on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Label GPU metrics by GPU and rank",
+          "user_description": "You will run two ranks that each see only their own simulated GPU, so that each calls its GPU cuda:0, export from each rank two metrics in the Prometheus text format, the additions it ran on its GPU and the bytes its GPU memory counter grew by, which you predict, first labelled by device index only and then by GPU identifier (UUID), rank and pod, and show that merging the two ranks' index-labelled series makes them collide into one while the identifier-labelled ones stay two; the metrics are counts and bytes, never speeds.",
+          "labs": [
+            {
+              "name": "Export each rank's GPU metrics in the Prometheus text format, first labelled by device index and then by GPU identifier, rank and pod, and show that merging the two ranks' index-labelled series makes them collide while the identifier-labelled ones stay apart",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "MoRI Communicators, Symmetric Memory and Barriers",
+      "phase": 1,
+      "goal": "By the end you can import MoRI, find the calls behind its three services and see a two-rank job on the simulated GPUs make them, set the environment it needs, join two ranks on two simulated GPUs through a communicator, allocate symmetric memory, register a window the other rank can reach and create the device communicator through which both ranks' launches of MoRI's put kernel reach the other rank's window, hold both ranks at a barrier, tell from the last log lines of a hung job which rank never reached the barrier, and make every rank choose its exchange path from a value all ranks agree on so that none waits for a put that never comes.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Two GPUs, Ranks and All-Reduce"
+      },
+      "learning_outcomes": [
+        "Meet MoRI",
+        "Set MoRI's environment",
+        "Create a CCO communicator",
+        "Allocate symmetric memory",
+        "Register a window",
+        "Create a device communicator",
+        "Synchronize with barriers",
+        "Find the stuck rank",
+        "Take the same path on every rank"
+      ],
+      "topics": [
+        "MoRI",
+        "MORI-CCO",
+        "MORI_DISABLE_TOPO",
+        "MORI_GPU_ARCHS",
+        "segmentation fault",
+        "exit status above 128",
+        "Communicator",
+        "unique id",
+        "symmetric memory",
+        "memory address",
+        "offset",
+        "window",
+        "register_window",
+        "device communicator",
+        "create_dev_comm",
+        "barrier",
+        "hang",
+        "rank-dependent path",
+        "agreed decision"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Meet MoRI",
+          "user_description": "You will import MoRI, AMD's library that lets one GPU read and write another GPU's memory, and find, by asking the imported class, the name of the call behind each of the three things its core part, MORI-CCO, gives a program: a communicator, the object the ranks join through (Communicator.init), symmetric memory, memory every rank allocates alike so that the other rank can reach it (the communicator's alloc_mem; multi-gpu-communication 2.4 explains it), and a barrier, a point every rank waits at until all have reached it (the communicator's barrier); then you will run a prepared two-rank job on the two simulated GPUs that makes those three calls and read from each rank's log that it made all three; the lab supplies the settings MoRI needs, which the next lesson explains.",
+          "labs": [
+            {
+              "name": "Import MoRI and find, for each of the three things MORI-CCO gives a program, the name of the Communicator call that provides it, then run a prepared two-rank job on the two simulated GPUs that makes exactly those three calls and read from its logs that each rank made each one",
+              "tools": [
+                "Python",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Set MoRI's environment",
+          "user_description": "You will run a prepared two-rank MoRI check three times: with MORI_GPU_ARCHS missing, where the check still passes (status 0) because MoRI reads the chip from rocminfo; with MORI_DISABLE_TOPO missing, where the job dies with a bare segmentation fault (status 139) and no MoRI message, so this is the variable MoRI cannot do without; and with both exported, where it prints the simulated GPU's chip name.",
+          "labs": [
+            {
+              "name": "Run a prepared two-rank MoRI check with each of MoRI's two environment variables missing in turn, then with both exported, and find which variable MoRI cannot do without",
+              "tools": [
+                "Bash",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Create a CCO communicator",
+          "user_description": "You will create a MoRI communicator, the object through which two ranks find each other, on two simulated GPUs: rank 0 makes a unique id, both ranks pass the same id to Communicator.init, and each prints that it has joined.",
+          "labs": [
+            {
+              "name": "Create a MoRI communicator on two simulated GPUs: rank 0 makes a unique id, both ranks pass it to Communicator.init, and each prints that it has joined",
+              "tools": [
+                "Python",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Allocate symmetric memory",
+          "user_description": "You will allocate symmetric memory with alloc_mem: a block that sits at the same offset, the same number of bytes from the start of its region, on every rank; print that offset on both ranks, and show that MoRI refuses a block larger than the 4 GiB region each rank gets.",
+          "labs": [
+            {
+              "name": "Allocate a block of symmetric memory with alloc_mem on both ranks, print its offset, the same on each, and show that a block larger than the region is refused",
+              "tools": [
+                "Python",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Register a window",
+          "user_description": "You will register a window, a stretch of symmetric memory the other rank's GPU is allowed to reach, with register_window on both ranks, and print the window's size on each, the same number of bytes, and that it starts where the block starts.",
+          "labs": [
+            {
+              "name": "Register a window over symmetric memory with register_window on both ranks and print its size, the same on each",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Create a device communicator",
+          "user_description": "You will create a device communicator with create_dev_comm, the handle a GPU kernel needs to reach the other rank's window, asking for access inside one machine only (no network connections), and pass it to a supplied check in which both ranks launch MoRI's put kernel through it at the same point, each writing its own number into the other rank's window; you do not write a GPU kernel.",
+          "labs": [
+            {
+              "name": "Create a device communicator with create_dev_comm, asking for access inside one machine only, and pass it to a supplied check in which both ranks launch MoRI's put kernel through it, each writing its own number into the other rank's window",
+              "tools": [
+                "Python",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_7",
+          "goal": "Synchronize with barriers",
+          "user_description": "You will make both ranks wait at the same point with the communicator's barrier and show that neither rank goes past it before the other arrives: each rank writes a marker file just before the barrier, one rank starts late, and every rank finds the other's marker once it is past the barrier, while the same check made before the barrier misses the late rank's marker; this rank barrier is a meeting of whole processes run from the host, not the GPU's own barrier instruction (s_barrier), which only holds the waves of one workgroup inside a kernel.",
+          "labs": [
+            {
+              "name": "Make both ranks wait at the same point with the communicator's barrier and show from marker files that neither goes past it before the other arrives: past the barrier every rank finds the other's marker, before it the early rank misses the late rank's",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_8",
+          "goal": "Find the stuck rank",
+          "user_description": "You will run a prepared two-rank job that hangs because one rank is held up before the barrier, end it with a time limit, and tell from each rank's last log line which rank is waiting at the barrier and which never reached it.",
+          "labs": [
+            {
+              "name": "Run a prepared two-rank job that hangs, end it with a time limit, and tell from each rank's last log line which rank waits at the barrier and which never reached it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_9",
+          "goal": "Take the same path on every rank",
+          "user_description": "You will run a two-rank job whose ranks each choose between a one-step and a two-step exchange from their own number of rows, see that the ranks then make different numbers of puts and barriers, so that one rank prints a wrong sum and the job hangs until a time limit ends it, and find from the logs which rank waits; then you will predict from the two ranks' paths the puts each makes and whether the job hangs, and make every rank decide from a value all ranks agree on, the largest row count, which a supplied function exchanges first, so that both take the same path, make the same number of puts and end with the one-GPU sum.",
+          "labs": [
+            {
+              "name": "See a two-rank job whose ranks choose their exchange path from their own row counts give a wrong sum on one rank and hang, then make both ranks choose from the largest row count, exchanged first, so that they take the same path and end with the one-GPU sum",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "One-Sided Writes and a MoRI All-Reduce",
+      "phase": 1,
+      "goal": "By the end you can have both ranks' GPUs write their rank numbers straight into the other rank's window, exchange halves of each rank's tensor through windows of symmetric memory, read back what the other rank wrote once a barrier shows the write has finished and see that an earlier read finds zeros, build an all-reduce from an exchange and a sum, and again from a reduce-scatter and an all-gather, whose total matches the sum computed on a single GPU, and name what you built as the field's standard collectives, as MPI and torch.distributed call them.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "MoRI Communicators, Symmetric Memory and Barriers"
+      },
+      "learning_outcomes": [
+        "Write one-sided",
+        "Exchange tensors all-to-all",
+        "Read back a peer's write",
+        "Build an all-reduce",
+        "Check against one GPU",
+        "Name the standard collectives"
+      ],
+      "topics": [
+        "one-sided write",
+        "LSA",
+        "all-to-all",
+        "read-back",
+        "reduce-scatter",
+        "all-gather",
+        "torch.cat",
+        "MPI",
+        "torch.distributed",
+        "process group",
+        "communication backend",
+        "broadcast",
+        "NCCL"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Write one-sided",
+          "user_description": "You will have both ranks launch MoRI's put kernel at the same point through a supplied launch function, each writing its own rank number straight into the other rank's window through its LSA (local symmetric access) address at the byte offset of a 64-bit slot you work out, wait at the barrier, and print the value that arrived on each rank: rank 0 receives 1 and rank 1 receives 0.",
+          "labs": [
+            {
+              "name": "Launch MoRI's put kernel on both ranks at the same point, each writing its own rank number straight into the other rank's window through its LSA address, wait at the barrier, and print the value that arrived on each rank",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Exchange tensors all-to-all",
+          "user_description": "You will give each rank a PyTorch tensor on its GPU and a window of symmetric memory, and have both ranks at the same point write the half of their tensor that belongs to the other rank straight into the other rank's window, an all-to-all exchange of two ranks, then print what each window holds.",
+          "labs": [
+            {
+              "name": "Give each rank a PyTorch tensor on its GPU and a window of symmetric memory, have both ranks at the same point write the half of their tensor that belongs to the other rank straight into the other rank's window, an all-to-all exchange of two ranks, and print what each window holds",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Read back a peer's write",
+          "user_description": "You will wait, on the receiving rank, at a barrier until the other rank has finished writing, then read your own window into a Python list and check it against the values the other rank says it sent, and show that a read made before the two ranks launch their writes sees only zeros, so a write the sender has finished is not proof that the receiver sees it until the receiver has waited and read it back.",
+          "labs": [
+            {
+              "name": "On the receiving rank, wait at a barrier until the other rank has finished writing, then read your own window into a Python list and check it against the values the other rank says it sent; then show that a read made before the two ranks launch their writes sees only zeros",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Build an all-reduce",
+          "user_description": "You will build an all-reduce on two simulated GPUs from two steps you already have: an all-to-all exchange of each rank's tensor, then a sum on each rank, and print the total on both ranks; then you will build it the way libraries do, as a reduce-scatter (each rank sends the other the half it does not own and adds the half it keeps) followed by an all-gather (each rank sends its summed half to the other), show that it is bit-equal to the first all-reduce on both ranks, and count that with two ranks both move the same 1 MiB per rank, the saving of the two-step form appearing only from three ranks on, 2 (R - 1) / R of the tensor against R - 1 whole tensors.",
+          "labs": [
+            {
+              "name": "Build an all-reduce on two simulated GPUs from an all-to-all exchange of each rank's tensor followed by a sum on each rank, and print the total on both ranks",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Build the all-reduce again as a reduce-scatter followed by an all-gather, show it is bit-equal to the exchange-and-sum all-reduce on both ranks, and count that with two ranks both forms put the same bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Check against one GPU",
+          "user_description": "You will run a supplied two-GPU all-reduce, compute the same sum on a single GPU, and check that the total each of the two ranks holds is exactly equal to it.",
+          "labs": [
+            {
+              "name": "Check that the total each of the two ranks holds after the supplied two-GPU all-reduce equals the sum computed on a single GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Name the standard collectives",
+          "user_description": "You will write plain-Python functions that give what each rank holds after all_reduce, all_gather, reduce_scatter and broadcast of small per-rank lists, for 2 and 4 ranks, and check them against hand-worked results; the reading matches each MoRI step of chapters 1 to 3 (the all-reduce of 1.5 and 3.4, the all-to-all of 3.2, the reduce-scatter and all-gather of 3.4) to the standard collective it carries out, and explains collective semantics as MPI defines them and as torch.distributed exposes them, a process group of ranks and a communication backend that moves the bytes (gloo on CPUs; NCCL, NVIDIA's library, on its GPUs), while every lab of this course moves its bytes through MoRI.",
+          "labs": [
+            {
+              "name": "Write what all_reduce, all_gather, reduce_scatter and broadcast leave on each rank, as plain-Python functions over per-rank lists, and check them for 2 and 4 ranks",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Splitting a Layer Across Two GPUs",
+      "phase": 1,
+      "goal": "By the end you can send each token to the GPU that holds its expert, by way of the CPU and with MoRI's dispatch and combine, predict the tokens and bytes each GPU receives and how uneven the load is, move the split point of a weight matrix split across two GPUs and predict each GPU's part, show that the partial outputs of an input split must be added, not joined, while reading the products from the first GPU's launch records, chain both splits over a feed-forward block so that one sum is enough, replace that CPU sum with a supplied MoRI all-reduce that gives the same total on both ranks, and split attention over a long sequence across two GPUs, by re-sharding to heads or by passing key and value blocks and merging with log-sum-exp, matching one GPU.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "One-Sided Writes and a MoRI All-Reduce"
+      },
+      "learning_outcomes": [
+        "Dispatch tokens to experts across GPUs",
+        "Choose where to split a layer's outputs",
+        "Add the partial outputs of an input split",
+        "Run a block on two GPUs",
+        "Sum the halves with MoRI",
+        "Re-shard attention by heads",
+        "Pass key and value blocks around a ring"
+      ],
+      "topics": [
+        "dispatch",
+        "combine",
+        "load imbalance",
+        "output split",
+        "input split",
+        "sequence parallelism",
+        "Ulysses re-sharding",
+        "ring attention",
+        "partial attention",
+        "log-sum-exp merge"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Dispatch tokens to experts across GPUs",
+          "user_description": "You will hold half of a layer's experts on each of two simulated GPUs, send each token by way of the CPU to the GPU that holds its expert and match the one-GPU output, seeing in the launch records, read on the first GPU with the placement each way round, one expert product per token; then you will do the same with MoRI's expert dispatch and combine between two ranks, predict from the routing how many tokens each rank receives (9 and 7 for the lab's batch) and the bytes dispatched, find how uneven the load is (most tokens over the average, 1.125), and match the one-GPU output within 1e-6 on both ranks; sending a token bound for two experts on one rank once, dispatching in FP8 and combining in 16 bits are reading.",
+          "labs": [
+            {
+              "name": "Hold half of a layer's experts on each of two simulated GPUs, send each token by way of the CPU to the GPU that holds its expert, match the one-GPU output, and see in the launch records, read on the first GPU with the placement each way round, that the routed batch is one expert product per token, with no GPU kernel joining the results",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Dispatch each rank's tokens to the rank that holds their expert with MoRI's expert dispatch, run the experts there, combine the results back, predict the tokens and bytes each rank receives and how uneven the load is, and match the one-GPU output on both ranks",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "MoRI",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Choose where to split a layer's outputs",
+          "user_description": "You will split a weight matrix's rows across two simulated GPUs at a point you choose rather than in halves, predict the size of each GPU's part of the output, and check the prediction against the workgroups of the first GPU's product in the launch records and the rows of the second GPU's part, matching the one-GPU output.",
+          "labs": [
+            {
+              "name": "Move the split point, predict the size of each GPU's part of the output, and check the prediction against the workgroups of the first GPU's product in the launch records and the rows of the second GPU's part",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Add the partial outputs of an input split",
+          "user_description": "You will show that joining the partial outputs of an input split end to end, as an output split's parts are joined, gives the wrong result, write the step that adds them on the CPU instead, and see in the launch records, read on the first GPU, that this sum launches no GPU kernel where a sum on a GPU launches one add.",
+          "labs": [
+            {
+              "name": "Show that a supplied combine step, which joins the partial outputs of an input split, gives the wrong result, write the step that adds them on the CPU, and see in the launch records that this sum launches no GPU kernel, where a sum on a GPU launches one add",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Run a block on two GPUs",
+          "user_description": "You will chain an output split and an input split over the two matrices of a feed-forward block so that one sum of partial outputs, done on the CPU, gives the one-GPU output, counting in the launch records, read on the first GPU for each half in turn, a product, the activation and a product per half and no kernel that joins them.",
+          "labs": [
+            {
+              "name": "Chain an output split and an input split over the two matrices of a feed-forward block so that one sum on the CPU gives the one-GPU output, and count in the launch records, read on the first GPU for each half in turn, what each GPU runs: a product, the activation and a product, with the middle halves never leaving their GPUs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Sum the halves with MoRI",
+          "user_description": "You will replace the CPU sum in a supplied two-GPU block with a supplied all-reduce built on MoRI symmetric memory, in which both ranks write into each other's window and wait at a barrier, and match the same output, bit for bit, on both ranks.",
+          "labs": [
+            {
+              "name": "Replace the CPU sum of the two-GPU block with a supplied all-reduce built on MoRI symmetric memory, in which both ranks write their partial output into the other rank's window and wait at a barrier, and match the same output on both ranks",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Re-shard attention by heads",
+          "user_description": "You will split a 256-token sequence in halves across two simulated GPUs, move queries, keys and values from a split by tokens to a split by heads with one all-to-all built on MoRI puts, run full attention over all 256 tokens for each rank's 2 of the 4 heads, move the output back to a split by tokens with a second all-to-all, and match one-GPU attention (PyTorch's math path) within 1e-6; you will predict the bytes each rank puts, 131,072, from the tensor sizes, and say why two ranks hide how the cost grows with more.",
+          "labs": [
+            {
+              "name": "Split a 256-token sequence in halves across two simulated GPUs, move queries, keys and values to a split by heads with an all-to-all built on MoRI puts, run full attention for each rank's heads, move the output back with a second all-to-all, match one-GPU attention, and predict the bytes each rank puts",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Pass key and value blocks around a ring",
+          "user_description": "You will keep each rank's queries for its half of a 256-token sequence, put the other rank's keys and values into your window, compute attention over each half of the keys separately, and merge the two partial results with their log-sum-exp values so that the output matches one-GPU attention within 1e-6 on both ranks; you will predict the bytes each rank puts, 131,072, compare the two schemes by the messages and bytes each needs, and read why a ring pays off by overlapping work only on real hardware and with more ranks, and that prefill context parallelism splits tokens, not heads.",
+          "labs": [
+            {
+              "name": "Keep each rank's queries for its half of a sequence, bring the other rank's keys and values into its window with one put, compute attention over each half of the keys separately and merge the two partial results with their log-sum-exp values, matching one-GPU attention on both ranks, and predict the bytes each rank puts",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Prefill on One GPU, Decode on Another",
+      "phase": 1,
+      "goal": "By the end you can run a prompt's prefill on one simulated GPU, move its key-value cache to the second with MoRI and decode there with the same tokens as one GPU, predicting the bytes moved from the cache formula, move cache blocks into the decoding rank's own blocks through its block table so that they read back in token order, gather tensors of different sizes with a size header instead of padding and work out the padding a prefill rank and a decode rank waste together, and send only the blocks the decoding rank does not already hold and name what the production systems that do this add.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "One-Sided Writes and a MoRI All-Reduce"
+      },
+      "learning_outcomes": [
+        "Split prefill and decode across GPUs",
+        "Move cache blocks through a block table",
+        "Gather tensors of different sizes",
+        "Send only the blocks decode lacks"
+      ],
+      "topics": [
+        "disaggregated prefill and decode",
+        "KV transfer",
+        "decode rank",
+        "DynamicCache",
+        "remote block table",
+        "padding waste",
+        "size header",
+        "data-parallel group",
+        "incremental KV transfer",
+        "transfer engine"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Split prefill and decode across GPUs",
+          "user_description": "You will run the prefill of a 26-token prompt on rank 0's simulated GPU, pack its keys and values of both layers into one vector, predict its size from the cache formula (2 layers x keys and values x 4 KV heads x 64 x 26 tokens x 4 bytes = 106,496 bytes), put it into rank 1's window with one MoRI put, rebuild the cache on rank 1 and decode 8 tokens there, so that the first token and the 8 decoded ones equal a one-GPU run; this is disaggregated prefill and decode, which serving systems use so that long prompts and token-by-token decoding run on different GPUs.",
+          "labs": [
+            {
+              "name": "Run a prompt's prefill on rank 0's simulated GPU, pack its key-value cache into one vector whose size you predict, put it into rank 1's window, rebuild the cache there and decode 8 tokens that equal a one-GPU run",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Hugging Face Transformers",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Move cache blocks through a block table",
+          "user_description": "You will send the four 16,384-byte cache blocks of a 14-token request from rank 0's blocks 5, 2, 11 and 7 into the free blocks 9, 0, 3 and 14 of rank 1's 16-block pool (the pool uses 4-token blocks, so 14 tokens fill four blocks, the last one half), which lives in rank 1's window, with four puts issued together, write rank 1's block table, and show that reading rank 1's blocks through its table gives the 14 tokens in order while the other 12 blocks are untouched.",
+          "labs": [
+            {
+              "name": "Send a request's cache blocks from rank 0's blocks into free blocks of rank 1's pool, held in rank 1's window, with one batch of puts, and read them back through rank 1's block table in token order",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Gather tensors of different sizes",
+          "user_description": "You will all-gather two ranks' tensors of different lengths (1,024 and 37 values) twice: padded to a fixed shape, where each rank puts 4,096 bytes whatever it holds, and in two steps, a size first and then the exact payload, where rank 1 puts 152 bytes; both give the unpadded concatenation on both ranks; then you will work out from the buffer sizes the share of padded bytes when one rank is in prefill (1,024 tokens) and the other in decode (16) at 512 bytes a token, 49.2 %, against 12.5 % when both decode (16 and 12), so ranks of one data-parallel group are kept in one phase or gather exact sizes; with two ranks the waste is at most half.",
+          "labs": [
+            {
+              "name": "All-gather two ranks' tensors of different lengths padded to one fixed shape and in two steps, a size first and then the exact payload, show both give the unpadded concatenation, and work out the padded share of the bytes for ranks in the same and in different phases",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Send only the blocks decode lacks",
+          "user_description": "You will have rank 1 already hold the blocks of a shared system prompt from an earlier request, find which of a new request's blocks it lacks by comparing block hashes, send only those, predicting the bytes (blocks missing x 16,384) against sending all of them, and show that the request still reads back in token order from rank 1's table; then you will read what production systems add to this by hand-built transfer: MORI-IO, NIXL and Mooncake as transfer engines (libraries that move cache blocks between GPUs and machines for the engine) over RDMA (remote direct memory access: one machine's network card writes straight into another machine's memory) and network links, llm-d and wide expert parallelism, transfers of every attention cache a model keeps, and when splitting prefill from decode pays.",
+          "labs": [
+            {
+              "name": "Have the decode rank already hold the blocks of a shared system prompt, find which of a new request's blocks it lacks by comparing block hashes, send only those from the prefill rank, predicting the bytes against sending every block, and show that the request still reads back in token order from the decode rank's block table; then justify the design in a report",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "final_project": "Capstone (multi-gpu-communication 5.4, Send only the blocks decode lacks, lab 1 send-missing-blocks): Design the transfer of a request's KV cache from the prefill rank to the decode rank that sends only the blocks the decode rank lacks. Rubric: correctness on the hidden simulator tests 30%; design and justification (report) 25%; prediction against counted bytes 15%; the learner's own edge-case tests 10%; honesty about the simulator (no speed claims) 10%; 5-minute oral or written explanation 10%."
+  }
+}

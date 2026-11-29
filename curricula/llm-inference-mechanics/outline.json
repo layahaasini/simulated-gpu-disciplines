@@ -1,0 +1,1558 @@
+{
+  "track_name": "LLM Inference Mechanics",
+  "description": "You open up text generation on the simulated GPU, starting with how the next token is chosen and going on, as far as your path needs, to what one model layer computes (rotary positions, SwiGLU, residuals and norms, a whole mixture-of-experts layer), why keys and values are cached and how a sliding window bounds them, how an engine batches requests, reuses, offloads and routes prefixes, what 8-bit and lower-bit weights cost in accuracy and memory, and how speculative decoding drafts and verifies tokens, with every lab running your code on the simulated GPU and making you check something true about how it ran: the GPU memory each piece takes against your own prediction, which launches change with a setting and which do not, how many workgroups and compute units a product or a softmax could occupy, the CPU's waits for the GPU, and the engine's steps, KV blocks and cached tokens.",
+  "prerequisites": [
+    "LLM Basics",
+    "Maths: Change and Chance",
+    "PyTorch: Computing With Tensors",
+    "First Engine Runs",
+    "PyTorch: Shapes",
+    "Maths: Bits and Matrices",
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders",
+    "PyTorch: First Tensors",
+    "Maths: Averages and Plots"
+  ],
+  "total_chapters": 10,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "LLM Inference Mechanics",
+      "chapters": "1-10",
+      "description": "You open up text generation on the simulated GPU, starting with how the next token is chosen and going on, as far as your path needs, to what one model layer computes (rotary positions, SwiGLU, residuals and norms, a whole mixture-of-experts layer), why keys and values are cached and how a sliding window bounds them, how an engine batches requests, reuses, offloads and routes prefixes, what 8-bit and lower-bit weights cost in accuracy and memory, and how speculative decoding drafts and verifies tokens, with every lab running your code on the simulated GPU and making you check something true about how it ran: the GPU memory each piece takes against your own prediction, which launches change with a setting and which do not, how many workgroups and compute units a product or a softmax could occupy, the CPU's waits for the GPU, and the engine's steps, KV blocks and cached tokens.",
+      "focus": "Temperature and Sampling, Top-k Filtering, Top-p and Sampling on the Engine, Logprobs and Perplexity, Embeddings and Attention, Inside a Layer and the KV Cache, KV Cache Size, Prefill and Batching, Prefix Sharing and Eviction, Quantize a Model to 8 Bits and Below, Speculative Decoding"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-engine-runs": {
+      "course_name": "First Engine Runs",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        8
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-averages-and-plots": {
+      "course_name": "Maths: Averages and Plots",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Temperature and Sampling",
+      "phase": 1,
+      "goal": "By the end you can divide logits by a temperature and apply softmax on the simulated GPU to flatten or sharpen the probabilities, show from the launch records of your softmax that the temperature changes the numbers and not the GPU work, and build a sampled reply token by token from probabilities computed on the GPU and drawn on the CPU from a seeded generator, one CPU wait per token, that repeats with the same seed and changes with another.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Sharpen with temperature",
+        "Sample a token"
+      ],
+      "topics": [
+        "temperature",
+        "token sampling",
+        "seed",
+        "CPU wait for the GPU"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Sharpen with temperature",
+          "user_description": "You will divide logits by a temperature, a sampling setting, and turn them into probabilities with softmax on the simulated GPU, show that a low temperature sharpens them and a high one flattens them while the order of the tokens stays the same, and read from the launch records of your own softmax at two temperatures that the GPU work is unchanged: the same kernel with the same workgroups and waves.",
+          "labs": [
+            {
+              "name": "Divide logits by a temperature and apply softmax on the simulated GPU, show that a low temperature sharpens the probabilities, a high one flattens them and the order of the tokens stays the same, and show from the launch records of your own softmax at temperature 0.5 and at 2.0 that the GPU work does not change with the temperature: the softmax launch has the same kernel, grid and workgroups at both (1 workgroup of 2 waves for a row of 1,024 logits), so temperature changes the numbers, not the work",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Sample a token",
+          "user_description": "You will compute the tiny model's next-token probabilities on the simulated GPU, draw the next token on the CPU from a seeded generator according to its probability, build a sampled reply token by token, show that the same seed gives the same reply and another seed a different one, and count that each drawn token costs one wait of the CPU for the GPU; the reading says why in two sentences: the CPU queues GPU work and runs on without waiting, and reading a value back (`.item()`, `.tolist()`, `.cpu()`) makes it wait until the GPU has finished that work.",
+          "labs": [
+            {
+              "name": "Compute the tiny model's next-token probabilities on the simulated GPU, draw the next token on the CPU according to its probability from a seeded generator, build a sampled reply that repeats with the same seed and changes with another, and count the times the CPU waits for the GPU: each draw needs the probabilities copied to the CPU once, and that copy waits for the GPU's work to finish (a CPU wait for the GPU)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Top-k Filtering",
+      "phase": 1,
+      "goal": "By the end you can keep only the k most likely tokens of a probability row on the simulated GPU before sampling one, predict and measure that the filtered row takes the full row's GPU memory, and show with seeded draws and launch records what k = 1 and k equal to the vocabulary size change and what they do not.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Temperature and Sampling"
+      },
+      "learning_outcomes": [
+        "Filter with top-k"
+      ],
+      "topics": [
+        "top-k"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Filter with top-k",
+          "user_description": "You will keep only the k most likely tokens of a probability row on the simulated GPU before sampling one on the CPU, predict and measure with the GPU memory counter that the filtered row takes the full row's memory whatever k is, show with seeded draws that k = 1 always picks the top token and k equal to the vocabulary size changes nothing, and show from the launch records that your filter runs the same kernels for every k on the tiny model's 98 tokens.",
+          "labs": [
+            {
+              "name": "On the simulated GPU, keep only the k most likely tokens of a probability row, rescale them to add up to 1, sample one of them on the CPU, and predict, then see from the GPU memory counter, that the filter writes a new row of the full length: keeping 3 of 1,024 tokens holds as much GPU memory as keeping all of them, and the filter's peak memory is the same for every k",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show with seeded draws that k = 1 always picks the top token and that k equal to the vocabulary size changes nothing, and show from the launch records of a top-k filter followed by your own change measure at k = 1 and at k = 98 (the tiny model's vocabulary) that the GPU runs the same kernels for every k: k changes the result, not the work",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "advanced"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Top-p and Sampling on the Engine",
+      "phase": 1,
+      "goal": "By the end you can filter tokens with top-p on the simulated GPU and see the chain of GPU kernels your filter launches, count the tokens it keeps as p rises with one CPU wait for the GPU, and set temperature, top-k and top-p on the engine and show what each does to its replies and that none of them changes the engine's steps.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Top-k Filtering"
+      },
+      "learning_outcomes": [
+        "Filter with top-p",
+        "Set sampling on the engine"
+      ],
+      "topics": [
+        "top-p",
+        "torch.sort",
+        "cumulative sum",
+        "sampling parameters"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Filter with top-p",
+          "user_description": "You will keep, on the simulated GPU, the smallest set of tokens whose probabilities add up to p before sampling one, see from the launch records that your filter is a chain of GPU kernels with the running sum's scan among them, count how many tokens top-p keeps as p rises on a peaked and a flat list, and cut the CPU's waits for the GPU from one per p to one.",
+          "labs": [
+            {
+              "name": "On the simulated GPU, keep the smallest set of most likely tokens whose probabilities add up to at least p, rescale it for sampling, and see from the launch records of your own filter that a filter written as tensor operations is a chain of kernel launches, one or more per operation, among them the running sum's scan",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count on the simulated GPU how many tokens top-p keeps as p rises, on a peaked and on a flat list of probabilities, compare the two, and cut the number of times the CPU waits for the GPU: reading each count with .item() waits once per p, while computing all counts on the GPU and copying them together waits once",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Set sampling on the engine",
+          "user_description": "You will pass a temperature, a top-k and a top-p to the in-process engine and show, on replies of at most three or four new tokens, that temperature 0 gives the same token ids twice, that temperature 1 with two different seeds does not while one seed repeats, and that top-k 1 brings the greedy reply back, and read from the step report that these settings change the tokens, not the engine's steps. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Build the engine's sampling parameters from a temperature, a top-k, a top-p and a token limit, show that temperature 0 gives the same token ids in two separate generate calls, and read from the step report that the two calls also ran the same engine steps: the same number of token-producing steps with the same scheduled tokens",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show on the engine that temperature 1 gives different token ids for two seeds and the same ids for one seed, that top-k 1 at temperature 1 brings the greedy reply back, and read from the step report that a seed changes the tokens, not the engine's work: each seeded call runs one token-producing step per generated token",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Logprobs and Perplexity",
+      "phase": 1,
+      "goal": "By the end you can report the log probability of each generated token with log-softmax on the simulated GPU, see that the log-softmax over a reply's rows is one launch, and compute a short text's perplexity from the logprobs of one forward pass on the GPU, which launches the model's matrix products once, bringing two texts' perplexities back with one wait.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Temperature and Sampling"
+      },
+      "learning_outcomes": [
+        "Read token logprobs",
+        "Compute perplexity"
+      ],
+      "topics": [
+        "log probability",
+        "perplexity"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Read token logprobs",
+          "user_description": "You will report the log probability of each generated token of the tiny model on the simulated GPU, computed with log-softmax on the GPU, compute the logprobs of a whole reply's rows with one log-softmax, and read from the launch records that the log-softmax over several rows is still one launch; the reading works the log rules on one line, log(a \u00d7 b) = log a + log b and log(a / b) = log a \u2212 log b (log(0.5 \u00d7 0.2) = \u22120.69 \u2212 1.61 = \u22122.30), which is why the logprobs of a reply's tokens add up to the logprob of the reply and why log-softmax is a logit minus one log of a sum.",
+          "labs": [
+            {
+              "name": "Compute on the simulated GPU the log probability of a token from the logits, report it for every token of a greedy reply of the tiny model on the GPU, compute the logprobs of a whole reply's rows of scores with one log-softmax, and read from the launch records that the log-softmax over n rows is one launch, with at least as many workgroups for 8 rows as for 1",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Compute perplexity",
+          "user_description": "You will compute perplexity from a model's logprobs on a short text (average them, flip the sign and apply exp), taking every position's logprob from one forward pass of the tiny model on the simulated GPU, see from the launch records that the pass ran the model's 15 matrix products once, not once per position, and compute two texts' perplexities on the GPU with one wait of the CPU for both; the reading says the log rules of llm-inference-mechanics 4.1 again, since the average logprob is the text's whole log probability, the sum of its tokens' logprobs, divided by its length.",
+          "labs": [
+            {
+              "name": "Compute perplexity from logprobs (average, flip the sign, apply exp), get the logprobs of a short text's own tokens from one forward pass of the tiny model on the simulated GPU, and see from the launch records of your function that one pass scores every position at once: it launches the model's 15 matrix products once, not once per position",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute on the simulated GPU the perplexity of two supplied lists of logprobs, say which text surprised the model more, find the token that surprised it most, and bring both perplexities back to the CPU with one wait for the GPU instead of one per value",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Embeddings and Attention",
+      "phase": 1,
+      "goal": "By the end you can read token IDs' rows from a model file's embedding table on the simulated GPU and check with the GPU memory counter the bytes the table and a prompt's embeddings take, show that one forward pass on the GPU returns logits for every prompt position and holds the whole grid in GPU memory, and compute attention on GPU tensors: score earlier tokens with dot products of query and key vectors, predicting the compute units the scores product could occupy and checking them in its launch record, turn the scores into weights with a softmax that is one workgroup however long the row, average the value vectors, predict and measure how the memory of the attention weights grows with the context, and rotate queries and keys by their positions so that a score depends only on how far apart two tokens are, counting the launches the rotation adds.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Temperature and Sampling"
+      },
+      "learning_outcomes": [
+        "Look up token embeddings",
+        "Read logits per position",
+        "Compute attention scores",
+        "Mix values by attention",
+        "Rotate queries and keys (RoPE)"
+      ],
+      "topics": [
+        "embedding",
+        "embedding table",
+        "position",
+        "attention",
+        "query",
+        "key",
+        "value",
+        "weighted average",
+        "vector length",
+        "distance",
+        "rotary position embedding",
+        "rotation angle",
+        "rope_theta",
+        "rotate-half form",
+        "head size",
+        "torch.cat"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Look up token embeddings",
+          "user_description": "You will read the shape of a model file's embedding table, put the table on the simulated GPU and check with the GPU memory counter that it takes the bytes you work out from its shape, look up the rows of token IDs there, and show from the memory a prompt's grid of embeddings takes that every position holds its own copy of its row, also when a token appears twice.",
+          "labs": [
+            {
+              "name": "Read the shape of a model file's embedding table, put the table on the simulated GPU, check with the GPU memory counter that it takes the bytes you work out from its shape, and look up the rows of three token ids on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Turn a whole prompt into its grid of embeddings on the simulated GPU, one row per token, show that a token that appears twice gets the same row both times, and show from the GPU memory the grid takes that every position holds its own copy of the row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Read logits per position",
+          "user_description": "You will run the tiny model on the simulated GPU and show that one forward pass returns a row of logits for every prompt position, not only the last, that the row at each position scores the token after the prompt up to there, and, with the GPU memory counter, that the whole grid of positions times vocabulary sits in GPU memory at once, its bytes set by the vocabulary size (16 positions: 6,656 bytes on the counter with 98 tokens, 262,144 with 4,096).",
+          "labs": [
+            {
+              "name": "Run the tiny model on the simulated GPU and show that one forward pass returns a row of logits for every prompt position, that the row at each position scores the token that follows the prompt up to there, and that the whole grid of positions times vocabulary numbers sits in GPU memory at once",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Compute attention scores",
+          "user_description": "You will score earlier tokens against the current one with dot products of query and key vectors on the simulated GPU, score many queries at once with one matrix product that the launch record shows as one `Cijk_` kernel, and predict and check how many of the GPU's 256 compute units the scores of a 32-token and a 256-token context could occupy: 1 and 256, counting workgroups from the tile in the kernel's name as in pytorch-computing-with-tensors 1.1.",
+          "labs": [
+            {
+              "name": "Score every earlier token against the current one with dot products of query and key vectors on the simulated GPU, then score many queries at once with one matrix product, and see in its launch record that all queries are one `Cijk_` launch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find which earlier token scores highest for a query on the simulated GPU, change the query and predict how the scores and the best match move, then predict how many of the 256 compute units the scores product of a short context (32 tokens) and of a long one (256 tokens) could occupy, and check against their launch records",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Mix values by attention",
+          "user_description": "You will turn attention scores into weights with softmax on the simulated GPU and use them to average the value vectors, read from the launch records that the softmax of one row of scores is one workgroup however long the row is, raise one score and show with a distance that the output moves towards that token's value, and predict and check with the GPU memory counter that the weights of every token over every token grow four times when the context doubles; the reading says what the distance is: the length of the difference of two vectors, a vector's length being the square root of the sum of its squared numbers (the length of (3, 4) is 5); a third lab shows on random vectors why the scores are divided by \u221ad.",
+          "labs": [
+            {
+              "name": "Turn attention scores into weights with softmax on the simulated GPU, use them to average the value vectors, and read from the launch records that the softmax of one row of scores, however long, is one workgroup on one of the 256 compute units",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Raise one attention score on the simulated GPU and show, with a distance, that the mixed output moves towards that token's value vector, then predict the GPU memory of a whole attention-weight grid, see it grow four times when the context doubles, and check both sizes with the GPU memory counter on your own weight grid",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Score random query and key vectors of growing size d on the simulated GPU, show that the spread of their dot products grows with d while dividing by \u221ad keeps it near 1, and show that without the division the largest softmax weight of a row approaches 1 as d grows",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Rotate queries and keys (RoPE)",
+          "user_description": "You will rotate query and key vectors by their positions with rotary position embedding (RoPE) on the simulated GPU, in the rotate-half form the tiny model uses (each pair of numbers turned by an angle that grows with the position, at frequencies set by the config's rope_theta of 10,000), check your frequencies against the model's own rotary buffer (32 values for its head size of 64) and your rotated vectors against the model's own rotation, show that the rotation keeps each vector's length and leaves position 0 unchanged and that the score of a rotated query and key depends only on how far apart their positions are, and count from the launch records the launches the rotation adds to one decode step (per layer two negations and four concatenations: 4 and 8 for the tiny model's two layers); the reading opens with a rotation primer: turning the point (x, y) by an angle a gives (x\u00b7cos a \u2212 y\u00b7sin a, x\u00b7sin a + y\u00b7cos a), so (1, 0) turned by 90 degrees is (0, 1), and the length stays the same; a negative power is one over the positive power, and a fractional one a root: 10000^(-2/64) = 1 / 10000^(1/32) \u2248 0.75; angles here are in radians, a full turn being 2\u03c0 \u2248 6.283; and turning both vectors by the same extra angle leaves their dot product unchanged, so only the difference of the two positions' angles matters.",
+          "labs": [
+            {
+              "name": "Compute the tiny model's RoPE frequencies from its config, rotate query and key vectors by their positions on the simulated GPU in the rotate-half form, and check against the model's own rotary buffer and rotation that the rotation keeps lengths and makes a score depend only on the distance between positions",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write the rotate-half step and count from the launch records of one decode step of the tiny model on the simulated GPU the launches RoPE adds, per layer",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "project_name": "Inside a Layer and the KV Cache",
+      "phase": 1,
+      "goal": "By the end you can compute the parts of one layer on the simulated GPU, which are attention with a causal mask and several heads, a SwiGLU feed-forward block, and a router that sends each token to two of eight such blocks with outputs weighted by the gate scores beside a shared block, and count from launch records what masking, batching the heads, routing and batching the tokens change in the work the GPU launches and how many workgroups each feed-forward step became; keep keys and values in a KV cache of GPU tensors set aside in advance so that each new step computes one token, checking its memory with the GPU memory counter and the saved work in the launch records; store the cache in fixed-size blocks of one GPU pool tracked by a block table, measuring the memory the unused slots waste; follow one token through a whole layer, norms and residual adds included, against the model's own layer; and run a whole mixture-of-experts layer with its router scores, expert load, capacity and load-balancing loss, and the expert kernels an engine launches for it.",
+      "builds_on": {
+        "chapter_id": 5,
+        "topic": "Embeddings and Attention"
+      },
+      "learning_outcomes": [
+        "Mask future tokens",
+        "Split attention into heads",
+        "Open a feed-forward block",
+        "Route tokens to experts",
+        "Cache keys and values",
+        "Store the cache in blocks",
+        "Follow one token through a layer",
+        "Run a whole MoE layer"
+      ],
+      "topics": [
+        "causal mask",
+        "attention head",
+        "view to 3-D",
+        "batched matrix product",
+        "feed-forward block",
+        "output head",
+        "SwiGLU",
+        "gate and up projections",
+        "down projection",
+        "expert",
+        "router",
+        "gate scores",
+        "shared expert",
+        "MoE",
+        "request",
+        "KV cache block",
+        "block table",
+        "PagedAttention",
+        "residual connection",
+        "RMSNorm",
+        "hidden state",
+        "PyTorch module",
+        "nn.Linear",
+        "parameters",
+        "named_modules",
+        "forward hook",
+        "total parameters",
+        "active parameters",
+        "load-balancing loss",
+        "router logits",
+        "fused MoE kernel",
+        "expert capacity",
+        "dropped token"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_06_1",
+          "goal": "Mask future tokens",
+          "user_description": "You will apply a causal mask on the simulated GPU so each token attends only to itself and the tokens before it, predict and check with the GPU memory counter the mask's memory as true/false values and as 32-bit floats, change a later token and list which outputs change with and without the mask, and read from the launch records that masking adds launches while the softmax launch keeps the same kernel and workgroups.",
+          "labs": [
+            {
+              "name": "Build a causal mask on the simulated GPU and apply it so that each token's attention weights cover only itself and the tokens before it, then predict what the mask itself costs in GPU memory as true/false values and as 32-bit floats, and check both with the GPU memory counter on the masks you build",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Change a later token and list which positions' outputs change, with the causal mask and without it, computing attention on the simulated GPU, then read from the launch records of your own attention that masking adds launches (the mask is built and applied) while the softmax launch keeps the same kernel and workgroups: the mask hides the future tokens but the GPU still runs a work-item over every score",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_06_2",
+          "goal": "Split attention into heads",
+          "user_description": "You will split one attention computation into heads on the simulated GPU by reshaping the vectors, run all heads in the same batched matrix products and count from the launch records that this launches the same few kernels for 2 heads as for 8 while a loop over heads launches more, then compare two heads' weights, check their GPU memory, read the tiny model's head size from its config, and work out the memory of every head's weights over its 128-token context; the reading works both steps on a small case: `x.view(t, h, d).transpose(0, 1)` turns t tokens of h \u00d7 d numbers into h heads of t \u00d7 d, and `@` on two 3-D tensors multiplies each head's pair of matrices, one product per head in a single call.",
+          "labs": [
+            {
+              "name": "Split one attention computation into heads on the simulated GPU by reshaping the vectors, so that all heads run in the same batched matrix products, and count from the launch records that the batched version launches the same few kernels whatever the number of heads, while a loop over heads launches one set per head",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute each head's attention weights over the same tokens on the simulated GPU, measure how far two heads disagree, read a model's head size from its config, and predict the GPU memory that every head's weights over a context take, checking the per-head weights you compute against the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_3",
+          "goal": "Open a feed-forward block",
+          "user_description": "You will run 64 tokens through the SwiGLU feed-forward block of the tiny model's size on the simulated GPU, the design every current Llama-style model uses: two products widen each token from 256 to 512 numbers (gate and up), the gate goes through SiLU and multiplies the up product number by number, and a third product (down) narrows back to 256; read from the launch records of each step how many workgroups it became and the most of the 256 compute units it could reach (at most one per workgroup, since a compute unit can hold several), see how the widening products shrink for 3 tokens, and count from the records of one decode step of the tiny model that each layer runs 7 matrix products (query, key, value, output, gate, up and down) and the output head one more.",
+          "labs": [
+            {
+              "name": "Run 64 tokens through a SwiGLU feed-forward block of the tiny model's size on the simulated GPU (256 numbers widened to 512 by the gate and up products, SiLU of the gate times the up product number by number, narrowed back to 256 by the down product), read from the launch records of each of your steps how many workgroups it became and the most of the 256 compute units it could reach (at most one per workgroup; a compute unit can hold several), see how the widening products shrink for 3 tokens, and count from a decode step's records the matrix products of one layer",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_06_4",
+          "goal": "Route tokens to experts",
+          "user_description": "You will send each token to the two of eight small feed-forward blocks a router chooses on the simulated GPU and add their outputs weighted by the gate scores (a softmax over the two chosen router scores, as Mixtral does), add a shared block that every token also runs (as DeepSeek and Qwen mixture-of-experts models do), count how many tokens each block receives in a batch, and count from the launch records that routing runs the work of two blocks, not eight, and that scoring the whole batch with one router product is one matrix-product launch where a loop over the tokens is one per token.",
+          "labs": [
+            {
+              "name": "Send a token to the two of eight small feed-forward blocks that a router scores highest, on the simulated GPU, add their outputs weighted by the gate scores (a softmax over the two chosen router scores, as Mixtral does), add the shared block every token also runs, and count from the launch records that routing launches the work of two experts, not eight",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Record, on the simulated GPU, which two experts every token of a batch is sent to and count how many tokens each expert receives, scoring the whole batch with one router matrix product, and read from the launch records that the batched router is one launch where a loop over the tokens is one per token",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "advanced"
+          }
+        },
+        {
+          "objective_id": "obj_06_5",
+          "goal": "Cache keys and values",
+          "user_description": "You will keep keys and values from earlier steps in a KV cache of GPU tensors set aside in advance so each new step computes one token, check with the GPU memory counter that the cache takes the 2,048 bytes per token you work out for the tiny model and that appending a token allocates nothing, predict with a formula the key and value computations and the tokens a decode step computes with and without the cache, and see from the launch records that a cached decode step covers far fewer work-items than a pass over its whole context.",
+          "labs": [
+            {
+              "name": "Keep each token's key and value in a KV cache made of GPU tensors set aside in advance, so that a new step computes the key and value of one token only and still gives the same attention output, and check with the GPU memory counter that the cache takes the bytes you work out and that appending a token allocates nothing",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict with a formula how many key and value computations n tokens take with and without the cache, check both against a counted run on the simulated GPU, predict how many tokens one decode step's pass computes with and without the cache, and see the saving in the launch records of the tiny model: a cached decode step's launches cover far fewer work-items than a pass over the 32 tokens of its context",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_06_6",
+          "goal": "Store the cache in blocks",
+          "user_description": "You will store each request's keys in fixed-size blocks of one pool tensor on the simulated GPU tracked by a block table: hand blocks out from a free list and back, show with the GPU memory counter that the pool is set aside once and handing blocks out allocates nothing, grow a request one token at a time until no block is free, read its keys back in order, and count the unused slots and the GPU bytes of the pool they waste.",
+          "labs": [
+            {
+              "name": "Store each request's keys in fixed-size blocks of one pool tensor set aside on the simulated GPU: work out the blocks a request needs, hand them out from a free list, record them in a block table, write the request's keys into its blocks, take them back, and show from the GPU memory that the pool is set aside once while handing blocks out and back allocates nothing",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Grow a request one token at a time in a pool of blocks on the simulated GPU, taking a new block only when its last block is full and writing each new key into its slot, refuse the token when no block is free, and count the unused token slots and the GPU bytes they hold: each slot holds 2,048 bytes, the tiny model's keys and values of one token, and the pool's GPU memory, set aside once, is what the unused slots waste",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_7",
+          "goal": "Follow one token through a layer",
+          "user_description": "You will follow the hidden vectors of a prompt through one whole layer of the tiny model on the simulated GPU in the order a Llama-style layer runs (RMSNorm, attention, a residual add, RMSNorm again, the SwiGLU block, a second residual add), writing the RMSNorm and the two residual adds yourself around the model's own attention and feed-forward parts, check the shape after every step and your layer's output against the model's own layer read with a forward hook (the model's last layer_outputs entry is taken after the final norm, so a hook is the fair reference), and count from the launch records of one decode step what one layer adds: 7 matrix products, one attention kernel, one SiLU and two RMSNorms (each a power, a mean and a reciprocal square root), so that the step's 15 matrix products are 7 per layer plus the output head.",
+          "labs": [
+            {
+              "name": "Run the hidden vectors of a prompt through layer 0 of the tiny model on the simulated GPU in the order a Llama-style layer runs, writing the RMSNorm and the two residual adds yourself around the model's own attention and feed-forward parts, and match the model's own layer output read with a forward hook",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count from the launch records of one decode step of the tiny model on the simulated GPU what one layer launches: 7 matrix products, one attention kernel, one SiLU and two RMSNorms, with the output head and the final norm on top",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_8",
+          "goal": "Run a whole MoE layer",
+          "user_description": "You will run the supplied tiny mixture-of-experts model (Mixtral design: 2 layers of 4 experts, 2 chosen per token) on the simulated GPU, read the router's scores for every token of every layer (router_logits: one row of 4 per token), count the tokens each expert receives, compute the load-balancing loss the model reports from the router's choices and probabilities and match it to the model's own (2.2523 on the 8-token check prompt), and see that the model's memory on the GPU follows its 911,488 total parameters while each token's work follows its active ones; then, from a saved kernel log of the same model generating 8 tokens in vLLM on the lab image, count the expert kernels the engine launches: two fused_moe_kernel launches per layer and pass (gate-and-up, then down), beside one top-k gating, one alignment and one sum kernel per layer and pass. The reading adds expert capacity, the most tokens one expert takes in a batch, and the dropped tokens a capacity leaves out, worked on the 8-token prompt's counts, that large batches touch most experts and that the small router weights are copied to every GPU.",
+          "labs": [
+            {
+              "name": "Run the supplied tiny mixture-of-experts model on the simulated GPU, read the router's choices for every token of every layer, count each expert's tokens, and compute the model's load-balancing loss, matched to the model's own (expert capacity and dropped tokens are worked in the reading, not here)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count, from a saved GPU-runtime kernel log of the tiny mixture-of-experts model generating 8 tokens in vLLM on the lab image, the expert kernels the engine launches per layer and per pass",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 7,
+      "project_name": "KV Cache Size, Prefill and Batching",
+      "phase": 1,
+      "goal": "By the end you can compute the KV cache bytes one token needs from a model's config and the tokens and requests a memory holds, check KV caches you make on the simulated GPU against those bytes with the GPU memory counter, predict from the tokens each pass processes which passes run matrix products of the same launch shape, see a padded batch's waste as GPU work, write a continuous-batching engine scheduler and see padding and finished requests as workgroups in launch records, find from the step report when requests join and leave the engine's batch and which saved schedule predicts the order they leave, bound the KV cache with a sliding window, in your own ring buffer and in the engine's block count, and count the FLOPs and bytes of a prefill and a decode pass and of a scheduler's batching and chunking choices to place each on a roofline.",
+      "builds_on": {
+        "chapter_id": 6,
+        "topic": "Inside a Layer and the KV Cache"
+      },
+      "learning_outcomes": [
+        "Size a KV cache",
+        "Read the tile padding of prefill and decode products",
+        "Batch fixed groups",
+        "Write the engine scheduler",
+        "Watch the engine batch",
+        "Keep a sliding window",
+        "Find what bounds prefill and decode",
+        "Place a scheduler's choices on the roofline"
+      ],
+      "topics": [
+        "multi-query attention",
+        "multi-head latent attention",
+        "tile padding",
+        "batch",
+        "engine scheduler",
+        "sliding-window attention",
+        "ring buffer",
+        "attention sink",
+        "FLOPs",
+        "arithmetic intensity",
+        "roofline",
+        "memory bandwidth",
+        "ridge point",
+        "chunk"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_07_1",
+          "goal": "Size a KV cache",
+          "user_description": "You will compute the KV cache bytes one token needs from the layer count, key-value head count and head size in a model's config file (the head size read from head_dim when the config gives it: hidden size divided by heads halves the figure for Qwen3-30B-A3B and gives 45 instead of 64 for gpt-oss), for full, grouped-query and multi-query attention, and how many tokens and whole requests fit in a given memory; then you will make KV caches and reservations of those sizes on the simulated GPU, check with the GPU memory counter that they take exactly the bytes you computed (2,048 per token for the tiny model and 512 for the grouped-query tiny MoE model, the figures vLLM's own cache tensors give), and work out from the GPU's total memory how many tokens of the tiny model it could hold. The reading adds the KV bytes per token of real configs given as data (Llama 3 70B 327,680 at 16 bits, Qwen3-30B-A3B 98,304, gpt-oss-120b 36,864 on its 18 full-attention layers; DeepSeek-V3's latent cache 70,272).",
+          "labs": [
+            {
+              "name": "Compute the KV cache bytes one token needs from the layer count, head count and head size in a model's config file, then make a KV cache of that shape on the simulated GPU and check with the GPU memory counter that it takes exactly the bytes you computed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute how many tokens and how many whole requests fit in a given amount of KV cache memory and the memory a token count needs, reserve that KV memory on the simulated GPU and check its bytes with the GPU memory counter, and work out from the GPU's own total memory how many tokens of the tiny model the whole simulated GPU could hold",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_2",
+          "goal": "Read the tile padding of prefill and decode products",
+          "user_description": "You will take the tokens each forward pass processes (the whole prompt in the prefill pass, then one per decode step: the count of llm-basics 4.3) and predict which passes the matrix library runs with the same matrix-product launches, because it pads a product's rows up to whole tiles of 16 (tile padding); then you will check in the launch records of the simulated GPU that an 11-token prefill and a 1-token decode step fill one tile and launch products of the same shape while a 21-token prefill fills two tiles and launches wider ones.",
+          "labs": [
+            {
+              "name": "Predict from each forward pass's token count (supplied: the prompt for the prefill pass, then 1 per decode step) how many rows the matrix library computes for its products, because it pads a product's rows up to whole tiles of 16 (tile padding), and check in the launch records of the simulated GPU that an 11-token prefill and a 1-token decode step fill one tile and launch matrix products of the same shape, while a 21-token prefill fills two tiles and launches wider ones",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_07_3",
+          "goal": "Batch fixed groups",
+          "user_description": "You will pad several prompts to one length as one static batch, predict how many workgroups an elementwise add over the padded batch launches on the simulated GPU and how many of them only the padding needs, check both in its launch record, and regroup requests into pairs whose fixed batches waste fewer steps, seen as fewer workgroups launched.",
+          "labs": [
+            {
+              "name": "Pad several prompts to one length as one static batch and predict the GPU work the padding costs: an elementwise add over the padded batch on the simulated GPU launches one workgroup per 1,024 numbers, so its workgroups cover the padding rows too; check the prediction and the share only the padding needs in the add's launch record",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Regroup the same requests into batches of two so that fewer steps are wasted than with the order they arrived in, and see the waste on the simulated GPU: a supplied program runs every decode step of every batch as one launch with one workgroup per request row, so the workgroups launched for requests that had already finished are the wasted steps",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_4",
+          "goal": "Write the engine scheduler",
+          "user_description": "You will write an engine scheduler that lets finished requests leave and new ones join at every step, run its schedule on the simulated GPU one launch per step and read from the launch records that each launch has one workgroup per running request, and compare when each request finishes under static and under continuous batching and the request rows each runs on the GPU.",
+          "labs": [
+            {
+              "name": "Simulate an engine scheduler that lets finished requests leave and waiting ones join at every step, then run the simulated steps on the simulated GPU, one launch per step with one workgroup per running request, and read from the launch records that every step's launch is exactly as wide as the batch your scheduler formed and that no workgroup goes to a finished request",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the step at which each request finishes under static and under continuous batching (the step counts themselves are llm-basics 4.4's), name the requests that finish earlier under continuous batching, and see the GPU work of the two schedules on the simulated GPU: a supplied program runs both, one launch per step with one workgroup per request row, and the workgroups summed over each schedule are the request rows it ran: continuous batching runs no row for a finished request",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_5",
+          "goal": "Watch the engine batch",
+          "user_description": "You will run six prompts of different lengths with token limits from 1 to 4 (15 tokens in all) through the in-process engine, capped at three running requests, and read from the step report the step at which each request joins the batch, the step at which it leaves and the KV blocks the running requests hold; then you will find which of two saved batching schedules predicts the order in which requests leave. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Run six prompts with different token limits through the engine, capped at three running requests, and read from the step report the step at which each request joins the batch and the step at which it leaves, and that the running requests hold KV blocks on the simulated GPU at every token step",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the order in which four requests leave the batch with two supplied batching simulations, then find which one matches the engine",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_6",
+          "goal": "Keep a sliding window",
+          "user_description": "You will keep only the last 32 tokens' keys and values in a ring buffer of 32 slots on the simulated GPU and show that attention over the ring equals full attention with a sliding-window mask, then add a learned sink logit per head (gpt-oss: an extra softmax column with no value), one way models keep the first tokens visible, equal to its masked reference, and compare the KV bytes per layer at 16 bits for 4 heads of 32 numbers (16,384 for the window against 131,072 for all 256 tokens, and 18,432 for the window plus the 4 kept first tokens of StreamingLLM, the other way, which the reading shows); then load a supplied tiny model whose every layer has a 32-token window in the engine and read from the step report that its KV blocks drop from the prompt's 5 to 3 after the first step and stay at 3 (window 32 / block 16 + 1) while a full-attention model of the same size needs one more block every 16 tokens. The reading uses gpt-oss (sliding and full layers in turn) and Gemma 3 as examples, explains that a sliding layer's decode work stops growing with the context, and names evicting tokens by importance (H2O, SnapKV) and compressing only the layers that hold a growing cache as ideas outside the labs.",
+          "labs": [
+            {
+              "name": "Keep the last 32 tokens' keys and values in a ring buffer on the simulated GPU, show that attention over the ring equals full attention with a sliding-window mask, add a learned sink logit equal to its masked reference, and compare the KV bytes of the window against the full cache (kept first tokens, StreamingLLM's other way, are in the reading only)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the supplied tiny model whose every layer has a 32-token window in the engine, generate 40 tokens after a 72-token prompt, and read from the step report that its KV blocks drop from the prompt's 5 to 3 after the first step and stay at 3 while a full-attention model of the same size would need 7",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_7",
+          "goal": "Find what bounds prefill and decode",
+          "user_description": "You will count, for one forward pass of the tiny model, the FLOPs of its 15 matrix products (2 x tokens x the weight numbers of each) and the bytes the pass must read (every weight once per pass, plus the KV cache it attends over) for a 64-token prefill pass and a 1-token decode pass, divide them into each pass's arithmetic intensity, place both on a roofline drawn from a peak rate and a memory bandwidth given as data and name the prefill pass compute-bound and the decode pass memory-bound, checking your weight bytes against the GPU memory counter. The reading says the times this predicts (time to first token grows with the prompt; time per output token is set by the bytes each decode step reads) match what first-engine-runs 3.1 and 3.3 computed from recorded timestamps; the lab counts and predicts no speed.",
+          "labs": [
+            {
+              "name": "Count the FLOPs and bytes of a prefill pass and a decode pass of the tiny model, compute each pass's arithmetic intensity, place both on a roofline drawn from a stated peak rate and memory bandwidth, name each compute-bound or memory-bound, and check the weight bytes against the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_8",
+          "goal": "Place a scheduler's choices on the roofline",
+          "user_description": "You will extend the counted FLOPs and bytes of one pass to the choices an engine scheduler makes, a decode step batched over 1, 16 and 64 requests and a 512-token prompt prefilled whole or in chunks of 64 beside 15 decoding requests, and say for each step which side of the ridge point it falls on and what the choice costs in steps; the lab counts and predicts no speed.",
+          "labs": [
+            {
+              "name": "Extend the counted intensity of llm-inference-mechanics 7.7 to a scheduler's choices, a decode step batched over 1, 16 and 64 requests and a 512-token prompt prefilled whole or in chunks of 64 beside 15 decoding requests, say for each step which side of the ridge it falls on and count the steps each choice takes",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 8,
+      "project_name": "Prefix Sharing and Eviction",
+      "phase": 1,
+      "goal": "By the end you can store token lists in a prefix tree so shared beginnings are kept once, simulate reusing cached blocks for prompts that start alike and removing the least recently used prefixes when memory runs out, check on the simulated GPU with the GPU memory counter and the peak memory counter the KV memory sharing saves and eviction frees, see the prefill a chat saves as fewer work-items in launch records, read from the engine's cached-token count how many prompt tokens it reused, keep part of the weights and the KV cache in CPU memory and read what the engine moved there, work out when a disk tier pays from stated transfer and compute rates, and route requests to the worker that already caches their prefix.",
+      "builds_on": {
+        "chapter_id": 7,
+        "topic": "KV Cache Size, Prefill and Batching"
+      },
+      "learning_outcomes": [
+        "Build a prefix tree",
+        "Share common prefixes",
+        "Evict when memory is full",
+        "See a prefix reused",
+        "Offload KV and weights to CPU memory",
+        "Decide when a disk tier pays",
+        "Route requests by cached prefix"
+      ],
+      "topics": [
+        "tree",
+        "tree node",
+        "prefix",
+        "recursion",
+        "prefix cache",
+        "radix tree",
+        "eviction",
+        "least recently used",
+        "cached tokens",
+        "cache hit",
+        "hash",
+        "block hash",
+        "prompt caching",
+        "offload",
+        "CPU tier",
+        "pinned host memory",
+        "offloading connector",
+        "disk tier",
+        "NVMe",
+        "recompute versus reload",
+        "worker",
+        "round-robin",
+        "prefix-aware routing"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_08_1",
+          "goal": "Build a prefix tree",
+          "user_description": "You will store several token lists in a tree made of dictionaries so that shared beginnings are stored once, look up how much of a new list is already stored, and check with the GPU memory counter that keys-and-values memory on the simulated GPU is taken once per tree node and, for a new list, only for its tokens not yet in the tree.",
+          "labs": [
+            {
+              "name": "Store several token lists in a tree made of dictionaries so that shared beginnings are stored once, then give every tree node one token's keys and values on the simulated GPU and check with the GPU memory counter that the tree takes the GPU memory of its nodes, not of all the tokens of all the lists",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Look up how much of a new token list is already stored in a prefix tree, and make on the simulated GPU only the keys-and-values memory of the tokens that are not, checking the bytes with torch.cuda.memory_allocated()",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_2",
+          "goal": "Share common prefixes",
+          "user_description": "You will simulate reusing cached blocks when two prompts start with the same tokens, from their saved shared lengths; you will check with the GPU memory counter the KV memory sharing saves on the simulated GPU, and count the prompt tokens a multi-turn chat does not compute again, seen as fewer work-items in the launch records of its prefill work.",
+          "labs": [
+            {
+              "name": "Simulate reusing cached blocks when prompts start with the same tokens, then take only the new blocks as KV memory on the simulated GPU and check with the GPU memory counter how much GPU memory sharing saved: shared blocks are bytes never allocated",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count the prompt tokens a multi-turn chat does not have to compute again when each turn extends the one before, and see the saving in launch records on the simulated GPU: a supplied program runs, for every turn, the elementwise add each layer applies to the hidden states of the tokens it computes, once without and once with the cached blocks, and you read how many work-items each launch needed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_3",
+          "goal": "Evict when memory is full",
+          "user_description": "You will simulate removing the least recently used cached prefixes when memory runs out and replay requests against a cache of two sizes, counting hits and evictions; on the simulated GPU you will hold the cached prefixes as KV blocks and read from the GPU memory counter the memory each eviction frees, and from the peak memory counter the most the cache holds, while a small cache writes more bytes.",
+          "labs": [
+            {
+              "name": "Remove the least recently used cached prefixes when memory runs out and stop as soon as enough blocks are free, then hold the cached prefixes as KV blocks on the simulated GPU, drop the evicted ones there and check with the GPU memory counter that the memory freed is exactly the evicted blocks",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Replay a list of requests against a prefix cache of two sizes and count the cache hits and evictions, then replay it on the simulated GPU, where every miss writes the prefix's KV block to GPU memory and every eviction frees one, and read from the peak GPU memory counter that the cache never holds more than its capacity while a small cache writes more bytes to the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_4",
+          "goal": "See a prefix reused",
+          "user_description": "You will run two prompts with the same beginning through the in-process engine, one new token each, and read, from the cached-token count it reports for the second, how many prompt tokens were reused: whole blocks of 16 tokens only, because vLLM's prefix cache finds blocks by a block hash (a fingerprint of a whole 16-token block and of every block before it), not by walking a radix tree. The reading connects this to provider prompt caching, the same server-side prefix cache sold through an API (Anthropic's cache entries live 5 minutes by default and cache reads cost 0.1 times the input price; OpenAI caches long prefixes by itself; Gemini caches a context you name), and to the two habits that make it hit: keep per-session headers out of the stable system prompt so it starts at token 0, and send turn N unchanged as the start of turn N + 1. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Run two prompts with the same beginning through the engine, one new token each, and read the cached-token count the engine reports for the second",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the cached-token count from the shared length and the block size, then check each prediction with the engine",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_5",
+          "goal": "Offload KV and weights to CPU memory",
+          "user_description": "You will load the engine with part of its weights kept in CPU memory (cpu_offload_gb) and read from the engine's own count that the weights held on the simulated GPU fall from 2,760,192 to 137,728 bytes while the greedy tokens stay the same, the GPU reading the rest from pinned host memory; then load it with a CPU tier for the KV cache (vLLM's offloading connector with 64 MiB of host memory), clear the GPU prefix cache, send the same prompt again and read 64 cached tokens brought back from the CPU tier against 0 without the connector. The reading adds that a full GPU pool can move blocks to host memory instead of deleting them and that an agent's idle session can park its KV cache there during a tool call; the startup log rounds the offloaded weights to 0.0 GiB, so the bytes come from the engine's own count.",
+          "labs": [
+            {
+              "name": "Load the engine with part of its weights kept in CPU memory and read from the engine's own count how many weight bytes stay on the simulated GPU, check that the greedy tokens do not change, and work out the bytes that moved",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the engine with a CPU tier for its KV cache, clear the GPU prefix cache between two runs of one prompt, and read that the second run gets its cached tokens back from the CPU tier",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_6",
+          "goal": "Decide when a disk tier pays",
+          "user_description": "You will work out, from stated transfer rates and recompute rates given as data (not measured: the simulator gives no time, and a disk offload in the lab pod writes no files because the weights are read back from the original safetensors file), the bytes of a cached prefix at a model's KV bytes per token, the seconds to bring it back from CPU memory and from an NVMe disk against the seconds to compute its prefill again, and the prefix length above which each tier pays; the reading adds that offload pays only when the working set no longer fits in GPU memory, so a KV cache moves to host only past capacity.",
+          "labs": [
+            {
+              "name": "Work out the bytes of a cached prefix, the seconds to reload it from CPU memory or disk against the seconds to compute it again, and the prefix length from which each tier pays, from rates stated as data",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_7",
+          "goal": "Route requests by cached prefix",
+          "user_description": "You will write a router that keeps, for each of several simulated workers, the block hashes of the 16-token blocks it has cached, and sends each request to the worker with the most cached prefix blocks minus a cost for its load; predict the cached tokens under round-robin and under your prefix-aware routing on an agent trace whose turns share a system prompt and on reinforcement-learning groups of 8 samples of one prompt (the reading says in one line that a model being trained by reinforcement learning asks the engine for 8 replies to the same prompt at once, so all 8 share its prefix; round-robin finds the right worker for about 1 in N requests); then replay worker 0's requests on one in-process engine with prefix caching and check that the sum of its cached-token counts equals your block-granular prediction, and that a group sent as one request with n = 8 caches its 31-token prompt once (16 cached tokens).",
+          "labs": [
+            {
+              "name": "Write a router that keeps the block hashes each simulated worker caches and sends each request to the worker with the most cached prefix blocks minus a cost for its load, and compare the cached tokens it predicts with round-robin on an agent trace and on groups of 8 samples of one prompt",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Replay the requests your router sent to worker 0 on one in-process engine with prefix caching, check that its cached-token counts equal your block-granular prediction, and see that a group of 8 samples sent as one request caches the prompt once",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 9,
+      "project_name": "Quantize a Model to 8 Bits and Below",
+      "phase": 1,
+      "goal": "By the end you can quantize a list of numbers and the linear weights of a tiny model to 8-bit whole numbers with one scale per tensor or per row on the simulated GPU and convert them back, predict and check with the GPU memory counter what 8-bit copies save against float32 and BF16 and that a fake-quantized copy saves nothing, measure the error per number, per tensor and per layer and see in launch records that the error is a few launches and that the copy runs the same work, rotate a weight before 4-bit quantization to tame an outlier channel, judge the copy by how often its top token changes, by its perplexity against a pass threshold read with one CPU wait, and by how many of its replies from the engine match the original model's, predict and check the peak memory of quantizing while loading and the bytes tensor-parallel shards change, and choose a precision per layer under a byte budget, checked on the output and in the engine's kernel table.",
+      "builds_on": {
+        "chapter_id": 4,
+        "topic": "Logprobs and Perplexity"
+      },
+      "learning_outcomes": [
+        "Quantize with a scale",
+        "Measure quantization error",
+        "Check output drift",
+        "Quantize a tiny model",
+        "Measure layer error",
+        "Check perplexity",
+        "Run the dequantized copy",
+        "Quantize while loading",
+        "Choose a precision per layer",
+        "Run a mixed-precision checkpoint"
+      ],
+      "topics": [
+        "8-bit whole number",
+        "dequantize",
+        "zero point",
+        "FP8 E4M3",
+        "FP8 E5M2",
+        "quantization",
+        "scale",
+        "per-channel scale",
+        "quantization error",
+        "mean squared error",
+        "output drift",
+        "fake quantization",
+        "weight quantization",
+        "per-layer error",
+        "Hadamard matrix",
+        "orthogonal matrix",
+        "Hadamard rotation",
+        "outlier channel",
+        "MXFP4",
+        "pass threshold",
+        "online quantization",
+        "peak memory",
+        "tensor-parallel shard",
+        "scale-then-shard",
+        "KL divergence",
+        "mixed-precision plan",
+        "layer sensitivity",
+        "mixed-precision checkpoint",
+        "kernel table"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_09_1",
+          "goal": "Quantize with a scale",
+          "user_description": "You will convert a list of numbers to 8-bit whole numbers using a scale and convert it back, do the same for 2^20 = 1,048,576 numbers on the simulated GPU and match your list version, see what a halved or doubled scale does (clipped values, coarse steps), give each row of a weight its own scale (per-channel) and see that one outlier row then no longer coarsens the steps of the others, and predict and check with the GPU memory counter that the 8-bit copy takes exactly a quarter of the GPU memory of the float32 one and half of a 16-bit (BF16) one at any scale (2^20 numbers fill whole 512-byte blocks, so the rounding does not blur the ratio). The reading adds a zero point, the whole number that stands for 0 when values are not centred on 0, and the two 8-bit float formats used instead of whole numbers, FP8 E4M3 (largest value 448) and FP8 E5M2 (largest 57,344).",
+          "labs": [
+            {
+              "name": "Convert a list of numbers to 8-bit whole numbers using a scale and convert it back, then do the same conversion on the simulated GPU for a tensor of a million numbers, check it number for number against your list version, and see with the GPU memory counter that the 8-bit copy takes one byte per number, a quarter of the float32 tensor's",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Halve and double the scale and see values clipped at one end and steps grow coarse at the other, then predict the GPU memory of a tensor's float32, float16 and 8-bit copies and check the predictions with the GPU memory counter on copies made at different scales: the scale changes the values, not the bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_09_2",
+          "goal": "Measure quantization error",
+          "user_description": "You will measure the difference between a list of numbers and its quantized copy as a mean squared error and find the number that suffers most, compute the same error for a million numbers on the simulated GPU, and read from the launch records that the error is a few launches with one reduction.",
+          "labs": [
+            {
+              "name": "Measure the difference between a list of numbers and its quantized copy as a mean squared error and find the number that suffers most, then compute the same error on the simulated GPU for a million numbers and see from the launch records of your function that the whole error over a million numbers is a few launches with one reduction",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_3",
+          "goal": "Check output drift",
+          "user_description": "You will compare the tiny model's logits with those of a provided fake-quantized copy on the simulated GPU (quantize-dequantize: every linear weight rounded to 8 bits with its scale and turned back into 32-bit floats, so it carries the 8-bit error but not the 8-bit storage), count how often the top token changes, and see with the GPU memory counter that the copy takes the same GPU memory as the original.",
+          "labs": [
+            {
+              "name": "Compare the tiny model's next-token scores with those of a supplied 8-bit copy on the simulated GPU, count how often the top token changes, and see with the GPU memory counter that the copy, dequantized and stored as 32-bit floats, takes the same GPU memory as the original: quantizing and restoring saves no GPU memory",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_4",
+          "goal": "Quantize a tiny model",
+          "user_description": "You will quantize every linear weight of a tiny model (its 15 matrices) to 8-bit whole numbers with one scale each on the simulated GPU and keep the embedding table and the five norm vectors unquantized, as deployed models do (they hold under 4% of the parameters, and a norm's or an embedding row's error reaches every token that uses it), save a fake-quantized copy that ordinary model code can load, predict and check with the GPU memory counter the weights' memory in float32 and in 8 bits and state the saving against a 16-bit (BF16) copy, which is half, and compute each tensor's scale and error against a supplied fake-quantized copy on the GPU, bringing all errors back with one wait, to find the named tensor with the largest error. The reading adds the sizes of real models before and after quantization, given as data: Llama 3 70B takes 131.4 GiB at BF16, 67.7 with FP8 weights and 36.8 at 4 bits, so one data-center GPU (the GPU the labs simulate) at a 0.9 memory share holds 51 requests of 8,192 tokens at BF16, 76 with FP8 weights and 153 with FP8 weights and an FP8 KV cache; Qwen3-30B-A3B goes from 56.9 to about 29 GiB, its memory following its total, not its active, parameters; DeepSeek-V3 takes about 625 GiB (671 billion parameters at 1 byte) in its native FP8 against about 1.25 TiB at BF16; gpt-oss-120b takes 60.8 GiB as shipped, about 4.47 bits per weight on average, against about 217.6 GiB at BF16.",
+          "labs": [
+            {
+              "name": "Quantize every linear weight of the tiny model (its 15 matrices) to 8-bit whole numbers with one scale each on the simulated GPU, keeping the embedding table and the five norm vectors unquantized as deployed models do, save a fake-quantized copy that ordinary model code can load, and predict how much GPU memory the model's weights take in float32, in BF16 and as 8-bit whole numbers, checking the float32 and 8-bit figures with the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Report the scale of each weight tensor of the tiny model, compute on the simulated GPU each tensor's quantization error against the supplied 8-bit copy and find which of three named tensors has the largest, bringing all 21 errors back to the CPU with one wait for the GPU instead of one per tensor",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_5",
+          "goal": "Measure layer error",
+          "user_description": "You will compare each layer's output before and after quantization on the simulated GPU, report the mean squared error per layer, name the worst layer and find the one quantized layer of a supplied copy, and see from the launch records that both models run the same launches and that the comparison is one subtraction, squaring and mean per layer; then rotate a weight with a 32 \u00d7 32 block Hadamard matrix before quantizing it to 4 bits on the GPU (MXFP4: 4-bit values sharing one power-of-two scale per 32) and see that a weight with planted outlier channels comes back with a smaller error while the product of a rotated input and a rotated weight equals the original product, the rotation being exact and the same on every run; the reading states why with a 2 \u00d7 2 check: the Hadamard matrix H = [[1, 1], [1, \u22121]] gives H\u00b7H\u1d40 = 2\u00b7I, so H / \u221a2 is orthogonal, and rotating the input by it and the weight by it leaves their product unchanged.",
+          "labs": [
+            {
+              "name": "Compare each layer's output of the tiny model and of its 8-bit copy on the simulated GPU, report the mean squared error per layer and name the worst layer, and see from the launch records of your own layer pass on each model that both run the same launches: the error is in the numbers, not in the work",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find, from the error of each layer's output, the one layer of a supplied copy whose weights were quantized, computing the per-layer errors on the simulated GPU, and see from the launch records of your comparison that it is one subtraction, one squaring and one mean reduction per layer",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Rotate a weight in blocks of 32 with a Hadamard matrix before a 4-bit MXFP4 round trip on the simulated GPU, show that the rotation leaves the layer's product unchanged, and that a weight with planted outlier channels comes back with a smaller error, the same on every run",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_6",
+          "goal": "Check perplexity",
+          "user_description": "You will compute perplexity for the tiny model and for its 8-bit copy on the simulated GPU, over 16 characters each predicted from the 16 before it, and apply a pass threshold to the change, keeping every number on the GPU so that the CPU waits for the GPU once, for the decision.",
+          "labs": [
+            {
+              "name": "Compute perplexity for the tiny model and for its 8-bit copy on the simulated GPU and apply a pass threshold to the change, keeping every number on the GPU until the decision so that the CPU waits for the GPU once",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_7",
+          "goal": "Run the dequantized copy",
+          "user_description": "You will load the engine with a supplied fake-quantized 8-bit copy of the tiny model (quantize-dequantize, stored as 32-bit floats) and count how many of four greedy replies, four tokens each, match the original model's replies, which a supplied function computes on the CPU before the engine loads, and read from the step report that the copy's engine holds the same KV block pool as the original's, because a fake-quantized copy saves no memory; inference-engine-internals loads a copy that keeps its weights in 8 bits. The tiny model's scores are almost flat, so expect few matches; a trained model would match far more often.",
+          "labs": [
+            {
+              "name": "Load the engine with a supplied fake-quantized 8-bit copy of the tiny model (quantize-dequantize), count how many of its greedy replies match the original model's, token for token, and read from the step report that the copy's engine holds the same KV block pool on the simulated GPU as the original's: the copy is stored as 32-bit floats and loaded as float16, so it takes the same memory",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_8",
+          "goal": "Quantize while loading",
+          "user_description": "You will place the tiny model's weights and a supplied 4,096-token output head (the largest single layer) on the simulated GPU in two ways and quantize them to FP8 E4M3: all 16-bit weights first and then their FP8 copies, or one layer at a time with each layer quantized as it arrives and its 16-bit copy freed; predict both peaks from the tensor shapes (the whole 16-bit model plus the FP8 copies, against the FP8 model plus the largest 16-bit layer), check them with the peak memory counter in whole 512-byte blocks, and then quantize the two column-parallel halves of one layer (each half of its weight's output rows) as two tensor-parallel shards on one GPU: with one per-tensor scale each, the shards' FP8 bytes differ from the one-GPU copy in a count you report, while computing the scale on the whole weight and then cutting the shards differs in 0 bytes, and per-output-row scales agree for column shards either way, for a reason you state. The reading shows the engine doing the same at load (quantization=\"fp8\": 8 linear layers in FP8, the embedding and head left in 16 bits, the model's weights 1,453,568 bytes against 2,760,192).",
+          "labs": [
+            {
+              "name": "Place the tiny model's weights and a supplied 4,096-token output head on the simulated GPU in float16 and quantize them to FP8 E4M3 in two orders, all at once or one tensor at a time, predict each order's peak from the tensor shapes and check it with the peak memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Quantize one layer of the tiny model to FP8 as two tensor-parallel shards on the simulated GPU, each half of its weight's output rows (the column-parallel split of the lesson), and count the bytes that differ from the one-GPU copy when each shard takes its own scale, when the scale is taken on the whole weight before cutting, and with one scale per output row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_9",
+          "goal": "Choose a precision per layer",
+          "user_description": "You will fake-quantize the tiny model's linear layers one at a time, and the supplied 4,096-token output head, to FP8 E4M3 and to MXFP4 on the simulated GPU, record for each the KL divergence of the next-token probabilities and the top-token agreement against the 16-bit model, and let a greedy plan choose a format per layer under a target of bits per weight; see that a layer with a smaller weight error can give a larger output error, that the plan's divergence is below an all-MXFP4 model of the same bytes, and that real stored copies of the plan grow the GPU memory counter by exactly the planned bytes. The reading says the log rules of llm-inference-mechanics 4.1 again, since KL divergence is a probability-weighted sum of log differences, and adds the usual rule: keep the output head, the router, the embeddings and the first and last layers higher.",
+          "labs": [
+            {
+              "name": "Fake-quantize the tiny model's linear layers one at a time to FP8 and to MXFP4 on the simulated GPU, measure each layer's output error as a KL divergence against the 16-bit model, choose a format per layer under a bits-per-weight target, and check the plan's real stored bytes with the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_10",
+          "goal": "Run a mixed-precision checkpoint",
+          "user_description": "You will load in the engine a supplied checkpoint that follows a per-layer plan, attention in FP8 and the feed-forward layers in MXFP4, generate greedy tokens with it, and read from the engine's kernel table which kernel each linear layer runs: 4 linear layers the FP8 kernel and 4 the MXFP4 kernel, as the plan's formats predict. The lab loads the engine once.",
+          "labs": [
+            {
+              "name": "Load a supplied checkpoint that keeps the tiny model's attention in FP8 and its feed-forward layers in MXFP4 in the engine, and read from its startup table which kernel each group of linear layers runs",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 10,
+      "project_name": "Speculative Decoding",
+      "phase": 1,
+      "goal": "By the end you can let a small draft model propose several tokens and check them in one pass of the full model on the simulated GPU, keeping the reply exactly what the full model alone would give in fewer full-model passes; apply the acceptance rule of sampled drafting and predict the tokens each draft round yields; turn on n-gram drafting in the engine and read its drafted and accepted tokens; and build the attention mask that checks a whole tree of drafts in one pass, knowing where drafts come from in today's engines.",
+      "builds_on": {
+        "chapter_id": 7,
+        "topic": "KV Cache Size, Prefill and Batching"
+      },
+      "learning_outcomes": [
+        "Draft and verify by hand",
+        "Accept drafts by probability",
+        "Draft with n-grams in the engine",
+        "Verify a tree of drafts"
+      ],
+      "topics": [
+        "speculative decoding",
+        "draft model",
+        "target model",
+        "verify pass",
+        "accepted token",
+        "acceptance rule",
+        "acceptance rate",
+        "rejection sampling",
+        "tokens per draft round",
+        "geometric series",
+        "n-gram drafting",
+        "draft tokens",
+        "acceptance metrics",
+        "draft branch",
+        "token tree",
+        "tree attention mask",
+        "draft head",
+        "EAGLE",
+        "multi-token prediction",
+        "suffix drafting"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_10_1",
+          "goal": "Draft and verify by hand",
+          "user_description": "You will let a supplied one-layer draft copy of the tiny model propose 3 tokens greedily, check all of them with one forward pass of the full model on the simulated GPU, keep the drafts up to the first one the full model would not have picked and add the full model's own next token, and show that the reply equals the full model's greedy reply token for token and count the full model's passes on the pass counter, fewer than plain greedy whenever a draft is accepted (with the tiny model's random weights almost no draft is, so the speed-up is near zero: the lab shows the equality and the pass count, not a saving); with the full model as its own draft every draft is accepted, and with a draft that always proposes the same token none is. The reading explains draft-model speculative decoding in engines and why the labs do not run it in vLLM (in the lab pod one load took 193 s and a one-layer slice of a random model got 3 of 81 drafts accepted). You will also read from the launch records that the verify pass is as many launches as one plain pass of the full model.",
+          "labs": [
+            {
+              "name": "Let a one-layer draft copy of the tiny model propose 3 tokens, check them with one pass of the full model on the simulated GPU, keep the agreeing ones plus the full model's own next token, and show that the reply equals the full model's greedy reply and count the full model's passes, fewer than plain greedy whenever a draft is accepted (with the random weights almost none is: the lab shows equality and the pass count, not a saving)",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run a supplied speculative decoder on the simulated GPU with three drafts, the one-layer copy, the full model itself and a draft that always proposes the same token, and compute from its round report the tokens per target pass and the acceptance of each, predicting the two extremes",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_2",
+          "goal": "Accept drafts by probability",
+          "user_description": "You will apply the acceptance rule of sampled speculative decoding (accept a draft token with probability min(1, p_target / p_draft); after a rejection draw from what is left, max(0, p_target \u2212 p_draft) renormalised) to a draft and a target distribution on the simulated GPU, show with 100,000 seeded draws that the kept token follows the target distribution exactly, and predict the tokens one draft round yields from an acceptance rate \u03b1 and a draft length k, (1 \u2212 \u03b1^(k+1)) / (1 \u2212 \u03b1), checked against a simulation of 1,000 seeded rounds; the reading derives that formula: an expected value is a probability-weighted sum (a fair die's is 1/6 \u00d7 1 + \u2026 + 1/6 \u00d7 6 = 3.5), the round yields its i-th token when the first i \u2212 1 drafts were all accepted, with probability \u03b1^(i\u22121), so the expected tokens are 1 + \u03b1 + \u03b1\u00b2 + \u2026 + \u03b1^k, and multiplying that sum by (1 \u2212 \u03b1) cancels every term but 1 \u2212 \u03b1^(k+1); it adds when a longer draft stops paying and that engines judge a drafter by tokens per target pass, measured again after every fine-tune. You will also read from the GPU memory counter that the kept tokens take 800,256 bytes, 8 per draw in whole blocks.",
+          "labs": [
+            {
+              "name": "Apply the acceptance rule of sampled speculative decoding to a draft and a target distribution on the simulated GPU and show with 100,000 seeded draws that the kept tokens follow the target distribution",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the tokens one draft round yields from the acceptance rate and the draft length, check the formula against a seeded simulation of 1,000 rounds, and find the draft length that gives the most tokens per unit of work when a draft token costs a share of a target pass",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_3",
+          "goal": "Draft with n-grams in the engine",
+          "user_description": "You will load the engine with n-gram drafting (prompt lookup: drafts copied from earlier text of the same request, 3 tokens per draft), generate 16 tokens for two repetitive prompts, read from the engine's metrics the drafts, the draft tokens and the accepted tokens (18, 54 and 48 in the measured run, 16 accepted at each of the 3 draft positions) and check that the tokens equal a saved run without drafting; the reading explains that accepted tokens mean fewer target-model steps (the simulator gives no speed), that a check should fail when acceptance reads exactly 1.00 or 0 because that marks a silently broken drafter, and that a draft length making query heads \u00d7 (1 + draft tokens) a multiple of the matrix tile fills the tile.",
+          "labs": [
+            {
+              "name": "Load the engine with n-gram drafting, generate 16 tokens for two repetitive prompts, read the drafted and accepted tokens from the engine's metrics and check that the tokens equal a saved run without drafting",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_4",
+          "goal": "Verify a tree of drafts",
+          "user_description": "You will build the attention mask that lets one pass check two draft branches, then a whole tree of drafts given by each draft's parent, on one attention layer of GPU tensors on the simulated GPU (each draft token sees the prompt, itself and its own ancestors, nothing else), check that every branch's output rows equal running that branch alone, and count the draft tokens one tree pass checks against one chain; the reading compares where drafts come from: a separate draft model, draft heads on the target (EAGLE reads the target's hidden states; the older Medusa heads are fading), multi-token prediction layers trained with the model (DeepSeek-V3), suffix drafting from earlier replies, and why checking 4 tokens of a mixture-of-experts model can wake up to 4 times the experts one token does. You will also read from the launch records that a tree pass is the same number of named launches as a chain pass, with the same names except the softmax, whose template carries the row width.",
+          "labs": [
+            {
+              "name": "Build the attention mask that lets one pass check two draft branches after a shared prompt, on one attention layer of GPU tensors, and show that each branch's rows equal running that branch alone",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Build the mask of a whole tree of drafts from each draft's parent, check every root-to-leaf path's rows against that path alone on the simulated GPU, and count the draft tokens one tree pass checks against one chain",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

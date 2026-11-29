@@ -1,0 +1,484 @@
+{
+  "track_name": "From Framework to GPU",
+  "description": "You learn how ROCm's tools, projects and libraries are layered from PyTorch, vLLM and Triton down to the GPU, at the depth your path needs: the families, the main chain of libraries and what a running framework loads on every path, one call traced through the runtime to its kernel, the library behind each kernel and the points where tools attach on the inference and kernel paths, the compile paths to a gfx950 code object and hipBLASLt's own dependencies on the kernel path, and the CUDA names of GPU hardware and tools with their AMD counterparts on the kernel path.",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "PyTorch: First Tensors",
+    "The ROCm Stack",
+    "Linux and Shell on a GPU Machine",
+    "C++ and GPU Kernels",
+    "Your First GPU Kernel"
+  ],
+  "total_chapters": 4,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "From Framework to GPU",
+      "chapters": "1-4",
+      "description": "You learn how ROCm's tools, projects and libraries are layered from PyTorch, vLLM and Triton down to the GPU, at the depth your path needs: the families, the main chain of libraries and what a running framework loads on every path, one call traced through the runtime to its kernel, the library behind each kernel and the points where tools attach on the inference and kernel paths, the compile paths to a gfx950 code object and hipBLASLt's own dependencies on the kernel path, and the CUDA names of GPU hardware and tools with their AMD counterparts on the kernel path.",
+      "focus": "Families, the Main Chain and What a Framework Loads, The Runtime Path From a Call to a Kernel, Build Paths and Library Dependencies, CUDA Names on AMD Hardware"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        9,
+        10,
+        12
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "cpp-and-gpu-kernels": {
+      "course_name": "C++ and GPU Kernels",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Families, the Main Chain and What a Framework Loads",
+      "phase": 1,
+      "goal": "By the end you can say in plain words what ROCm, HIP and ROCr are, find how ROCm is installed on the lab image and which ROCm packages PyTorch requires, follow the main chain of libraries from PyTorch's GPU library through hipBLASLt, HIP and ROCr to the driver interface, show that importing PyTorch loads every math library while kernel files arrive only when a matrix product of each dtype first runs on the simulated GPU, and sort ROCm's components into eight families and find each one's file or show that it is absent.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Find how ROCm is installed",
+        "Follow the main chain to the GPU",
+        "See what a running framework loads",
+        "Map the ROCm families"
+      ],
+      "topics": [
+        "ROCm",
+        "HIP",
+        "package metadata",
+        "symbolic link",
+        "NEEDED entry",
+        "readelf",
+        "dependency chain",
+        "driver interface",
+        "/proc/self/maps",
+        "code-object file",
+        "linked versus loaded on first use",
+        "float16",
+        "library family",
+        "wildcard pattern",
+        "os.walk",
+        "fnmatch"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Find how ROCm is installed",
+          "user_description": "You will find out how ROCm, AMD's software between a program and an GPU, is installed on the lab image: as Python packages (rocm-sdk-core, rocm-sdk-libraries, rocm-sdk-devel and a gfx950 device package), not under /opt/rocm; you will read from their metadata which ROCm packages PyTorch requires, follow a library file's symbolic links to the file they end at and name the package folder that holds it, and count which package folders hold the ROCm libraries that a matrix product (a matrix times a matrix) on the simulated GPU has loaded.",
+          "labs": [
+            {
+              "name": "Read from the installed packages' metadata which ROCm packages PyTorch requires, find which package folder holds a library file once links are followed, and count which package folders hold the ROCm libraries a matrix product on the simulated GPU has loaded",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Follow the main chain to the GPU",
+          "user_description": "You will read each shared library's NEEDED entries (a shared library is a file of compiled code that a program loads when it starts; its NEEDED entries are the libraries it asks the loader for) and follow them from PyTorch's GPU library libtorch_hip.so through hipBLASLt to the HIP runtime libamdhip64, the ROCr runtime libhsa-runtime64 and the driver-interface library below it, librocm_sysdeps_drm_amdgpu, through which ROCr reaches the GPU driver in the operating system (in the lab the simulator answers in the driver's place); a supplied search builds the graph of NEEDED entries and counts the fewest steps between two libraries; you will check chains of libraries in that graph, read from it the fewest steps from PyTorch to each layer, and show that hipBLASLt reaches ROCr only through HIP.",
+          "labs": [
+            {
+              "name": "Follow, in a supplied graph of the NEEDED entries of shared libraries, the chain from PyTorch's GPU library down to the HIP runtime, the ROCr runtime and the driver-interface library below them, check chains of libraries and read the fewest steps from PyTorch to each layer",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "See what a running framework loads",
+          "user_description": "You will snapshot the list of files a running PyTorch program has loaded (/proc/self/maps) after each of its steps on the simulated GPU and show that linking is not using: import torch already loads every math library libtorch_hip.so needs, while kernel files, the code-object files that hold compiled GPU kernels, arrive only at first use: the first float32 matrix product loads hipBLASLt's Kernels.so-000-gfx950.hsaco and one TensileLibrary_SS_SS code-object file, a softmax (the operation that turns a row of scores into shares that add up to 1) loads nothing because it is PyTorch's own kernel, and a float16 product (float16: numbers stored in 2 bytes, half of float32's 4) loads one more file, TensileLibrary_HH_HH.",
+          "labs": [
+            {
+              "name": "Snapshot the files a PyTorch program has loaded after each of its steps on the simulated GPU and show that import loads the math libraries while kernel files arrive only at first use, for each dtype of matrix product",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Map the ROCm families",
+          "user_description": "You will sort the 10 ROCm components a running framework loads into eight families, the other 22 of the 32 given with their families: runtime and driver interface (HIP, the library a program calls to use the GPU, and ROCr, the runtime below HIP that hands work to the GPU), compilers, math libraries (hipBLASLt for matrix products, rocBLAS and others), AI and kernel libraries (MIOpen, AITER and others), communication (MoRI), system tools (rocminfo, which lists the devices ROCr sees, amd-smi, rocm-smi), debugging and profiling, and frameworks; you will find each one's file with one walk over the Python package folder or show that it is not there (MIGraphX and a library of composable_kernel's own are absent from the image; rocprof-compute is not among the Python packages: it is installed separately under /opt/rocprof-compute).",
+          "labs": [
+            {
+              "name": "Find the files of 32 ROCm components in one pass over the Python package folder, or record each as not there (rocprof-compute is not among the Python packages: it is installed separately under /opt/rocprof-compute), sort the 10 components a running framework loads into their families, the other 22 coming with theirs, and group all 32 by family",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "HIP",
+                "MoRI",
+                "hipBLASLt",
+                "rocBLAS",
+                "MIOpen",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "The Runtime Path From a Call to a Kernel",
+      "phase": 1,
+      "goal": "By the end you can follow one float32 matrix product through hipBLASLt's and the HIP runtime's logs to the code-object files it opens, the Cijk_ kernel it finds and its launch, and switch it to rocBLAS, name the library or framework that produced each kernel of a PyTorch program and of a vLLM engine and prove it from that library's own files, count what the engine loads at each step, show where the simulator, rocminfo and the profiler hooks attach to the stack and which tools (amd-smi, rocm-smi, rocprofv3) need a real GPU, show how Triton, AITER and MoRI keep compiled kernels in caches keyed by architecture and versions and what a cache pointed at the wrong folder does, and replay a TunableOp tuning file that changes the kernel a matrix product runs.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Families, the Main Chain and What a Framework Loads"
+      },
+      "learning_outcomes": [
+        "Trace one call from PyTorch to a kernel",
+        "Name the library behind each kernel",
+        "Find where the tools attach",
+        "Ship compiled-kernel caches",
+        "Replay a TunableOp tuning file"
+      ],
+      "topics": [
+        "HIPBLASLT_LOG_LEVEL",
+        "ROCBLAS_LAYER",
+        "BLAS backend",
+        "hipModuleLoad",
+        "hipModuleGetFunction",
+        "kernel name",
+        "solution table",
+        "Tensile kernel name",
+        "C++ extension",
+        "vLLM and Triton",
+        "inference engine",
+        "paged attention",
+        "enforce_eager",
+        "preload",
+        "rocprofiler-register",
+        "rocprofv3",
+        "ROCgdb",
+        "amd-smi",
+        "rocm-smi",
+        "real-GPU-only tool",
+        "num_warps",
+        "kernel cache",
+        "JIT compile",
+        "TRITON_CACHE_DIR",
+        "AITER_JIT_DIR",
+        "MORI_JIT_CACHE_DIR",
+        "TunableOp",
+        "tuning file",
+        "validator",
+        "solution index"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Trace one call from PyTorch to a kernel",
+          "user_description": "You will switch on each layer's log for one float32 matrix product on the simulated GPU and follow it down: hipBLASLt's own log (HIPBLASLT_LOG_LEVEL) names the kernel folder it reads, and the HIP runtime's log (AMD_LOG_LEVEL=3, met in rocm-stack 1.1) the code-object files hipModuleLoad opens, the Cijk_ kernel hipModuleGetFunction finds and the hipExtModuleLaunchKernel call with its grid and workgroup; then you will make PyTorch use rocBLAS instead and see rocBLAS's own log (ROCBLAS_LAYER=1: create a handle, then sgemm 256 x 256 x 256), a kernel loaded from memory and a differently named Cijk_ kernel giving the same product.",
+          "labs": [
+            {
+              "name": "Follow one float32 matrix product on the simulated GPU through hipBLASLt's log and the HIP runtime's log to the code-object files it opens, the Cijk_ kernel it finds and the launch it makes with its grid and workgroup",
+              "tools": [
+                "Python",
+                "hipBLASLt",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Make PyTorch do the same matrix product through rocBLAS instead of hipBLASLt, read rocBLAS's own log, see that its kernel comes from memory instead of a file and is named differently, and check that both give the CPU's product",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Name the library behind each kernel",
+          "user_description": "You will take the launch records of an addition, a matrix product and a softmax on the simulated GPU and sort each kernel name to the library that produced it (PyTorch's own kernels at::native and softmax_warp_forward, hipBLASLt's Cijk_ kernels, the HIP runtime's __amd_rocclr_ copies, or unnamed) and prove each from that library's own files (the one hipBLASLt solution table that lists the launched kernel, read through a supplied reader that decompresses it; libtorch_hip.so); then you will see which libraries vLLM, an LLM inference engine built on PyTorch, brings in at its import, its engine load and one generate (MoRI, Triton, vLLM's C++ extensions, flash_attn, hipBLASLt's float16 kernel files; AITER only when it is switched on; the engine runs eager, with enforce_eager, as every lab engine does, while production serving captures HIP graphs instead: graph capture without compilation loads far faster on the simulator than vLLM's default torch.compile mode), and sort the 311 launches of a saved vLLM generate to PyTorch, vLLM's C++ extensions (paged attention, its small-matrix product, RMS norm), hipBLASLt, the HIP runtime and the Triton kernels (GPU kernels written in Python) defined in vLLM's own Python files.",
+          "labs": [
+            {
+              "name": "Sort the launch records of an addition, a matrix product and a softmax on the simulated GPU by the library that produced each kernel, and prove each from that library's own files",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Snapshot the files a vLLM engine's process has loaded before vLLM is imported, after the import and after one generate on the simulated GPU, and count what each framework and library brought",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Sort the 311 kernel launches of a saved vLLM generate by the library or framework that produced each, and prove the vLLM ones from vLLM's own files: its C++ extensions and the Python files that define its Triton kernels",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Find where the tools attach",
+          "user_description": "You will show how tools hook into the stack: the lab's python3 and rocminfo start through rj, which attaches the program to the simulator simulator by preloading libsimulator.so; rocminfo calls the ROCr runtime directly, not HIP; HIP and ROCr each load rocprofiler-register, whose ROCPROFILER_REGISTER_ variables let a profiler attach; then you will list, once for the whole path, the tools that need a real GPU and are never run in the lab, read from the image's files and from measured results: amd-smi and rocm-smi (their libraries libamd_smi and librocm_smi64 need the amdgpu driver, although import torch loads both) and rocprofv3 (rocprofiler-sdk, which aborts on the simulator), and see that ROCgdb runs only with a private simulator in its own container.",
+          "labs": [
+            {
+              "name": "Show how a program is attached to the simulator, which runtime layer rocminfo and PyTorch enter the stack at, and which variables let a profiler attach, reading only the image's files and the running test's own process; the tools that need a real GPU are read from a supplied note, never run",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Ship compiled-kernel caches",
+          "user_description": "You will point Triton's cache at an empty folder, count the entries a first run of a supplied kernel writes, show that a second process writes none, that a copy of the folder given to a fresh process is used as it is, and that a new num_warps adds one entry, and read from an entry's metadata that it is keyed by the target (hip, gfx950, 64 lanes) and the kernel's settings; then you will see that AITER pointed at an empty JIT folder starts building its core module (`start build [module_aiter_core]`) where the image's default imports the prebuilt one, and that MoRI's read-only prebuilt cache set for a job that needs another kernel fails with PermissionError, so a cache is shipped with the image for the GPU architecture and stack versions it was built for and pointed at only by the jobs that use it.",
+          "labs": [
+            {
+              "name": "Count the entries a supplied Triton kernel writes into an empty cache folder, show that a second process and a fresh process given a copy of the folder write none while a new num_warps writes more, and read the target the entries are keyed by",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Tell from AITER's log whether it built or imported its core module, see that the image's default imports the prebuilt one while a run pointed at an empty folder builds it, show that MoRI's read-only prebuilt cache breaks a job that needs another kernel, and make a cache key that changes whenever the architecture, a version or a setting does",
+              "tools": [
+                "Python",
+                "MoRI",
+                "AITER",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Replay a TunableOp tuning file",
+          "user_description": "You will write a TunableOp tuning file for one float16 matrix product, its validator lines taken from PyTorch's own validators and one result line naming a hipBLASLt solution, find the file name PyTorch really reads (the GPU's ordinal inserted before `.csv`), and see in the product's launch record that replaying the file changes the chosen kernel's tile from MT32x16x64 to MT32x16x256 with the same result, while a file whose hipBLASLt version does not match is refused with `Failed validator` and the default kernel runs; tuning itself searches 74,739 candidates and is done on a real GPU, then recorded and frozen with the image.",
+          "labs": [
+            {
+              "name": "Write a TunableOp tuning file for one float16 matrix product, find the name PyTorch really reads, and see in the launch record that replaying the file changes the kernel's tile while a file with a wrong validator is refused and the default kernel runs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Build Paths and Library Dependencies",
+      "phase": 1,
+      "goal": "By the end you can list the steps by which hipcc and Triton's AMD backend turn source into a gfx950 code object and read the target from the code object and from the Triton cache, show that a build without gfx950 launches nothing on the gfx950 GPU, follow hipBLASLt's own dependencies: which libraries need it, what it needs, that a running matrix product has loaded all of them, and the kinds of gfx950 kernel files it reads at run time, and follow torch.compile to the fused Triton kernels it writes and launches.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "The Runtime Path From a Call to a Kernel"
+      },
+      "learning_outcomes": [
+        "Follow the hipcc and Triton compile paths",
+        "Follow hipBLASLt's own dependencies",
+        "Follow torch.compile to the Triton it writes"
+      ],
+      "topics": [
+        "offload bundle",
+        "target triple",
+        "Triton cache",
+        "compile stage",
+        "compiler IR",
+        "LLVM",
+        "ELF",
+        "user of a library",
+        "origami",
+        "rocRoller",
+        "compressed offload bundle",
+        "torch.compile",
+        "Inductor",
+        "fused kernel",
+        "pointwise autotuning"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Follow the hipcc and Triton compile paths",
+          "user_description": "You will read from hipcc's dry run the target it compiles the device code for (the triple amdgcn-amd-amdhsa and gfx950) and the targets it bundles, one per architecture when you ask for two, and read gfx950 from the code object's header, the programs hipcc runs on the way (AMD's clang compiling the device code, lld linking it into a code object, clang-offload-bundler packing it beside the host code, and the host compile) being listed in the reading; then you will run a Triton kernel on the simulated GPU, read the target in its cache entry's JSON (hip, gfx950, 64 lanes), the stages its AMD backend wrote to the cache (ttir, ttgir, llir, amdgcn, hsaco) being listed in the reading, and see in the HIP runtime's log that the kernel is loaded from memory with hipModuleLoadDataEx; last, you will see that a program built for gfx942 only launches nothing on the simulated gfx950 GPU and still exits 0, its launch reporting `device kernel image is invalid` only when the program asks, so a kernel build names the architectures it will run on.",
+          "labs": [
+            {
+              "name": "Read from hipcc's dry run the device target and the bundle's targets, one per architecture when two are asked for, and read gfx950 from the code object the build leaves, then predict whether a build launches on the simulated gfx950 GPU from the architectures it was built for",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run a Triton kernel on the simulated GPU, read the target its cache entry's JSON names, and show from the HIP runtime's log that the compiled kernel is loaded from memory",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Follow hipBLASLt's own dependencies",
+          "user_description": "You will find which libraries need hipBLASLt (PyTorch, rocBLAS, MIOpen, vLLM's extensions, hipDNN's plugin) and what hipBLASLt itself needs (HIP, origami, rocRoller, roctx, zlib), see that rocBLAS sits above hipBLASLt and MIOpen above both, check that a process running a matrix product on the simulated GPU has loaded every library hipBLASLt needs, and sort the 629 files of its gfx950 kernel folder into compressed offload bundles of kernels (.co, whose first bytes are CCOB), their solution tables (.dat.zlib) and plain code objects (.hsaco, ELF files), finding the tables that have no bundle of their own.",
+          "labs": [
+            {
+              "name": "Find which libraries need hipBLASLt, rocBLAS and MIOpen and what each of them needs, and check that a process running a matrix product on the simulated GPU has loaded every library hipBLASLt needs",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Sort the files of hipBLASLt's gfx950 kernel folder by kind, tell a compressed offload bundle of kernels from a plain code object by its first four bytes, and find the solution tables that have no bundle of the same name",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Follow torch.compile to the Triton it writes",
+          "user_description": "You will compile an elementwise function and a row sum with torch.compile, pointwise autotuning switched off, read the Triton source Inductor writes to its cache folder, sort each generated kernel by its name into pointwise (`triton_poi_fused_...`) or reduction (`triton_per_fused_...`) and name the operations it fused, see in the launch records that each compiled call is exactly one launch of its generated kernel where eager PyTorch launches one kernel per operation, and check each compiled result against the eager result; with the default settings Inductor benchmarks configurations first, 56 launches of the kernel and 555 fill launches on the simulator, which is why the lab switches it off.",
+          "labs": [
+            {
+              "name": "Compile an elementwise function and a row sum with torch.compile, pointwise autotuning off, sort the Triton kernels Inductor writes by kind and fused operations, and see in the launch records that each compiled call is one launch of its generated kernel with the eager result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "CUDA Names on AMD Hardware",
+      "phase": 1,
+      "goal": "By the end you can map CUDA and NVIDIA names for GPU hardware and tools to their AMD counterparts, say which pair differs in size, check the AMD wave size and LDS size on the simulated GPU, and widen a 32-lane mask from CUDA code to the 64 lanes of a wave.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Map CUDA names to AMD hardware and tools"
+      ],
+      "topics": [
+        "CUDA",
+        "warp",
+        "shared memory",
+        "tensor core",
+        "cuBLAS",
+        "Nsight"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Map CUDA names to AMD hardware and tools",
+          "user_description": "You will fill a cross-walk table from CUDA and NVIDIA names to AMD ones (a warp of 32 threads to a wave of 64 work-items, shared memory to LDS, tensor cores to matrix cores and their MFMA instructions, CUDA to HIP, cuBLAS to rocBLAS and hipBLASLt, Nsight to rocprofv3 and rocprof-compute), marking the row whose sizes differ, read the wave size PyTorch reports for the simulated GPU (64) and the LDS size of its simulator config (160 KB on the data-center GPU the labs simulate), and work out that a 32-lane mask from CUDA code must become a 64-lane one; the reading says which rows are the same idea under another name and which differ.",
+          "labs": [
+            {
+              "name": "Fill a cross-walk from CUDA and NVIDIA names to AMD names and check its two AMD numbers, the wave size and the LDS size, on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

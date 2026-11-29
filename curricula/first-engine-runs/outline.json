@@ -1,0 +1,437 @@
+{
+  "track_name": "First Engine Runs",
+  "description": "You generate text with an inference engine on the simulated GPU, load it from your own script, learn the limits its context length and GPU memory set, compute latency figures from recorded timestamps, and read from the simulator's launch records, the GPU memory counter and the engine's step report the GPU work and memory behind the tokens; the latency-percentile labs, the chat-trimming lab and the wrong-path load run on the CPU.",
+  "prerequisites": [
+    "LLM Basics",
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 3,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "First Engine Runs",
+      "chapters": "1-3",
+      "description": "You generate text with an inference engine on the simulated GPU, load it from your own script, learn the limits its context length and GPU memory set, compute latency figures from recorded timestamps, and read from the simulator's launch records, the GPU memory counter and the engine's step report the GPU work and memory behind the tokens; the latency-percentile labs, the chat-trimming lab and the wrong-path load run on the CPU.",
+      "focus": "Generate, Load an Engine and Stream, Engine Limits and the Step Report, Latency Figures and Tokens per Step"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        8,
+        9,
+        13
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Generate, Load an Engine and Stream",
+      "phase": 1,
+      "goal": "By the end you can run a script that generates text with vLLM, an inference engine, on the simulated GPU, write your own script that loads the engine, prints its reply to a prompt and shows in the startup log the memory the engine set aside before any prompt, and print each token the tiny model on the simulated GPU generates as soon as it is chosen and show from the simulator's launch records that each piece's forward pass ran before it arrived.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Generate with an engine",
+        "Load the engine in Python",
+        "Stream tokens out"
+      ],
+      "topics": [
+        "inference engine",
+        "vLLM",
+        "engine load",
+        "enforce_eager",
+        "graph capture",
+        "in-process",
+        "temperature 0",
+        "request output",
+        "streaming",
+        "Iterator[str] and Callable[[str], None]"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Generate with an engine",
+          "user_description": "You will run a provided script that loads vLLM, an inference engine, inside Python on the simulated GPU, gives it one sentence of text and prints an eight-token reply; you will save everything it prints to a file and pick the reply and the engine's start line out of it. The script loads the engine once.",
+          "labs": [
+            {
+              "name": "Run the supplied vLLM script on one sentence, save everything it prints, and pick the reply and the engine's start line out of the saved output",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Load the engine in Python",
+          "user_description": "You will write a script that imports the LLM class from vllm, loads a tiny model on the simulated GPU with the lab's settings, gives it one prompt and prints the reply, and see in the startup log that the engine set aside GPU memory for requests before any prompt; then make one generate call for several prompts and count each reply's tokens. The tiny model has random weights and one token per character, so a reply is a few characters, not words. Every lab load sets enforce_eager=True, so the engine launches each kernel itself; production engines record a step's kernel launches once and replay them instead (graph capture), which makes the load much slower on the simulator, so the labs keep the eager load. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Write the calls that load vLLM in-process on the simulated GPU and generate a reply to one prompt",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Generate replies for a list of prompts with one engine load and one generate call, and count the tokens of each reply",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Stream tokens out",
+          "user_description": "You will print each generated token as soon as it is chosen instead of waiting for the full reply, with the tiny model on the simulated GPU, and show from the simulator's launch records that each piece's forward pass, the same kernel launches every time, is done before the piece arrives. The reading shows a three-line generator, `def count(n):`, `for i in range(n):`, `yield i`, read by `for x in count(3): print(x)`.",
+          "labs": [
+            {
+              "name": "Hand out each generated token as soon as it is chosen instead of at the end of the reply, with the tiny model running on the simulated GPU, and show from the simulator's launch records that each piece's forward pass, 91 kernel launches, is done before that piece arrives",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Engine Limits and the Step Report",
+      "phase": 1,
+      "goal": "By the end you can check that a prompt fits a context window, predict the GPU memory a window of tokens takes as KV cache and check it with the GPU memory counter, trim a chat to fit, find the model path, weight dtype, context length and memory figures in vLLM's startup log, set a maximum context length and see long prompts refused and replies cut, set the engine's share of GPU memory and predict the GiB it asks for from the GPU's total memory read from PyTorch, read from the step report how many requests ran and waited at each engine step, and find from a failed load's error message the setting to change.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Generate, Load an Engine and Stream"
+      },
+      "learning_outcomes": [
+        "Count prompt tokens",
+        "Read the startup log",
+        "Limit context length",
+        "Budget GPU memory",
+        "Read the step report",
+        "Debug failed loads"
+      ],
+      "topics": [
+        "truncation",
+        "log",
+        "startup log",
+        "finish reason",
+        "GPU memory fraction",
+        "device properties",
+        "request",
+        "engine step",
+        "step report",
+        "waiting queue"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Count prompt tokens",
+          "user_description": "You will count the tokens in a prompt and check that it fits a context window, predict the GPU memory a window of tokens takes as the tiny model's KV cache (2,048 bytes per token) and check the prediction with the GPU memory counter, and drop the oldest messages of a long chat until it fits.",
+          "labs": [
+            {
+              "name": "Count the tokens of a templated chat prompt, decide whether prompt plus reply fit a context window, and predict the GPU memory a window of tokens takes as KV cache: for every token in the window an engine serving the tiny model keeps 2,048 bytes of keys and values on the GPU (2 layers x keys and values x 256 numbers x 2 bytes); the prediction is checked against the GPU memory counter as a window of that size is placed on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Drop the oldest messages of a long chat until it fits the context window, keeping the system message and the newest message",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Read the startup log",
+          "user_description": "You will find, in the log vLLM prints while it loads, the model's path, the dtype of its weights, the context length, the GPU memory the engine asked for and the memory it had left for requests. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine and find the model's path, the dtype of its weights, the context length and two memory figures in its startup log",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Limit context length",
+          "user_description": "You will load the engine with a maximum context length of 128 tokens, see a prompt longer than 128 tokens refused with an error that names the limit, and see the reply to a shorter prompt cut so that prompt and reply together stay within 128 tokens. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine with a maximum context length and see a prompt longer than the limit refused with an error that names the limit",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict from token counts which prompts the engine refuses and how many tokens it returns for the others, then check the prediction against the engine",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Budget GPU memory",
+          "user_description": "You will set the share of GPU memory the engine may use when you load it, read the simulated GPU's total memory (287.98 GiB) from PyTorch's device properties, predict the GiB the engine will ask for from the share and that total, and check the prediction in the startup log, for your own load and for supplied logs of two other shares. The lab pod loads the engine only at a share of 0.001: a smaller share leaves no room for requests and a larger one needs more simulator memory than the lab is given (the KV cache is real memory in the simulator). The reading adds the two other ways a GPU's memory is shared out: a per-process cap (PyTorch's per-process memory fraction, sized from a job's measured peak) and GPU partitioning, where one GPU runs as several smaller GPUs, which the simulator does not model. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Load the engine with a chosen share of GPU memory, predict the GiB it will ask for, and find that figure in the startup log",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the simulated GPU's total memory from PyTorch's device properties, then read three supplied startup logs made at three memory shares and check the GiB each asked for, and the request tokens it had room for, against your prediction made from that total",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Read the step report",
+          "user_description": "You will run eight prompts, two new tokens each, through an engine limited to four running requests, using the lab's step reporter (the supplied file step_report.py), and read, for each engine step, how many requests were running and how many were waiting; then you will set the limit to two yourself and predict what the report shows. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Run eight prompts through an engine limited to four running requests and read the running and waiting counts of every engine step",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Load the engine with a lower limit on running requests, predict the most requests that wait and the steps that produce tokens, then check both with the step report",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Debug failed loads",
+          "user_description": "You will run three engine loads that fail, one per lab (a GPU memory share that leaves no room for requests, a context length too long for the memory the engine has for requests, a wrong model path), capture each error message and the startup log's figures, and name the setting to change. The first two labs each make one load attempt on the simulated GPU, which stops with an error; the wrong path fails before the engine starts and its lab needs no GPU.",
+          "labs": [
+            {
+              "name": "Run an engine load that fails because its GPU memory share leaves no room for requests, and read from its log why",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run an engine load that fails because the context length asked for is too long for the memory the engine has for requests, and read the length it suggests",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run an engine load that fails because the model path is wrong, find the right folder, and name the setting to change for each of the three load failures",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Latency Figures and Tokens per Step",
+      "phase": 1,
+      "goal": "By the end you can compute time to first token, average time per token, the median and the 99th percentile from timestamps you are given or record yourself around a token stream on the simulated GPU, read from the simulator's launch records the work-items, waves and wave instructions of a pass over a whole prompt against a one-token pass and the compute units a one-token pass's matrix products could occupy, and count from the step report the engine steps a run took and the tokens each step produced.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Engine Limits and the Step Report"
+      },
+      "learning_outcomes": [
+        "Measure time to first token",
+        "Read a launch's work-items, waves and workgroups",
+        "Measure time per token",
+        "Compute latency percentiles",
+        "Count tokens per step"
+      ],
+      "topics": [
+        "timestamp",
+        "latency",
+        "work-item",
+        "wave",
+        "workgroup",
+        "wave instructions",
+        "median",
+        "percentile",
+        "P99",
+        "tokens per step",
+        "counted work"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Measure time to first token",
+          "user_description": "You will compute time to first token for ten requests from a provided file of recorded timestamps and find the slowest, then record timestamps yourself around a token stream from the model on the simulated GPU with a scripted clock and check in the launch records that each timestamp follows one forward pass. The lab teaches the method and does not measure the simulated GPU's speed. The reading says the first token waits for the pass over the whole prompt (the prefill, first-engine-runs 3.2) and every later one for a one-token pass (first-engine-runs 3.3).",
+          "labs": [
+            {
+              "name": "Compute time to first token for ten requests from a file of recorded timestamps and find the slowest request",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Record your own timestamps around a token stream from the tiny model on the simulated GPU, with a supplied scripted clock, compute time to first token from them, and check in the launch records that each timestamp you took follows exactly one forward pass of the stream: a token can only be timestamped once its pass has run and its ID has been copied to the CPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Read a launch's work-items, waves and workgroups",
+          "user_description": "You will read from the simulator's launch records of a prefill pass and a one-token decode pass on the simulated GPU (their token counts are llm-basics 4.3's) what the first token needs that later ones do not: summing each record's work-items, waves and wave instructions, the pass over the whole prompt has more of each than the one-token pass, while both launch the same 15 matrix products; the reading draws one launch as workgroups of waves of 64 work-items.",
+          "labs": [
+            {
+              "name": "Read from the simulator's launch records of a pass over the whole prompt and a later one-token pass that reuses the cache, on the simulated GPU, what the first token needs that later tokens do not, as counts: work-items (the smallest units of work a kernel launch starts), waves (groups of 64 work-items that run each instruction together), workgroups (waves started together as one block) and wave instructions (the instructions all the waves ran, counted once per wave)",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Measure time per token",
+          "user_description": "You will compute the average time between tokens after the first one from the same recorded timestamps, and read from the simulator's launch records the matrix products of four one-token decode passes on the simulated GPU (a matrix product multiplies rows by columns; each of a layer's weight matrices is applied to the tokens' numbers by one), predicting from each product's workgroups the most of the GPU's 256 compute units it could reach (a launch of N workgroups reaches at most N, since a compute unit can hold several workgroups at once: at most 32 in a one-token pass); the gaps are recorded times, and the simulator says nothing about speed.",
+          "labs": [
+            {
+              "name": "Compute the average time between tokens after the first one, for one request and over a file of requests, then read the matrix products of four one-token decode passes of the tiny model on the simulated GPU from the simulator's launch records: each pass launches the same 15 matrix products of 16, 32 or 7 workgroups, and since each workgroup runs on one compute unit (one of the GPU's 256 processing blocks) and a compute unit can hold several workgroups at once, a launch of N workgroups reaches at most N compute units: a one-token pass at most 32 of the 256",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Compute latency percentiles",
+          "user_description": "You will sort a list of request latencies and compute its median and its 99th percentile.",
+          "labs": [
+            {
+              "name": "Sort a list of request latencies and compute its median and its 99th percentile",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Add one slow request to a list of latencies and show which of the median and P99 moves",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Count tokens per step",
+          "user_description": "You will run four prompts, four new tokens each, through the engine, count from the step report the engine steps it took and the tokens produced at each step, and show that sending the same prompts two at a time gives the same number of tokens in more steps. Each lab run loads the engine once.",
+          "labs": [
+            {
+              "name": "Run four prompts through the engine and count, from the step report, the steps that produced tokens and the tokens each step produced",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Send the same four prompts all at once and then two at a time, and compare the counted work of the two runs",
+              "tools": [
+                "Python",
+                "vLLM",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}
