@@ -31,6 +31,13 @@ run by an agent instead of by hand. The division of labor is deliberate:
 agent output staged under `out/`, audited immediately, promoted only by a
 human.)
 
+Beside the pipeline sits one breadth tool: `survey.py` skims 60+ postings
+per role and tallies what share mention each tool the curriculum teaches —
+plus recurring terms it doesn't, so gaps surface. The model counts; the
+percentages are computed deterministically and `--survey` re-checks bounds
+and arithmetic offline. Depth for claims, breadth for stats: a survey
+justifies curriculum emphasis, it never backs a ship claim.
+
 1. **research** — web search for 6–10 live postings for the role, on any
    vendor's GPU stack; the posting must describe hands-on data-center-GPU
    work. Records exact quoted responsibility phrases with the URL of each
@@ -86,6 +93,7 @@ python3 agent/audit.py --lessons             # re-audit generated lessons
 python3 agent/audit.py                       # audit the committed disciplines
 python3 agent/verify.py                      # re-fetch every cited posting and
                                              # confirm the quotes (network, no key)
+python3 agent/survey.py gpu-kernel-engineer  # breadth: % of postings per tool
 
 # the from-scratch path: claims first, then design the curriculum itself
 python3 agent/run.py gpu-kernel-engineer --stage distill --no-catalog

@@ -14,6 +14,7 @@ Usage:
   python3 agent/audit.py <discipline-id> # audit one
   python3 agent/audit.py --proposed      # audit agent/out/*.proposed.json instead
   python3 agent/audit.py --design        # audit staged designs in agent/out/design/
+  python3 agent/audit.py --survey        # audit market surveys in agent/out/survey/
   python3 agent/audit.py --lessons       # audit generated lessons in agent/out/lessons/
 
 Exit code 1 if any claim is unbacked — same contract as a CI gate.
@@ -235,6 +236,54 @@ def audit_all_designs(ids: list) -> int:
     return 1 if failed else 0
 
 
+# --- Survey audit ---------------------------------------------------------
+# The checkable half of the market survey (agent/survey.py): bounds and
+# arithmetic on agent/out/survey/<discipline>.json. A survey is directional
+# evidence for curriculum emphasis; this gate keeps its numbers honest, it
+# cannot make the sampling itself unbiased (the caveats field is for that).
+
+SURVEY_MIN_SAMPLE = 30
+
+
+def audit_survey(data: dict) -> list:
+    """Deterministic checks on one survey; returns error strings."""
+    errors = []
+    n = data["sample_size"]
+    if n < SURVEY_MIN_SAMPLE:
+        errors.append(f"sample_size {n} below the {SURVEY_MIN_SAMPLE}-posting floor")
+    for group in ("tracked", "emergent"):
+        for t in data.get(group, []):
+            name = t["term"]
+            if not 0 <= t["count"] <= n:
+                errors.append(f"{name}: count {t['count']} outside 0..{n}")
+            if t["count"] > 0 and not t["examples"]:
+                errors.append(f"{name}: counted but no example postings")
+            pct = t.get("percent")
+            if pct is not None and abs(pct - 100 * t["count"] / max(n, 1)) > 0.06:
+                errors.append(f"{name}: percent {pct} does not match "
+                              f"{t['count']}/{n}")
+    return errors
+
+
+def audit_all_surveys() -> int:
+    """Audit every survey under agent/out/survey/."""
+    files = sorted((ROOT / "agent" / "out" / "survey").glob("*.json"))
+    if not files:
+        print("no surveys under agent/out/survey/")
+        return 0
+    failed = False
+    for path in files:
+        errors = audit_survey(json.loads(path.read_text()))
+        if errors:
+            failed = True
+            print(f"FAIL {path.stem}:")
+            for e in errors:
+                print(f"     {e}")
+        else:
+            print(f"ok   {path.stem}: sample, bounds and arithmetic check out")
+    return 1 if failed else 0
+
+
 # --- Lesson content audit -------------------------------------------------
 # The checkable half of docs/curriculum-rules.md, applied to generated
 # lessons (agent/out/lessons/<course>/<ch>.<lesson>.json).
@@ -342,6 +391,9 @@ def audit_all_lessons() -> int:
 def main() -> int:
     if "--lessons" in sys.argv:
         return audit_all_lessons()
+
+    if "--survey" in sys.argv:
+        return audit_all_surveys()
 
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--design" in sys.argv:
