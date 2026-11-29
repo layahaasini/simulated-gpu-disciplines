@@ -13,6 +13,7 @@ Usage:
   python3 agent/audit.py                 # audit all committed disciplines/*.json
   python3 agent/audit.py <discipline-id> # audit one
   python3 agent/audit.py --proposed      # audit agent/out/*.proposed.json instead
+  python3 agent/audit.py --design        # audit staged designs in agent/out/design/
   python3 agent/audit.py --lessons       # audit generated lessons in agent/out/lessons/
 
 Exit code 1 if any claim is unbacked — same contract as a CI gate.
@@ -67,7 +68,11 @@ def build_lab_catalog(disc: dict) -> dict:
 
 def audit_ship(disc: dict, ship: list) -> list:
     """Return a list of error strings; empty means every claim is backed."""
-    catalog = build_lab_catalog(disc)
+    return check_ship(ship, build_lab_catalog(disc))
+
+
+def check_ship(ship: list, catalog: dict) -> list:
+    """Check every ship group's claims against a lab catalog."""
     errors = []
     for g, group in enumerate(ship, start=1):
         title = group.get("title", f"group {g}")
@@ -103,6 +108,131 @@ def audit_proposed(disc: dict, proposed: dict) -> list:
                 f"[responsibility {r}] no posting evidence: \"{resp['text'][:60]}…\""
             )
     return errors
+
+
+# --- Design audit ---------------------------------------------------------
+# The checkable half of the design stage (agent/design.py): a staged route,
+# staged course outlines and bound claims under agent/out/design/<id>/.
+
+DESIGN_DIR = ROOT / "agent" / "out" / "design"
+LEVELS = {"basic", "advanced"}
+
+
+def build_design_catalog(design_dir: Path) -> dict:
+    """Map every lab in a staged design to its name, like build_lab_catalog."""
+    catalog = {}
+    for path in sorted((design_dir / "courses").glob("*.json")):
+        outline = json.loads(path.read_text())
+        for chapter in outline["chapters"]:
+            for obj in chapter["objectives"]:
+                m = OBJ_RE.match(obj["objective_id"])
+                if not m:
+                    continue
+                ch_no, lesson_no = int(m.group(1)), int(m.group(2))
+                for i, lab in enumerate(obj["labs"], start=1):
+                    ref = f"{path.stem} {ch_no}.{lesson_no} lab {i}"
+                    catalog[ref] = lab["name"]
+    return catalog
+
+
+def audit_design(disc_id: str) -> list:
+    """Deterministic checks on one staged design; returns error strings."""
+    design_dir = DESIGN_DIR / disc_id
+    route_path = design_dir / "route.json"
+    if not route_path.exists():
+        return [f"no staged route at {route_path.relative_to(ROOT)}"]
+    route = json.loads(route_path.read_text())
+    errors = []
+
+    outlines = {
+        path.stem: json.loads(path.read_text())
+        for path in sorted((design_dir / "courses").glob("*.json"))
+    }
+    for course in route["courses"]:
+        if course["course_id"] not in outlines:
+            errors.append(f"route course {course['course_id']} has no staged outline")
+
+    for cid, outline in outlines.items():
+        chapter_ids = [ch["chapter_id"] for ch in outline["chapters"]]
+        if len(set(chapter_ids)) != len(chapter_ids):
+            errors.append(f"{cid}: duplicate chapter_id")
+        seen, has_basic = set(), {}
+        for ch in outline["chapters"]:
+            builds_on = ch.get("builds_on")
+            if builds_on and builds_on["chapter_id"] not in chapter_ids:
+                errors.append(
+                    f"{cid} ch{ch['chapter_id']}: builds_on chapter "
+                    f"{builds_on['chapter_id']}, which is not in the course"
+                )
+            for obj in ch["objectives"]:
+                oid = obj["objective_id"]
+                m = OBJ_RE.match(oid)
+                if not m or int(m.group(1)) != ch["chapter_id"]:
+                    errors.append(
+                        f"{cid}: objective id {oid} does not match "
+                        f"chapter {ch['chapter_id']} (want obj_CC_L)"
+                    )
+                if oid in seen:
+                    errors.append(f"{cid}: duplicate objective {oid}")
+                seen.add(oid)
+                if not 1 <= len(obj["labs"]) <= 3:
+                    errors.append(f"{cid} {oid}: {len(obj['labs'])} labs (must be 1-3)")
+                for lab in obj["labs"]:
+                    if not lab.get("tools"):
+                        errors.append(f"{cid} {oid}: lab without tools")
+                if obj.get("level") not in LEVELS:
+                    errors.append(f"{cid} {oid}: level must be basic or advanced")
+                else:
+                    has_basic[ch["chapter_id"]] = (
+                        has_basic.get(ch["chapter_id"], False)
+                        or obj["level"] == "basic"
+                    )
+        for ch_no, ok in has_basic.items():
+            if not ok:
+                errors.append(f"{cid} ch{ch_no}: no basic lesson (rule 7)")
+
+    cap = route["capstone"]
+    cap_outline = outlines.get(cap["course_id"])
+    if cap_outline is None:
+        errors.append(f"capstone course {cap['course_id']} has no staged outline")
+    elif cap["chapter"] not in {ch["chapter_id"] for ch in cap_outline["chapters"]}:
+        errors.append(f"capstone chapter {cap['chapter']} not in {cap['course_id']}")
+
+    bound_path = design_dir / "designed.json"
+    if not bound_path.exists():
+        errors.append("claims not bound to designed labs yet (no designed.json)")
+        return errors
+    bound = json.loads(bound_path.read_text())
+    errors += check_ship(bound["ship"], build_design_catalog(design_dir))
+    for r, resp in enumerate(bound.get("responsibilities", []), start=1):
+        if not resp["evidence"]:
+            errors.append(
+                f"[responsibility {r}] no posting evidence: \"{resp['text'][:60]}…\""
+            )
+    return errors
+
+
+def audit_all_designs(ids: list) -> int:
+    """Audit staged designs under agent/out/design/."""
+    if not ids:
+        if DESIGN_DIR.exists():
+            ids = sorted(p.name for p in DESIGN_DIR.iterdir() if p.is_dir())
+        if not ids:
+            print("no staged designs under agent/out/design/")
+            return 0
+    failed = False
+    for disc_id in ids:
+        errors = audit_design(disc_id)
+        if errors:
+            failed = True
+            print(f"FAIL {disc_id}:")
+            for e in errors:
+                print(f"     {e}")
+        else:
+            n = len(build_design_catalog(DESIGN_DIR / disc_id))
+            print(f"ok   {disc_id}: staged route, outlines and bound claims "
+                  f"pass the rules ({n} designed labs)")
+    return 1 if failed else 0
 
 
 # --- Lesson content audit -------------------------------------------------
@@ -214,6 +344,8 @@ def main() -> int:
         return audit_all_lessons()
 
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--design" in sys.argv:
+        return audit_all_designs(args)
     proposed = "--proposed" in sys.argv
 
     all_ids = sorted(p.stem for p in (ROOT / "disciplines").glob("*.json"))
