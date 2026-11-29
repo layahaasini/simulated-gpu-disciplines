@@ -13,6 +13,7 @@ Usage:
   python3 agent/audit.py                 # audit all committed disciplines/*.json
   python3 agent/audit.py <discipline-id> # audit one
   python3 agent/audit.py --proposed      # audit agent/out/*.proposed.json instead
+  python3 agent/audit.py --lessons       # audit generated lessons in agent/out/lessons/
 
 Exit code 1 if any claim is unbacked — same contract as a CI gate.
 """
@@ -104,7 +105,114 @@ def audit_proposed(disc: dict, proposed: dict) -> list:
     return errors
 
 
+# --- Lesson content audit -------------------------------------------------
+# The checkable half of docs/curriculum-rules.md, applied to generated
+# lessons (agent/out/lessons/<course>/<ch>.<lesson>.json).
+
+LAB_KINDS = {"python", "cpp", "terminal"}
+HARDWARE_MARKS = {"simulator", "real-gpu"}
+# Rule 10: on a simulator, proof is counted work — never wall-clock.
+BANNED_TIMING = ("time.time(", "perf_counter", "timeit", "wall-clock",
+                 "elapsed second", "faster than", "speedup")
+
+
+def audit_lesson(course: str, ch_no: int, lesson_no: int, data: dict) -> list:
+    """Deterministic checks on one generated lesson; returns error strings."""
+    errors = []
+    outline = json.loads(
+        (ROOT / "curricula" / course / "outline.json").read_text()
+    )
+    chapter = next(
+        (c for c in outline["chapters"] if c["chapter_id"] == ch_no), None
+    )
+    if chapter is None:
+        return [f"chapter {ch_no} not in {course}"]
+    obj = next(
+        (o for o in chapter["objectives"]
+         if o["objective_id"] == f"obj_{ch_no:02d}_{lesson_no}"), None
+    )
+    if obj is None:
+        return [f"lesson {ch_no}.{lesson_no} not in {course} outline"]
+
+    # Rule 3: a reading, a quiz of at most 10 questions, 1-3 labs.
+    words = len(data["reading"].split())
+    if words < 200:
+        errors.append(f"reading too thin: {words} words")
+    quiz = data["quiz"]
+    if not 1 <= len(quiz) <= 10:
+        errors.append(f"quiz has {len(quiz)} questions (must be 1-10)")
+    for i, q in enumerate(quiz, start=1):
+        if not 3 <= len(q["options"]) <= 5:
+            errors.append(f"quiz q{i}: {len(q['options'])} options (must be 3-5)")
+        elif not 0 <= q["answer_index"] < len(q["options"]):
+            errors.append(f"quiz q{i}: answer_index out of range")
+
+    # Labs: one per spec in the outline, same tools, valid kind and mark.
+    stubs = obj["labs"]
+    labs = data["labs"]
+    if len(labs) != len(stubs):
+        errors.append(f"{len(labs)} labs but outline specifies {len(stubs)}")
+    for i, (lab, stub) in enumerate(zip(labs, stubs), start=1):
+        if lab["kind"] not in LAB_KINDS:
+            errors.append(f"lab {i}: unknown kind \"{lab['kind']}\"")
+        if lab["hardware"] not in HARDWARE_MARKS:
+            errors.append(f"lab {i}: unknown hardware mark \"{lab['hardware']}\"")
+        if set(lab["tools"]) != set(stub.get("tools", [])):
+            errors.append(f"lab {i}: tools differ from the outline spec")
+        if not lab["todos"]:
+            errors.append(f"lab {i}: no TODOs")
+        content = lab["student_file"]["content"]
+        for t, todo in enumerate(lab["todos"], start=1):
+            # Rule 12: one assertion per TODO.
+            if not todo["assertion"].strip():
+                errors.append(f"lab {i} TODO {t}: empty assertion")
+            if lab["hardware"] == "simulator":
+                hit = next((b for b in BANNED_TIMING
+                            if b in todo["assertion"].lower()), None)
+                if hit:
+                    errors.append(
+                        f"lab {i} TODO {t}: asserts on timing (\"{hit}\") — "
+                        f"simulator labs assert on counted work"
+                    )
+            if todo["signature"] not in content:
+                errors.append(
+                    f"lab {i} TODO {t}: signature not in student_file: "
+                    f"\"{todo['signature'][:50]}\""
+                )
+    return errors
+
+
+def audit_all_lessons() -> int:
+    """Audit every generated lesson under agent/out/lessons/."""
+    lesson_files = sorted((ROOT / "agent" / "out" / "lessons").glob("*/*.json"))
+    if not lesson_files:
+        print("no generated lessons under agent/out/lessons/")
+        return 0
+    failed = False
+    for path in lesson_files:
+        m = re.match(r"^(\d+)\.(\d+)\.json$", path.name)
+        if not m:
+            print(f"FAIL {path.name}: not named <chapter>.<lesson>.json")
+            failed = True
+            continue
+        course = path.parent.name
+        errors = audit_lesson(course, int(m.group(1)), int(m.group(2)),
+                              json.loads(path.read_text()))
+        ref = f"{course} {int(m.group(1))}.{int(m.group(2))}"
+        if errors:
+            failed = True
+            print(f"FAIL {ref}:")
+            for e in errors:
+                print(f"     {e}")
+        else:
+            print(f"ok   {ref}: reading, quiz and lab scaffolds pass the rules")
+    return 1 if failed else 0
+
+
 def main() -> int:
+    if "--lessons" in sys.argv:
+        return audit_all_lessons()
+
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     proposed = "--proposed" in sys.argv
 
