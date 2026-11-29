@@ -2,12 +2,17 @@ You are gathering hiring evidence for a job-shaped curriculum. The role:
 
 **{role}** — {description}
 
-Search the live web for 6–10 job postings that are open now and describe this
-role or a close variant of it, on any vendor's GPU stack. The posting must
-describe hands-on data-center-GPU work — large-model inference serving, GPU
-kernels, distributed training, or GPU cluster operations — not generic
+Search the live web for 15–25 job postings that are open now and describe
+this role or a close variant of it, on any vendor's GPU stack. The posting
+must describe hands-on data-center-GPU work — large-model inference serving,
+GPU kernels, distributed training, or GPU cluster operations — not generic
 software roles that merely mention GPUs. Open the postings — do not cite a
 search-result snippet you have not verified on the page.
+
+Prefer the employer's own careers page over a job-board mirror when both
+exist: mirrors often cannot be re-fetched later, and the quotes are
+machine-verified against the recorded URL. A job-board copy of a posting
+already in your list is the same posting, not a second one.
 
 For each posting, record:
 

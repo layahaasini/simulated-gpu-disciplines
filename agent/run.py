@@ -169,7 +169,7 @@ def research(client, disc: dict) -> Path:
         [{"role": "user", "content": prompt(
             "research", role=disc["name"], description=disc["description"]
         )}],
-        tools=[{"type": "web_search_20260209", "name": "web_search", "max_uses": 12}],
+        tools=[{"type": "web_search_20260209", "name": "web_search", "max_uses": 30}],
     )
     notes = text_of(msg)
 
