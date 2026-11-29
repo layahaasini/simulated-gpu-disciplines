@@ -35,7 +35,11 @@ human.)
    vendor's GPU stack; the posting must describe hands-on data-center-GPU
    work. Records exact quoted responsibility phrases with the URL of each
    posting. Output normalized to `evidence/<discipline>.json`, including a
-   `caveats` list when the evidence is thin or widened.
+   `caveats` list when the evidence is thin or widened. The audit can only
+   prove this file is internally consistent; `verify.py` closes the
+   ground-truth gap — it re-fetches every recorded URL and checks that
+   every quoted phrase actually appears on the page (a blocked page is
+   reported as unverifiable, never silently passed).
 2. **distill** — given the evidence and the discipline's **lab catalog**
    (every lab on the route, keyed by its exact reference string), propose
    5–8 responsibilities (each citing posting phrases) and ship groups whose
@@ -80,6 +84,8 @@ python3 agent/lessons.py first-gpu-kernel 1.1 1.2   # generate two lessons
 python3 agent/audit.py --proposed            # re-audit proposed analyses
 python3 agent/audit.py --lessons             # re-audit generated lessons
 python3 agent/audit.py                       # audit the committed disciplines
+python3 agent/verify.py                      # re-fetch every cited posting and
+                                             # confirm the quotes (network, no key)
 
 # the from-scratch path: claims first, then design the curriculum itself
 python3 agent/run.py gpu-kernel-engineer --stage distill --no-catalog
