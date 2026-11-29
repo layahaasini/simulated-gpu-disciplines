@@ -1,0 +1,342 @@
+{
+  "track_name": "Your First GPU Kernel",
+  "description": "You count a GPU's lanes, work-items, waves and workgroups and check each count against what the simulated GPU reports about itself and its real launches, run and edit a ready-made GPU kernel on the simulator, and then write your own Triton kernels from an empty function and read from their launch records the workgroups, waves and bytes each one used, all on the simulated GPU, which reports counts, never time.",
+  "prerequisites": [
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: First Tensors",
+    "The ROCm Stack",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Your First GPU Kernel",
+      "chapters": "1-2",
+      "description": "You count a GPU's lanes, work-items, waves and workgroups and check each count against what the simulated GPU reports about itself and its real launches, run and edit a ready-made GPU kernel on the simulator, and then write your own Triton kernels from an empty function and read from their launch records the workgroups, waves and bytes each one used, all on the simulated GPU, which reports counts, never time.",
+      "focus": "Waves, Workgroups and a First Kernel, Blocks, Program IDs and Masks"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        13
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Waves, Workgroups and a First Kernel",
+      "phase": 1,
+      "goal": "By the end you can count a GPU's lanes from its units (for made-up GPUs together with the instants an array needs, and for the simulated GPU from what it reports: 256 compute units x 4 SIMD units x 64 lanes = 65,536), work out a work-item's global index, wave and lane and predict the waves and empty lanes of a launch, size a dispatch grid and predict the work-items past the end, run a ready-made GPU kernel on the simulator with a full grid and with one a workgroup short, and write the arithmetic line of a three-line Triton kernel, checking every prediction against what the kernel wrote and against the work-items, waves, workgroups and instructions in the launch records of the simulated GPU.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Count parallel lanes",
+        "Index a work-item",
+        "Group lanes into waves",
+        "Build a workgroup",
+        "Size a dispatch grid",
+        "Run a first kernel",
+        "Edit a first kernel"
+      ],
+      "topics": [
+        "lane",
+        "parallel",
+        "SIMD unit",
+        "device properties",
+        "work-item",
+        "global index",
+        "lockstep",
+        "wave instructions",
+        "workgroup",
+        "dispatch",
+        "grid",
+        "Triton",
+        "kernel source"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Count parallel lanes",
+          "user_description": "You will compute how many lanes a GPU has from its count of units and the lanes of each and, for made-up GPUs, how many instants an array of a given length needs when every lane takes one number per instant; double an array of 10,000 numbers on the simulated GPU and check it against the CPU; and count the simulated GPU's own lanes from what it reports about itself: 256 compute units (PyTorch) x 4 SIMD units per compute unit (rocminfo) x 64 lanes (PyTorch's wave size) = 65,536, a count of lanes, never a time.",
+          "labs": [
+            {
+              "name": "Count the lanes of a GPU from its units and the lanes of each unit and, for made-up GPUs only, how many instants an array needs when every lane takes one number per instant; double an array of 10,000 numbers on the simulated GPU; then count the simulated GPU's lanes from what it reports about itself: its compute units and wave size from PyTorch and its SIMD units per compute unit from rocminfo (256 x 4 x 64 = 65,536 on the lab node)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Index a work-item",
+          "user_description": "You will compute the global index a work-item uses to choose its data inside a GPU kernel, shown as a Python function, list the global index of every work-item of one launch, and check your list against a ready-made kernel run on the simulated GPU: its length against the work-items the launch record reports and its values against what every work-item wrote (its own global index plus 1), including a launch one workgroup short that leaves the last elements unwritten.",
+          "labs": [
+            {
+              "name": "Compute the global index a work-item uses to choose its data and list the indices of one launch, then check them against a real launch on the simulated GPU: the work-items its instruction-mix record reports (the product of its grid) and the values a ready-made GPU kernel wrote, where every work-item writes its own global index plus 1",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Group lanes into waves",
+          "user_description": "You will work out which wave and which lane a work-item occupies when 64 work-items form one wave, one work-item per lane, list the work-items of one wave in lane order, and predict how many waves a launch of n work-items fills, checked against three real launches on the simulated GPU whose instruction-mix records count each instruction once per wave: the executions of s_endpgm, the instruction every wave ends with, are the launch's waves.",
+          "labs": [
+            {
+              "name": "Say which wave and which lane each work-item occupies and predict how many 64-lane waves n work-items fill, then check the prediction against three real launches on the simulated GPU, whose instruction-mix records count each instruction once per wave (all 64 lanes together): the executions of s_endpgm, the last instruction every wave runs once, are the launch's waves",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Build a workgroup",
+          "user_description": "You will split a workgroup into waves, count how many waves it needs and how many lanes of its last wave stay empty, and predict the empty lanes of a whole launch, checked against the waves per workgroup and the workgroup size the simulated GPU reports in the records of real launches with workgroups of 100, 65 and 256 work-items.",
+          "labs": [
+            {
+              "name": "Split a workgroup into waves, count them and the empty lanes of its last wave, then check both against what the simulated GPU reports for real launches with workgroups of 100, 65 and 256 work-items",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Size a dispatch grid",
+          "user_description": "You will compute the dispatch grid, the number of workgroups of a given size, that covers a given amount of data, how many work-items that grid launches and how many of them fall past the end of the data, and check the grid and the work-items past the end against the workgroups and the grid of work-items in the records of real launches of a ready-made kernel on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Choose a dispatch grid and workgroup size that cover a given amount of data and predict how many work-items fall past the end, then check both against the instruction-mix records of real launches on the simulated GPU: their workgroups and their grid of work-items",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Run a first kernel",
+          "user_description": "You will size a dispatch grid for an array, run a ready-made GPU kernel (a supplied program you do not edit) over it on the simulator, and check that every element of the output was filled and that its launch record reports that many workgroups; then predict how many elements stay unfilled when the grid is one workgroup too small, count them and find the first one, and check from that launch's record that it ran one workgroup fewer and that the unfilled elements begin where its work-items end.",
+          "labs": [
+            {
+              "name": "Size a grid, run a ready-made GPU kernel over it on the simulator, check the whole output was filled, and read from the launch's instruction-mix record that it ran that many workgroups and a grid of at least as many work-items as elements",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Launch the same GPU kernel with a grid one workgroup too small, predict the unfilled elements, and check from the launch's instruction-mix record that it ran one workgroup fewer and that the unfilled elements start exactly where its grid of work-items ends",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Edit a first kernel",
+          "user_description": "You will write the one line that does the arithmetic in a provided three-line Triton GPU kernel, as a multiply where the reading's example adds, run the kernel on the simulated GPU, check its output against the values you predicted, and see the edit in the kernel's instruction-mix record: different vector instructions from the add version, the same workgroups and waves.",
+          "labs": [
+            {
+              "name": "Write the arithmetic line of a three-line Triton GPU kernel as a multiply, check the output you predicted, and see the edit in the kernel's instruction-mix record: its vector instructions differ from those of the reading's add version, while its workgroups and waves stay the same",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Blocks, Program IDs and Masks",
+      "phase": 1,
+      "goal": "By the end you can complete a Triton kernel that adds two arrays and run it on the simulated GPU, launch enough programs to cover a long array, compute which elements each program handles from its program ID and the block size, load a block through a pointer, change it and store it back, mask the last block so it never reads or writes past the end of the array, and find and repair a supplied kernel that writes past the end, reading from the launch records and kernel log of each run its workgroups (one per program), its waves (num_warps per workgroup, every one running even in a masked tail) and the bytes its loads and stores moved.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Waves, Workgroups and a First Kernel"
+      },
+      "learning_outcomes": [
+        "Write a JIT kernel",
+        "Launch a grid",
+        "Load and store blocks",
+        "Index with program IDs",
+        "Mask the tail"
+      ],
+      "topics": [
+        "just-in-time",
+        "num_warps",
+        "launch form",
+        "grid tuple",
+        "program",
+        "program ID",
+        "tl.program_id",
+        "tl.constexpr",
+        "block",
+        "address",
+        "pointer",
+        "tl.arange",
+        "tl.load",
+        "tl.store",
+        "offset",
+        "block size",
+        "tl.full",
+        "mask",
+        "out-of-bounds"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Write a JIT kernel",
+          "user_description": "You will complete a Triton GPU kernel that adds two arrays by writing its add step, launch it on the simulated GPU, print the sum, and read from its launch record that its one program ran as one workgroup of num_warps waves.",
+          "labs": [
+            {
+              "name": "Complete a Triton kernel that adds two arrays by writing its add step, launch it on the simulated GPU and print the sum, and read from the launch record that the GPU ran it as one workgroup of num_warps waves, so 64 x num_warps work-items for the 64 values",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Launch a grid",
+          "user_description": "You will launch many copies of a supplied kernel, called programs, so that together they cover a long array, and check your program count against the workgroups its launch record reports: each program is run by one workgroup.",
+          "labs": [
+            {
+              "name": "Launch enough programs of a supplied kernel to cover a long array, and check the program count against the workgroups the launch record reports: one workgroup per program",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Load and store blocks",
+          "user_description": "You will read a block of values from memory, starting at a pointer (the address of a tensor's first element), change them and write them back, and count from the kernels' launch records the bytes their loads and stores moved.",
+          "labs": [
+            {
+              "name": "Read a block of values through a pointer, change them and write them back, and count from the kernels' instruction-mix records the bytes their loads and stores moved",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Index with program IDs",
+          "user_description": "You will compute which elements each program handles from its program ID and a block size, and read from the simulator's kernel log that doubling the block halves the workgroups while each keeps the same waves.",
+          "labs": [
+            {
+              "name": "Compute which elements each program handles from its program ID and a block size, and read from the simulator's kernel log that a larger block gives fewer workgroups with the same waves in each",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Mask the tail",
+          "user_description": "You will use a mask so the last block does not read or write past the end of the array and see in its launch record that every wave of the last program still runs (the mask switches lanes off, not waves); then find which of three supplied kernels writes past the end, although all three ran the same workgroups and waves, and write its repaired version.",
+          "labs": [
+            {
+              "name": "Use a mask so that the last block does not read or write past the end of the array, and see in the launch record that the mask switches lanes off, not waves: every wave of the last program still runs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find which of three supplied kernels writes out of bounds, see from their launch records that all three ran the same workgroups and waves, so the fault shows only in the memory past the end, and write the repaired kernel",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

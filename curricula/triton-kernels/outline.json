@@ -1,0 +1,691 @@
+{
+  "track_name": "Triton Kernels",
+  "description": "You write, test and tune GPU kernels in Triton on the simulated GPU: fused elementwise steps, sums and softmax over rows, and a tiled matrix product, and for each kernel you read from its launch records, the kernel log or its compiled versions how it ran: launches, workgroups, waves, instructions and MFMA counts.",
+  "prerequisites": [
+    "Your First GPU Kernel",
+    "PyTorch: Dtypes and Devices",
+    "GPU Work and Hardware",
+    "PyTorch: Computing With Tensors",
+    "PyTorch: Shapes",
+    "Maths: Change and Chance",
+    "Maths: Bits and Matrices",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 6,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Triton Kernels",
+      "chapters": "1-6",
+      "description": "You write, test and tune GPU kernels in Triton on the simulated GPU: fused elementwise steps, sums and softmax over rows, and a tiled matrix product, and for each kernel you read from its launch records, the kernel log or its compiled versions how it ran: launches, workgroups, waves, instructions and MFMA counts.",
+      "focus": "Check a Kernel, Strides and Block Size, Elementwise Fusion, Row Sums, Maxima and Normalization, A Tiled Matrix Product, Testing Kernels, Compile Errors, Waves, Tile Size and the Interpreter"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-work-and-hardware": {
+      "course_name": "GPU Work and Hardware",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        11
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Check a Kernel, Strides and Block Size",
+      "phase": 1,
+      "goal": "By the end you can show whether a kernel matches the same calculation in PyTorch within a tolerance and that the reference ran as its own PyTorch kernel, write a kernel that reads every second element of an array through a stride and compare its load instructions with a stride-1 read, choose a kernel's block size from the instruction count of the launch record named after it after checking the result does not change, and pass the block size as a compile-time constant and show which values add a new compiled version of the kernel.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Check against PyTorch",
+        "Handle strides",
+        "Choose a block size",
+        "Pass compile-time constants"
+      ],
+      "topics": [
+        "reference result"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Check against PyTorch",
+          "user_description": "You will compare a supplied kernel's output with the same calculation done in PyTorch, show whether they match within a tolerance, and show from the launch records that the reference ran as its own PyTorch kernel, not as a second run of the kernel.",
+          "labs": [
+            {
+              "name": "Compare a supplied kernel's output with the same calculation in PyTorch and decide whether they match within a tolerance, and see from the launch records that the reference is a separate PyTorch kernel, not a second run of the kernel under test",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Handle strides",
+          "user_description": "You will read every second element of an array by passing a stride to a kernel you write, and compare the load instructions of its launch records at stride 1 and at stride 2.",
+          "labs": [
+            {
+              "name": "Read every second element of an array by passing a stride to a kernel, and see in the launch records that the strided read loads with narrower instructions than a stride-1 read",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Choose a block size",
+          "user_description": "You will run one kernel with three block sizes, check the result is the same each time, and choose the block size whose launch record, picked out by the kernel's name from the run's other records, shows the fewest wave instructions.",
+          "labs": [
+            {
+              "name": "Run one kernel at three block sizes, check the results agree and choose the block size whose launch of the kernel executes the fewest wave instructions, counting only the record named after the kernel",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Pass compile-time constants",
+          "user_description": "You will pass the block size as a compile-time constant and show that a new value adds one compiled version of the kernel and a repeated value adds none.",
+          "labs": [
+            {
+              "name": "Pass the block size as a compile-time constant and show that a new value adds one compiled version of the kernel and a repeated value adds none",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Elementwise Fusion",
+      "phase": 1,
+      "goal": "By the end you can write single-pass kernels for scale-and-bias, sigmoid, SiLU and SwiGLU and show from the launch records that each fused kernel is one launch where PyTorch's version is two, compute from array sizes and dtypes how many bytes a fused kernel reads and writes compared with its unfused version and check the difference against the temporary tensor the unfused version allocates on the simulated GPU, and show from the records named after the kernels which instruction class the fusion cut most.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Check a Kernel, Strides and Block Size"
+      },
+      "learning_outcomes": [
+        "Fuse scale and bias",
+        "Write SiLU",
+        "Fuse SwiGLU",
+        "Count bytes moved",
+        "Compare two instruction mixes"
+      ],
+      "topics": [
+        "fusion",
+        "scale and bias",
+        "SwiGLU",
+        "memory traffic"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Fuse scale and bias",
+          "user_description": "You will multiply every element by one number and add another in a single kernel instead of making two passes over memory, and show from the launch records that the fused kernel is one launch where the two-pass PyTorch version is two.",
+          "labs": [
+            {
+              "name": "Multiply every element by one number and add another in a single kernel instead of two passes, and see from the launch records that the fused kernel is one launch where the two-pass version is two",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Write SiLU",
+          "user_description": "You will write a kernel that computes the sigmoid of every element of an array and one that computes the SiLU activation function, match PyTorch for both, and show from the launch records that your SiLU is one launch where PyTorch's x * sigmoid(x) is two.",
+          "labs": [
+            {
+              "name": "Compute the SiLU activation for every element of an array, and see from the launch records that your SiLU is one launch where PyTorch's `x * torch.sigmoid(x)` is two",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Fuse SwiGLU",
+          "user_description": "You will combine two inputs with SiLU and a multiply in one kernel, and show from the launch records that it is one launch where PyTorch's SiLU followed by a multiply is two.",
+          "labs": [
+            {
+              "name": "Combine two inputs with SiLU and a multiply in one kernel, and see from the launch records that it is one launch where PyTorch's `silu(a) * b` is two",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Count bytes moved",
+          "user_description": "You will compute, from array sizes and dtypes, the bytes read and written by a fused kernel and by its unfused version, then run both on the simulated GPU and check the unfused version's extra bytes against the temporary tensor it allocates there, read from PyTorch's peak GPU memory counter.",
+          "labs": [
+            {
+              "name": "Compute from array sizes and dtypes the bytes a fused kernel and its unfused version read and write, then run both versions on the simulated GPU and check the extra traffic against the temporary tensor the unfused version really allocates there (read from PyTorch's peak memory counter, met in pytorch-shapes 3.1)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Compare two instruction mixes",
+          "user_description": "You will run the fused kernel and its unfused version with the instruction-mix report on and report, from the records named after the kernels only, which instruction class the fusion cut most, and by how many instructions.",
+          "labs": [
+            {
+              "name": "Run a fused kernel and its unfused version with the instruction-mix report on and report, from the records named after the kernels only, which instruction class the fusion cut most, and by how many instructions",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Row Sums, Maxima and Normalization",
+      "phase": 1,
+      "goal": "By the end you can write kernels in which each program works on one row of a matrix, launched as one workgroup per row, to sum it, find its largest value while counting the barriers Triton adds to combine it across the waves of a workgroup, rescale it with RMSNorm checked against PyTorch as one launch against PyTorch's several and fuse the residual add and weight into that launch, and take a softmax that cannot overflow, show which rows overflow in a kernel that can and that the stable kernel runs more instructions per wave in the same launch, and report how far a sum of BF16 values lands from the exact answer with a 32-bit accumulator and with a BF16 one and that the two compile to different instructions.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Check a Kernel, Strides and Block Size"
+      },
+      "learning_outcomes": [
+        "Sum a row",
+        "Take a row max",
+        "Write RMSNorm",
+        "Write stable softmax",
+        "Accumulate in FP32"
+      ],
+      "topics": [
+        "s_barrier",
+        "RMSNorm",
+        "residual",
+        "overflow",
+        "numerical stability",
+        "accumulator",
+        "FP32"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Sum a row",
+          "user_description": "You will write a kernel in which one program adds up one row of a matrix, and show from the launch record that the launch has one workgroup per row.",
+          "labs": [
+            {
+              "name": "Write a kernel in which one program adds up one row of a matrix, and see from the launch record that the launch has one workgroup per row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Take a row max",
+          "user_description": "You will find the largest value in each row of a matrix, and show in the simulator's kernel log that the launch has one workgroup per row, each of num_warps waves, and count in the launch record the `s_barrier` and LDS instructions Triton added to combine each row's maximum across the waves of its workgroup (one barrier per wave at num_warps 4, none at num_warps 1, where a workgroup has one wave).",
+          "labs": [
+            {
+              "name": "Find the largest value in each row of a matrix, see in the kernel log that the launch has one workgroup per row, each of `num_warps` waves, and count in the launch record the `s_barrier` and LDS instructions Triton added to combine each row's maximum across the waves of a workgroup",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Write RMSNorm",
+          "user_description": "You will write RMSNorm, the step that rescales each row of the values inside an LLM (a large language model), as one kernel that divides each row by the square root of the mean of its squares, check it against a provided PyTorch function, and show from the launch records that your kernel is one launch where the PyTorch function is several, then fuse the residual add and a weight into it so that one launch writes both the sum and the normalized row, matching PyTorch's `rms_norm` of the sum within 4.8e-7 in float32 and 2e-2 in BF16.",
+          "labs": [
+            {
+              "name": "Write RMSNorm as one kernel and check it against a supplied PyTorch function, and see from the launch records that the kernel is one launch where the PyTorch function is several",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Fuse the residual add and a weight into RMSNorm so that one launch writes both the sum and the normalized row, and match PyTorch's `rms_norm` of the sum in float32 and BF16",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Write stable softmax",
+          "user_description": "You will compute softmax for each row, subtracting the row maximum first so nothing overflows, show which rows of a supplied kernel that skips that step overflow, and show from the launch records that both kernels make the same launch, one workgroup per row, while the stable one runs more instructions per wave.",
+          "labs": [
+            {
+              "name": "Compute softmax for each row, subtracting the row maximum first, and see from the launch records that the stable kernel runs more instructions per wave than one without the maximum",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show which rows overflow in a supplied softmax kernel that does not subtract the maximum, and that the stable kernel handles them with the same launch, one workgroup per row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Accumulate in FP32",
+          "user_description": "You will sum BF16 values in a 32-bit accumulator and in a BF16 one, report how far each sum is from the exact answer, and show that the two accumulators compile to different instructions in their launch records.",
+          "labs": [
+            {
+              "name": "Sum BF16 values in a BF16 accumulator and in a 32-bit one and report how far each is from the exact answer, and see that the two accumulators compile to different instructions in their launch records",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "A Tiled Matrix Product",
+      "phase": 1,
+      "goal": "By the end you can split a matrix into tiles and compute each tile's row and column offsets, launched as one workgroup per tile, and write a matrix product in Triton that walks the shared dimension one tile at a time with loads that grow with the passes, multiplies tiles with tl.dot into an accumulator while counting the MFMA instructions that carried its 2 x M x N x K operations, and masks tiles that hang over the edge so any matrix size works with whole tiles.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Row Sums, Maxima and Normalization"
+      },
+      "learning_outcomes": [
+        "Index 2D tiles",
+        "Loop over K",
+        "Multiply with tl.dot",
+        "Handle ragged edges"
+      ],
+      "topics": [
+        "shared dimension",
+        "tl.dot",
+        "GEMM",
+        "MFMA"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Index 2D tiles",
+          "user_description": "You will split a matrix into tiles and compute each tile's row and column offsets, and show from the launch record that the launch has one workgroup per tile.",
+          "labs": [
+            {
+              "name": "Split a matrix into tiles and compute each tile's row and column offsets, and see from the launch record that the launch has one workgroup per tile",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Loop over K",
+          "user_description": "You will loop across the columns of one matrix a tile at a time, the loop a matrix product makes over the dimension its two matrices share, and show in the launch records that the kernel's loads grow with the number of passes.",
+          "labs": [
+            {
+              "name": "Loop across the shared dimension of a matrix one tile at a time, and see in the launch records that the kernel's loads grow with the number of passes of the loop",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Multiply with tl.dot",
+          "user_description": "You will multiply two tiles with Triton's matrix product, add the result to an accumulator, and count from the launch record the MFMA instructions that carried all 2 x M x N x K floating-point operations of the product.",
+          "labs": [
+            {
+              "name": "Multiply two tiles with Triton's matrix product inside the K loop and add the result to an accumulator, and count from the launch record the MFMA instructions that carried all 2 x M x N x K floating-point operations",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Handle ragged edges",
+          "user_description": "You will mask tiles that hang over the matrix edge so any matrix size works, and show from the launch records that a ragged matrix still gets whole tiles.",
+          "labs": [
+            {
+              "name": "Mask tiles that hang over the matrix edge so that any matrix size works, and see from the launch records that a ragged matrix still gets whole tiles",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Testing Kernels",
+      "phase": 1,
+      "goal": "By the end you can write pytest tests that compare a kernel with PyTorch and check from the launch records that it launched once, cover sizes of one, exactly one block and one past a block with a check that fails a faulty kernel only at one past a block, the first size that launches a second program, use float32 and BF16 tolerances that pass a correct kernel and fail one with a planted error and see that the BF16 build runs other instructions, and feed extreme values to check the output has no NaN or infinity with the same launch as an ordinary input.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Row Sums, Maxima and Normalization"
+      },
+      "learning_outcomes": [
+        "Build a test harness",
+        "Sweep edge shapes",
+        "Set dtype tolerances",
+        "Catch NaN and Inf"
+      ],
+      "topics": [
+        "test harness",
+        "parametrized test",
+        "NaN"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Build a test harness",
+          "user_description": "You will write pytest functions that run a kernel and compare it with PyTorch, and that check from the launch records that the kernel launched exactly once.",
+          "labs": [
+            {
+              "name": "Write pytest functions that run a kernel and compare it with PyTorch, and that check from the launch records that the kernel launched exactly once",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Sweep edge shapes",
+          "user_description": "You will test a kernel at sizes of one, exactly one block and one past a block, with a check that passes a supplied correct kernel at all three and fails a supplied faulty one only at one past a block, and show from the launch records that one past a block is the first size that launches a second program.",
+          "labs": [
+            {
+              "name": "Test a kernel at sizes of one, exactly one block and one past a block, and see from the launch records that one past a block is the first size that launches a second program",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Set dtype tolerances",
+          "user_description": "You will set, for float32 and for BF16, a tolerance that passes a supplied correct kernel and fails a supplied kernel with a planted error, and show in the launch records that the BF16 build of the kernel runs instructions the float32 build does not.",
+          "labs": [
+            {
+              "name": "Set, for float32 and for BF16, a tolerance that passes a supplied correct kernel and fails a supplied kernel with a planted error, and see in the launch records that the BF16 build of the kernel runs instructions the float32 build does not",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Catch NaN and Inf",
+          "user_description": "You will add tests that feed extreme values and check the output has no NaN or infinity, and show from the launch records that an extreme input runs the same launch as an ordinary one.",
+          "labs": [
+            {
+              "name": "Add tests that feed extreme values and check the output has no NaN or infinity, and see from the launch records that an extreme input runs the same launch as an ordinary one",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "project_name": "Compile Errors, Waves, Tile Size and the Interpreter",
+      "phase": 1,
+      "goal": "By the end you can fix kernels that fail to compile by reading Triton's error messages so that each compiles to one version, change num_warps and check your predicted workgroup size and waves per program against the simulator's kernel log, set a matrix-product kernel's default tile size from the instruction counts of its launch records, as a stand-in for speed, among the tile sizes whose programs fill the GPU's compute units, predicting each run's programs from the tile size, and find a kernel's wrong offset by printing from inside it under Triton's interpreter.",
+      "builds_on": {
+        "chapter_id": 4,
+        "topic": "A Tiled Matrix Product"
+      },
+      "learning_outcomes": [
+        "Fix compile errors",
+        "Set the wave count",
+        "Pick a tile size",
+        "Debug in the interpreter"
+      ],
+      "topics": [
+        "Triton interpreter"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_06_1",
+          "goal": "Fix compile errors",
+          "user_description": "You will fix three kernels that fail to compile, using Triton's error messages, and show that each fixed kernel compiles to one version.",
+          "labs": [
+            {
+              "name": "Fix three kernels that fail to compile, using Triton's error messages, and see that each fixed kernel compiles to one version",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_2",
+          "goal": "Set the wave count",
+          "user_description": "You will change num_warps, Triton's setting for how many waves each program uses (warp is CUDA's word for a wave), predict the workgroup size and waves per program each setting gives, and check both against the simulator's kernel log for each launch.",
+          "labs": [
+            {
+              "name": "Change `num_warps` and show from the workgroup size the kernel log records for each launch that every program holds that many waves",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_3",
+          "goal": "Pick a tile size",
+          "user_description": "You will run a supplied matrix-product kernel at three tile sizes, predict each run's programs from the tile size and check them against the launch records, compare each run's programs with the simulated GPU's 256 compute units to find the tile sizes whose programs fill all of them, and, taking the wave-instruction count as a stand-in for speed (the simulator gives no timing), set as the kernel's default the tile size with the fewest wave instructions among those that fill all 256 compute units.",
+          "labs": [
+            {
+              "name": "Run a supplied matrix-product kernel at three tile sizes, predict each run's programs from the tile size, and set as its default the tile size whose launch record, picked by the kernel's name, shows the fewest wave instructions among the tile sizes whose programs fill all 256 compute units, the instruction count standing in for speed because the simulator gives no timing",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_4",
+          "goal": "Debug in the interpreter",
+          "user_description": "You will run a supplied kernel that stores wrong values under Triton's interpreter on CPU tensors, print values from inside the kernel to find the offset it gets wrong, fix it, and show that the fixed kernel matches PyTorch in the interpreter and on the simulated GPU, where its launch record shows the one launch.",
+          "labs": [
+            {
+              "name": "Find the wrong offset of a supplied kernel by printing from inside it under Triton's interpreter on CPU tensors, fix it, and show that the fixed kernel matches PyTorch in the interpreter and on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

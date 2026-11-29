@@ -1,0 +1,594 @@
+{
+  "track_name": "Kernel Tuning and Triage",
+  "description": "You read the assembly of your own kernels and check it against their launch records on the simulated GPU, measure and compare kernels by the instructions they execute, guard them against getting worse, and track down a kernel that fails; every lab runs on the simulated GPU except two: one tests a regression gate's comparison on fixed report files and one reads a rocprof-compute profile recorded on a real GPU.",
+  "prerequisites": [
+    "Your First GPU Kernel",
+    "GPU Work and Hardware",
+    "GPU Architecture",
+    "Triton Kernels",
+    "C++ and GPU Kernels",
+    "PyTorch: First Tensors",
+    "PyTorch: Dtypes and Devices",
+    "Maths: Change and Chance",
+    "From Framework to GPU",
+    "Linux and Shell on a GPU Machine",
+    "ROCm Troubleshooting"
+  ],
+  "total_chapters": 3,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Kernel Tuning and Triage",
+      "chapters": "1-3",
+      "description": "You read the assembly of your own kernels and check it against their launch records on the simulated GPU, measure and compare kernels by the instructions they execute, guard them against getting worse, and track down a kernel that fails; every lab runs on the simulated GPU except two: one tests a regression gate's comparison on fixed report files and one reads a rocprof-compute profile recorded on a real GPU.",
+      "focus": "Read Your Own Kernel's Assembly, Measure, Diff and Guard a Kernel, Triage, Reduce and One-Command Checks"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-work-and-hardware": {
+      "course_name": "GPU Work and Hardware",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-architecture": {
+      "course_name": "GPU Architecture",
+      "required_chapters": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required_count": 5,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "triton-kernels": {
+      "course_name": "Triton Kernels",
+      "required_chapters": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "required_count": 4,
+      "total_chapters": 6,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "cpp-and-gpu-kernels": {
+      "course_name": "C++ and GPU Kernels",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "from-framework-to-gpu": {
+      "course_name": "From Framework to GPU",
+      "required_chapters": [
+        2,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-troubleshooting": {
+      "course_name": "ROCm Troubleshooting",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Read Your Own Kernel's Assembly",
+      "phase": 1,
+      "goal": "By the end you can print a Triton kernel's final GPU assembly and find its load, add and store instructions and, in a matrix-product kernel, its MFMA instructions, predicting how often they run against the launch record, and its LDS loads and direct-to-LDS loads, seen running in the record, set waves per SIMD unit and the MFMA tile size by the register and instruction counts they give, compute the kernel's wave occupancy and the resource that limits it, and pipeline the K loop with num_stages, reading the direct-to-LDS loads, waits and LDS bytes each stage count gives, and load through a buffer descriptor in a HIP kernel and see lanes past the end of the buffer read 0.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Read AMDGCN assembly",
+        "Find MFMA instructions",
+        "Spot LDS loads",
+        "Set waves per unit",
+        "Choose the instruction size",
+        "Compute your kernel's occupancy",
+        "Pipeline the K loop",
+        "Load through a buffer descriptor in HIP"
+      ],
+      "topics": [
+        "AMDGCN",
+        "direct-to-LDS load",
+        "buffer descriptor",
+        "waves_per_eu",
+        "matrix_instr_nonkdim",
+        "software pipelining",
+        "pipeline stage",
+        "num_stages",
+        "compiler builtin",
+        "raw buffer load"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Read AMDGCN assembly",
+          "user_description": "You will print the final GPU assembly of a supplied add kernel and find its load, add and store instructions.",
+          "labs": [
+            {
+              "name": "Print the final GPU assembly of a supplied add kernel and find its load, add and store instructions",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Find MFMA instructions",
+          "user_description": "You will find the MFMA instructions that tl.dot produced in the assembly, read their matrix shape from the name, and predict how many times the instruction runs for a product, checked against the launch record.",
+          "labs": [
+            {
+              "name": "Find the MFMA instructions `tl.dot` produced and read their matrix shape from the name, and predict how many times the MFMA instruction runs, checked against the launch record",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Spot LDS loads",
+          "user_description": "You will find, in a matrix-product kernel's assembly, the direct-to-LDS loads that write tile data from global memory straight into LDS without passing through vector registers (`buffer_load_dword \u2026 lds`) and the LDS reads before the matrix product, and show in the launch record that those LDS reads ran.",
+          "labs": [
+            {
+              "name": "Find the direct-to-LDS loads that write tile data straight into LDS and the LDS reads before the matrix product, and see in the launch record that those LDS reads ran",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Set waves per unit",
+          "user_description": "You will change waves_per_eu, Triton's setting for waves per SIMD unit, read from the assembly how many vector registers the kernel uses at each setting, and check each count against the most one wave may use at that setting.",
+          "labs": [
+            {
+              "name": "Change `waves_per_eu`, read from the assembly how many vector registers the kernel uses at each setting and check each count against the most one wave may use",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Choose the instruction size",
+          "user_description": "You will set matrix_instr_nonkdim, the rows and columns of the tile one MFMA instruction multiplies, to 16 and to 32, see which MFMA instruction the compiler emits for each, and keep the setting whose run executes fewer instructions.",
+          "labs": [
+            {
+              "name": "Set `matrix_instr_nonkdim` to 16 and to 32, see which MFMA instruction the compiler emits for each and keep the setting whose run executes fewer instructions",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Compute your kernel's occupancy",
+          "user_description": "You will read the vector register count of a supplied compiled matrix-product kernel from its assembly and its LDS bytes from the compiled kernel's launch information, and compute its wave occupancy and the resource that limits it.",
+          "labs": [
+            {
+              "name": "Read the vector register count of a supplied compiled matrix-product kernel from its assembly and its LDS bytes from its launch information, and compute its wave occupancy and the resource that limits it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Pipeline the K loop",
+          "user_description": "You will compile a supplied Triton matrix product at num_stages 1, 2 and 3 and show from its assembly that from 2 stages on the tile loads write straight into LDS (12 `buffer_load_dwordx4 \u2026 lds` lines in the K loop where 1 stage has none) and that the `ds_write_b128` tile stores fall from 1,024 executions in the launch record to none, while the `s_waitcnt vmcnt` waits move, the kernel's LDS bytes grow from 4,096 to 16,944 and 25,456 and its vector register count changes, with the same result.",
+          "labs": [
+            {
+              "name": "Compile a supplied Triton matrix product at num_stages 1, 2 and 3 and read from the assembly, the launch record and the launch information the direct-to-LDS loads, tile stores, waits, LDS bytes and vector registers each stage count gives, with the same result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Load through a buffer descriptor in HIP",
+          "user_description": "You will build a buffer descriptor over a ragged tile of 1,000 floats in a HIP kernel, load every element through it with no branch on the index, and show that the lanes past the end of the buffer read 0, also when the load writes straight into LDS, reading from the listing that the loads are `buffer_load_dword` with no branch before them.",
+          "labs": [
+            {
+              "name": "Load a ragged tile through a buffer descriptor in a HIP kernel and show that lanes past the end of the buffer read 0 with no branch in the kernel, also when the load writes straight into LDS",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Measure, Diff and Guard a Kernel",
+      "phase": 1,
+      "goal": "By the end you can say which side of the data-center GPU's ridge point a kernel falls on, checking its operations and bytes against the MFMA and memory instructions of its launch record, and find the K at which a matrix product crosses it, rank a program's kernels by instructions executed with the unnamed records left out, replace costly math with cheaper exact forms by their transcendental instructions, registers and error in ULPs, remove a register spill by lowering waves_per_eu without changing the result, list the instruction names an option change or loop unrolling added or removed, save one kernel's instruction counts from its launch record as a baseline with a check that fails when a later run executes more instructions, shown on a supplied kernel and a changed version of it, key tuned configs by a hash of the kernel's text and accept a config only on a bit-exact output, gate an agent-written kernel with seeded random cases, and read a rocprof-compute analysis of a profile recorded on a real GPU.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Read Your Own Kernel's Assembly"
+      },
+      "learning_outcomes": [
+        "Place on the roofline",
+        "Rank kernels by instructions",
+        "Replace costly math",
+        "Remove a register spill",
+        "Diff two assemblies",
+        "Record an instruction baseline",
+        "Gate on a regression",
+        "Pin a tuned config by kernel text",
+        "Gate an agent-written kernel",
+        "Read a real profile"
+      ],
+      "topics": [
+        "transcendental instruction",
+        "ULP",
+        "fast-math function",
+        "diff",
+        "baseline",
+        "regression",
+        "regression gate",
+        "tuned config",
+        "kernel-text key",
+        "numeric gate",
+        "hash",
+        "SHA-256",
+        "seeded fuzzing",
+        "coding agent",
+        "rocprof-compute",
+        "workload folder",
+        "speed of light"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Place on the roofline",
+          "user_description": "You will compute a GPU kernel's arithmetic intensity from the floating-point operations and bytes that its shapes and dtype give (the byte count of triton-kernels 2.4) and report which side of the data-center GPU's ridge point it falls on: memory-bound or compute-bound, checking a matrix product's operations against its MFMA instructions in a real launch record; you will also place an elementwise kernel and a row sum, check the elementwise kernel's bytes against the memory instructions of its launch record, and find the smallest K at which a matrix product crosses the ridge point.",
+          "labs": [
+            {
+              "name": "Compute a matrix product's arithmetic intensity from its shapes and dtype and report which side of the ridge point it falls on, and check the operation count against the MFMA instructions a real matrix-product launch executed on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Place an elementwise kernel and a row reduction on the same roofline, check the elementwise kernel's bytes against the global loads and stores a real launch executed on the simulated GPU, and find the K at which a matrix product crosses the ridge point",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Rank kernels by instructions",
+          "user_description": "You will run a short PyTorch program on the simulated GPU with the instruction-mix report on and list the GPU kernels it launched, ranked by instructions executed, leaving out the records the simulator cannot name.",
+          "labs": [
+            {
+              "name": "Run a short PyTorch program on the simulated GPU with the instruction-mix report on and list the GPU kernels it launched, ranked by instructions executed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Replace costly math",
+          "user_description": "You will write three pairs of HIP kernels over 4,096 floats, `cbrtf` against `powf(x, 1.0f/3)`, `__expf` and `exp2f` with log2(e) folded in against `expf`, and a power-of-two scale read from a float's exponent bits against one computed with `log2f`, `floorf` and `exp2f`, and show for each pair from the launch records the transcendental instructions (`v_log_f32_e32`, `v_exp_f32_e32` in the record) and total vector instructions, from the compiled kernel's metadata the vector registers, and against a double-precision CPU reference the largest error in ULPs, finding the denormal input where the two scales differ.",
+          "labs": [
+            {
+              "name": "Write three pairs of HIP kernels over 4,096 floats, a costly and a cheaper form of the same math, and compare their transcendental and vector instructions, vector registers and largest error in ULPs",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Remove a register spill",
+          "user_description": "You will count the spill instructions in the assembly of a supplied kernel compiled with waves_per_eu set to 8, lower the setting to 4, where the count reaches zero, and confirm the result is unchanged.",
+          "labs": [
+            {
+              "name": "Count the spill instructions in the assembly of a supplied kernel compiled with `waves_per_eu` of 8, lower the setting to 4, where the count reaches zero, and confirm the result is unchanged",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Diff two assemblies",
+          "user_description": "You will compare a kernel's assembly before and after an option change and list the instruction names that appear in only one of the two, then compare a K loop written with `range` and fully unrolled with `tl.static_range`, both at num_stages 1 (at the default Triton's pipeliner unrolls the `range` loop too), and list the matrix instructions unrolling repeats and the loop branch it removes.",
+          "labs": [
+            {
+              "name": "Compare a kernel's assembly before and after an option change and list the instruction names that appear in only one of them, then do the same for a K loop with and without unrolling",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Record an instruction baseline",
+          "user_description": "You will save one GPU kernel's instruction counts, taken from its own launch record, for a fixed input as a baseline file and show that a second run of the same kernel gives an identical file.",
+          "labs": [
+            {
+              "name": "Save a GPU kernel's instruction-count report for a fixed input as a baseline file and show a second run gives an identical file",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_7",
+          "goal": "Gate on a regression",
+          "user_description": "You will write a check that compares a new instruction-count report with the baseline file and fails when the GPU kernel executes more instructions than the baseline, then record a baseline from one version of a kernel on the simulated GPU and show the check passes that version and fails a changed one.",
+          "labs": [
+            {
+              "name": "Write a check that compares a new instruction-count report with a baseline file and fails when the kernel executes more instructions",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Record a baseline from one version of a kernel on the simulated GPU, then run the gate on that version and on a changed one and show it passes the first and fails the second",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_8",
+          "goal": "Pin a tuned config by kernel text",
+          "user_description": "You will compile two small PyTorch functions with torch.compile on the simulated GPU, find their generated Triton kernels in the compile cache, see that both names end in the same `_0`, so a name alone does not identify a kernel, key each kernel by the SHA-256 of its source with the name's numeric suffix replaced, show that a second compile of the same function gives the same key and writes no new cache file, and accept a candidate config for a Triton row sum only when its output matches the incumbent's bit for bit, logging the ULP distance of each rejected one.",
+          "labs": [
+            {
+              "name": "Find torch.compile's generated Triton kernels in its cache, key each by a hash of its text with the name's numeric suffix replaced, and accept a tuned config only when its output is bit-equal to the incumbent's",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_9",
+          "goal": "Gate an agent-written kernel",
+          "user_description": "You will gate a supplied row-sum kernel written by a coding agent, which passes its 3 fixed tests, with 24 seeded random cases of row counts, column counts and dtypes run on the simulated GPU, show that it passes only 11 of them because its loads have no column mask while the fixed kernel passes all 24, and report the first failing cases with their normalized errors.",
+          "labs": [
+            {
+              "name": "Gate a supplied agent-written row-sum kernel with 24 seeded random cases and show that it passes 11 where the fixed kernel passes 24, though both pass the 3 fixed tests",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_10",
+          "goal": "Read a real profile",
+          "user_description": "You will copy a profile that rocprof-compute recorded of a copy kernel on a real GPU into your workspace, analyze it in the pod, and print the GPU architecture it names, its top kernel and that kernel's dispatch count, and the titles of its analysis sections, saying which numbers came from hardware counters and timers the simulated GPU cannot give.",
+          "labs": [
+            {
+              "name": "Copy a rocprof-compute profile recorded on a real GPU into the workspace, analyze it in the pod and print its architecture, top kernel, dispatch count and section titles",
+              "tools": [
+                "Bash",
+                "rocprof",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Triage, Reduce and One-Command Checks",
+      "phase": 1,
+      "goal": "By the end you can find the first step of a kernel pipeline that produces NaN by halving the search, seeing that each probe runs exactly the first k step kernels, cut a failing test's input down to the smallest shape that still fails in the same way, a one-workgroup launch, write one script that runs a kernel's tests and baseline check from a single command and prints one pass or fail, and stop a HIP kernel at a breakpoint and at a fault in ROCgdb and read a faulting wave's dump.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Measure, Diff and Guard a Kernel"
+      },
+      "learning_outcomes": [
+        "Triage a NaN",
+        "Run every check at once",
+        "Reduce a failing kernel",
+        "Debug a kernel fault with ROCgdb"
+      ],
+      "topics": [
+        "bisect",
+        "reproduce",
+        "minimal test case",
+        "breakpoint",
+        "debug agent",
+        "wave dump"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Triage a NaN",
+          "user_description": "You will narrow a supplied eight-step kernel pipeline down, halving the search at each probe, to the first step that produces NaN, and show from the launch records that probing after step k runs exactly the first k step kernels.",
+          "labs": [
+            {
+              "name": "Narrow a supplied eight-step kernel pipeline down, by halving, to the first step that produces NaN, and see from the launch records that probing after step k runs exactly the first k step kernels",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Run every check at once",
+          "user_description": "You will write one script that runs a GPU kernel's tests and its baseline check and prints a single pass or fail, and start it with one command in the terminal.",
+          "labs": [
+            {
+              "name": "Write one script that runs a GPU kernel's tests and its baseline check and prints a single pass or fail",
+              "tools": [
+                "Bash",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Reduce a failing kernel",
+          "user_description": "You will take a provided GPU kernel test that fails on a large input and cut the input down, running it again after each cut, to the smallest shape that still fails in the same way, and show from its launch record that the smallest failing case is a one-workgroup launch.",
+          "labs": [
+            {
+              "name": "Cut a failing test's input down, running it again after each cut, to the smallest shape that still fails in the same way, and see from its launch record that the smallest failing case is a one-workgroup launch",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Debug a kernel fault with ROCgdb",
+          "user_description": "You will start a private simulator in the lab container, stop a supplied HIP kernel at a breakpoint in ROCgdb and read that it stopped with lanes 0 to 63 and what one lane sees, run a version that writes through a null pointer to the source line where ROCgdb reports the fault, and read the faulting wave's stop reason and lane addresses from the ROCm debug agent's wave dump, ending the program that hangs after the dump with a short timeout.",
+          "labs": [
+            {
+              "name": "Start a private simulator in the lab container, stop a HIP kernel at a breakpoint in ROCgdb, stop a faulting kernel at its source line, and read a faulting wave's dump from the ROCm debug agent",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

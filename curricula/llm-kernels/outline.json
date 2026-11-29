@@ -1,0 +1,1391 @@
+{
+  "track_name": "LLM Kernels",
+  "description": "You write the GPU kernels a language model spends its time in, from a one-pass softmax and its backward pass to attention, decode, backward, sparse and sliding-window attention, a fused mixture-of-experts layer, persistent and quantized matrix products, and kernels in Gluon, FlyDSL and composable_kernel, check each against PyTorch and in its launch records or memory counters on the simulated GPU, and hand one in with tests and numbers as a pull request; two labs (the composable_kernel lane map and the Git branch and push) run no GPU program.",
+  "prerequisites": [
+    "Triton Kernels",
+    "GPU Work and Hardware",
+    "PyTorch: Computing With Tensors",
+    "PyTorch: Shapes",
+    "Maths: Change and Chance",
+    "Kernel Tuning and Triage",
+    "GPU Architecture",
+    "PyTorch: Dtypes and Devices",
+    "LLM Inference Mechanics",
+    "Model Sizing",
+    "From Framework to GPU",
+    "Maths: Bits and Matrices",
+    "C++ and GPU Kernels",
+    "LLM Basics",
+    "Python Essentials for Agent Builders",
+    "Developer Tools"
+  ],
+  "total_chapters": 9,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "LLM Kernels",
+      "chapters": "1-9",
+      "description": "You write the GPU kernels a language model spends its time in, from a one-pass softmax and its backward pass to attention, decode, backward, sparse and sliding-window attention, a fused mixture-of-experts layer, persistent and quantized matrix products, and kernels in Gluon, FlyDSL and composable_kernel, check each against PyTorch and in its launch records or memory counters on the simulated GPU, and hand one in with tests and numbers as a pull request; two labs (the composable_kernel lane map and the Git branch and push) run no GPU program.",
+      "focus": "Online Softmax, Tiled GEMM and Causal Attention, Attention Variants, Expert Routing Kernels, Decode, Backward and Persistent Kernels, Decode GEMMs and Quantized GEMMs, Sparse and Long-Context Attention, Gluon, FlyDSL and composable_kernel, Ship the Kernel: Tests, Report and Pull Request"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "triton-kernels": {
+      "course_name": "Triton Kernels",
+      "required_chapters": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "required_count": 5,
+      "total_chapters": 6,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-work-and-hardware": {
+      "course_name": "GPU Work and Hardware",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        2,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "kernel-tuning-and-triage": {
+      "course_name": "Kernel Tuning and Triage",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-architecture": {
+      "course_name": "GPU Architecture",
+      "required_chapters": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required_count": 5,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        2,
+        5,
+        6
+      ],
+      "required_count": 3,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "model-sizing": {
+      "course_name": "Model Sizing",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "from-framework-to-gpu": {
+      "course_name": "From Framework to GPU",
+      "required_chapters": [
+        2,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "cpp-and-gpu-kernels": {
+      "course_name": "C++ and GPU Kernels",
+      "required_chapters": [
+        2,
+        3,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        4
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        12
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "developer-tools": {
+      "course_name": "Developer Tools",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Online Softmax",
+      "phase": 1,
+      "goal": "By the end you can compute softmax over data that arrives in chunks, first in two passes with a running maximum and then in one pass by correcting the running sum whenever the maximum grows, from per-chunk results that supplied Triton kernels compute on the simulated GPU with one program per chunk, checking from the launch records the programs each launch runs and that one launch gives every chunk's maximum and sum, write online softmax as a Triton kernel that matches PyTorch and compare its load executions with a two-pass kernel's, test it on very large, very small and all-equal rows with tests that fail a kernel missing the rescale, seeing that extreme rows run the same launch, and work out softmax's backward pass for a row, matching autograd on the simulated GPU.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Keep a running max",
+        "Rescale earlier sums",
+        "Write online softmax",
+        "Test extreme rows",
+        "Work out softmax's backward pass"
+      ],
+      "topics": [
+        "online softmax",
+        "running maximum",
+        "rescale",
+        "backward pass",
+        "softmax backward",
+        "row delta"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Keep a running max",
+          "user_description": "You will compute softmax over data that arrives in chunks by keeping a running maximum and, in a second pass, a sum taken against that maximum, launching supplied Triton kernels with one program per chunk on the simulated GPU, predict how many programs each launch needs when the last chunk is short, and check that number against the workgroups of the three launch records.",
+          "labs": [
+            {
+              "name": "Compute softmax over data that arrives in chunks by keeping a running maximum, then a sum taken against that maximum in a second pass, with supplied Triton kernels that work on every chunk at once on the simulated GPU, one program per chunk, and check from the launch records that each of the three launches over the data runs one program per chunk",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Rescale earlier sums",
+          "user_description": "You will correct the running sum each time the running maximum grows, folding the per-chunk maxima and sums that one launch of a supplied Triton kernel computes on the simulated GPU, so that one pass over the chunks gives the same softmax as PyTorch, and show from the launch records that all those maxima and sums came from that one launch.",
+          "labs": [
+            {
+              "name": "Correct the running sum each time the running maximum grows, so that one pass over the chunks is enough: fold, in chunk order, the per-chunk maxima and sums that one launch of a supplied Triton kernel computes on the simulated GPU, and show from the launch records that all the chunk maxima and sums come from that one launch, one program per chunk",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Write online softmax",
+          "user_description": "You will implement online softmax in Triton, finding each row's maximum and sum in one pass over the row, match PyTorch's softmax, and compare the load executions in its launch record with those of a kernel that walks the row twice.",
+          "labs": [
+            {
+              "name": "Implement online softmax in Triton, finding each row's maximum and sum in one pass over the row's chunks, and show from the launch records that the one pass loads each element once, half the load executions of a kernel that walks the row twice",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Test extreme rows",
+          "user_description": "You will test a supplied online-softmax kernel on rows of very large, very small and all-equal values, the large row rising to its largest value at the end, show the same tests fail a supplied kernel that omits the rescale, and see from the launch records that the extreme rows run the same launch as an ordinary row.",
+          "labs": [
+            {
+              "name": "Test a supplied online-softmax kernel on rows of very large, very small and all-equal values, and show the same tests fail a kernel that omits the rescale, while the launch records show the extreme rows run the same launch as an ordinary row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Work out softmax's backward pass",
+          "user_description": "You will work out by hand the gradient of softmax for one row, dS = P \u00d7 (dP \u2212 D) with D the row's sum of dP \u00d7 P, write it with PyTorch tensor operations for a batch of rows on the simulated GPU and match autograd through torch.softmax within 1e-6; then, for attention's O = P\u00b7V, take dP = dO\u00b7V\u1d40 and dV = P\u1d40\u00b7dO from a matrix product's gradients, show that D equals the row's sum of dO \u00d7 O, the number a tiled attention kernel's backward pass computes first for every row, and count from the launch records that autograd's softmax backward is two kernel launches where your version is four.",
+          "labs": [
+            {
+              "name": "Work out softmax's backward pass for a batch of rows, dS = P \u00d7 (dP \u2212 D), match autograd through torch.softmax on the simulated GPU, take attention's dP and dV from a matrix product's gradients, show that the row delta D equals each row's sum of dO \u00d7 O, and count from the launch records that autograd's softmax backward is two launches where the hand version is four",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Tiled GEMM and Causal Attention",
+      "phase": 1,
+      "goal": "By the end you can choose the MFMA instruction for a tile shape and dtype and confirm it is the one the compiler emits and the launch record executes for a tl.dot kernel, emulate a float32 product with three BF16 products and count their matrix instructions, write a tiled BF16 matrix product with an FP32 accumulator that matches PyTorch and predict its MFMA executions, pick matrix sizes that fill whole tiles from workgroup and MFMA counts, find a matrix product's transpose reads and wave-priority changes in its assembly, rotate queries and keys in one launch, and build a causal attention kernel in steps, each checked in its launch records or memory counters: masked scores whose matrix instructions grow with the vector size, softmax times values as two equal products, tiling over keys with online softmax so that no full score matrix appears at the peak, the output rescale and the instructions it adds, and separate ranges for fully visible, edge and skipped tiles that make fewer tile passes, count the tiles skipped and run fewer wave instructions.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Online Softmax"
+      },
+      "learning_outcomes": [
+        "Pick matrix instructions",
+        "Emulate FP32 with BF16 products",
+        "Write a tiled GEMM",
+        "Fill whole matrix tiles",
+        "Ping-pong and the transpose read",
+        "Rotate queries and keys in one launch",
+        "Compute the score matrix",
+        "Apply softmax and values",
+        "Tile over keys",
+        "Rescale the output",
+        "Split the causal loop"
+      ],
+      "topics": [
+        "instruction calculator",
+        "precision emulation",
+        "high and low parts",
+        "input_precision",
+        "tile alignment",
+        "transpose read",
+        "wave priority",
+        "ping-pong scheduling",
+        "score matrix",
+        "FlashAttention",
+        "diagonal tile",
+        "skipped tile"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Pick matrix instructions",
+          "user_description": "You will use the lab's matrix instruction table script, modelled on AMD's matrix instruction calculator, to choose the MFMA instruction for a given tile shape and dtype, for example the 16x16x32 instruction for BF16 inputs, and confirm by compiling and launching a tl.dot kernel on the simulated GPU that the compiler emits the instruction the table chose and the launch record executes it.",
+          "labs": [
+            {
+              "name": "Use the lab's matrix instruction table script to choose the MFMA instruction for a given tile shape and dtype, then compile a supplied `tl.dot` kernel on the simulated GPU for that dtype and instruction size and confirm in the assembly that the compiler emitted, and in the launch record that the GPU executed, the instruction the table chose",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Emulate FP32 with BF16 products",
+          "user_description": "You will split float32 matrices into BF16 high and low parts, write a Triton kernel that adds three BF16 products (high by high, high by low, low by high) in an FP32 accumulator, show that its error against a double-precision reference is far below one BF16 product's and that its launch record holds exactly three times the BF16 matrix instructions of the one-product kernel, read from compiled versions that `input_precision` \"bf16x3\", \"bf16x6\" and \"ieee\" give 6, 12 and 16 matrix instructions (`v_mfma_f32_32x32x16_bf16`, `v_mfma_f32_32x32x2_f32`) for a 32 by 32 product while \"tf32\" does not compile, and find the fewest fraction (mantissa) bits that keep a kernel's error under a tolerance.",
+          "labs": [
+            {
+              "name": "Emulate a float32 matrix product with three BF16 products in an FP32 accumulator, compare its error and matrix instructions with one BF16 product's, and read the matrix instructions Triton's `input_precision` settings give",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Write a tiled GEMM",
+          "user_description": "You will write a Triton GEMM for BF16 inputs with an FP32 accumulator, check it against PyTorch's matrix product within a stated BF16 tolerance, and predict from the product's size the MFMA executions its launch record shows.",
+          "labs": [
+            {
+              "name": "Write a Triton matrix product for BF16 inputs with an FP32 accumulator and check it against PyTorch within a stated tolerance, then count its MFMA executions in the launch record against the multiply-adds of the product",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Fill whole matrix tiles",
+          "user_description": "You will run a supplied Triton matrix product with 64-wide tiles at N = 1000, 1024, 1040 and 1280, predict its tile columns (16, 16, 17 and 20) and check them against the workgroups of each launch record, show from the MFMA counts that 1000 costs as much as 1024 and that 1040 costs 6.25% more for 1.6% more work, compute the share of the issued matrix work that is useful, and pick the padded size for a dimension.",
+          "labs": [
+            {
+              "name": "Run a matrix product with 64-wide tiles at four values of N, predict its tile columns and check them against the launch records, and compute the share of the issued matrix work that is useful",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Ping-pong and the transpose read",
+          "user_description": "You will find in a supplied FP16 matrix product's assembly the `ds_read_b64_tr_b16` reads that load a B tile from LDS already transposed into the layout the matrix instruction needs (20 in the listing and 2,048 executions in the launch record, beside 1,024 `ds_read_b128`), then compile it at 256 by 256 by 64 tiles with Triton's block ping-pong scheduling (num_warps 8, async copy off; at the 64 by 64 by 32 tile, or with async copy on, the pass adds nothing) and find the `s_setprio` instructions that raise the waves' priority around their matrix instructions, with the result unchanged.",
+          "labs": [
+            {
+              "name": "Find the LDS transpose reads of a supplied FP16 matrix product in its assembly and launch record, and the wave-priority instructions Triton's block ping-pong scheduling adds at 8 warps",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Rotate queries and keys in one launch",
+          "user_description": "You will write a Triton kernel that applies rotary position embedding in its rotate-half form to the 4 query heads and 2 key heads of 16 tokens in one launch, one program per token and head, show that both outputs equal the PyTorch reference bit for bit, and read from the one launch record its 96 workgroups of one wave and that it runs no LDS or matrix instruction.",
+          "labs": [
+            {
+              "name": "Apply rotary position embedding to queries and keys in one Triton launch, bit-equal to PyTorch, and read the launch's workgroups and instruction families from its record",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_7",
+          "goal": "Compute the score matrix",
+          "user_description": "You will write a Triton kernel that multiplies queries by keys and applies the causal mask, match the same product computed in PyTorch, and see in the launch records that its matrix instructions double when the vector size doubles.",
+          "labs": [
+            {
+              "name": "Write a Triton kernel that multiplies queries by keys and applies the causal mask, and see in the launch records that its matrix instructions grow with the product T x T x D",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_8",
+          "goal": "Apply softmax and values",
+          "user_description": "You will extend a supplied score kernel to turn the scores into weights and multiply them by the values, match a supplied PyTorch reference, and see in the launch record that the kernel now runs two equal matrix products.",
+          "labs": [
+            {
+              "name": "Extend a supplied score kernel to turn the scores into weights and multiply them by the values, and see in the launch record that the kernel now runs two matrix products of equal size",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_9",
+          "goal": "Tile over keys",
+          "user_description": "You will change a supplied attention kernel to process keys and values one tile at a time, carrying the running maximum and sum of online softmax, check that the output is unchanged, and show from the peak memory counter that it stores no full score matrix and from the compiled versions that the sequence length is not a compile-time size.",
+          "labs": [
+            {
+              "name": "Change a supplied attention kernel to process keys and values one tile at a time with online softmax, so that it never stores the full score matrix, and check the output is unchanged and that the peak memory counter shows no T by T score matrix",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_10",
+          "goal": "Rescale the output",
+          "user_description": "You will show which input a supplied tiled attention kernel with no output rescale gets wrong (one where a later tile raises the running maximum), then rescale the running output, match the reference, and read from the launch records the instructions per wave the rescale adds.",
+          "labs": [
+            {
+              "name": "Show which input a tiled attention kernel with no output rescale gets wrong, then add the rescale, match the reference, and read from the launch records the instructions per wave the rescale adds",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_11",
+          "goal": "Split the causal loop",
+          "user_description": "You will handle fully visible tiles, tiles on the causal mask's edge and tiles past it in separate ranges of a supplied tiled attention kernel, stopping each query block's key loop at its own diagonal, count the tile passes each range makes and the tiles it skips, and show, once the output matches the reference, that the split loop's launch record holds fewer matrix and fewer total wave instructions.",
+          "labs": [
+            {
+              "name": "Handle fully visible tiles and tiles on the causal mask's edge in separate loops and show, once the output matches the reference, that the split loop makes fewer tile passes and that its launch record holds fewer matrix and fewer total wave instructions",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Attention Variants",
+      "phase": 1,
+      "goal": "By the end you can change an attention kernel so several query heads share one key and value head, computing the bytes the sharing saves and matching them with the GPU memory counter, test it against PyTorch's attention pinned to its math path across shapes and dtypes with tests that fail a faulty kernel, name the kernel each of PyTorch's attention paths and flash_attn launch, make it read keys through a block table, seeing the loads the table adds, and store one latent vector per token instead of keys and values, folding the rebuild matrix into the query so the scores match, and compute the cache bytes per token for standard, shared and latent heads.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Tiled GEMM and Causal Attention"
+      },
+      "learning_outcomes": [
+        "Share KV heads",
+        "Test against PyTorch",
+        "Name the attention kernel that ran",
+        "Read paged keys",
+        "Absorb the latent projection"
+      ],
+      "topics": [
+        "shared KV head",
+        "scaled_dot_product_attention",
+        "score scale",
+        "math path",
+        "AOTriton",
+        "composable_kernel",
+        "attention backend",
+        "indirect load",
+        "latent vector",
+        "absorption"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Share KV heads",
+          "user_description": "You will change a supplied attention kernel so that several query heads read the same key and value head, the design called grouped-query attention, check the output against a provided reference, and compute the bytes of keys and values stored with and without the sharing, matching the growth of the GPU memory counter.",
+          "labs": [
+            {
+              "name": "Change a supplied attention kernel so that several query heads read the same key and value head, and check the output against a supplied reference, and see from the GPU memory counter that the keys and values shrink by the group factor",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Test against PyTorch",
+          "user_description": "You will compare a supplied attention kernel with PyTorch's scaled_dot_product_attention pinned to its math path across shapes and dtypes, with tests that also fail a supplied faulty kernel, and see from the launch records that the kernel is one launch while PyTorch's default path itself launches one fused kernel (`attn_fwd`), which is why the reference is pinned.",
+          "labs": [
+            {
+              "name": "Compare a supplied attention kernel with PyTorch's `scaled_dot_product_attention` pinned to its math path across shapes and dtypes, and see from the launch records that the kernel is one launch while PyTorch's default path on the GPU launches one fused kernel of its own",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Name the attention kernel that ran",
+          "user_description": "You will run PyTorch's attention through its default, flash, efficient and math paths and flash_attn's `flash_attn_func` on the simulated GPU in float16 and BF16, check every output against a float32 CPU reference, and name from the launch records the library behind each: AOTriton's `attn_fwd` (one launch of 2 workgroups of 2 waves) for the first three, two hipBLASLt matrix products and a softmax kernel for the math path, and composable_kernel's `FmhaFwdKernel` for flash_attn.",
+          "labs": [
+            {
+              "name": "Run PyTorch's attention through each of its paths and flash_attn on the simulated GPU, check each against a CPU reference, and name from the launch records the library behind each",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "composable_kernel",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Read paged keys",
+          "user_description": "You will change a supplied attention kernel to read each key through a block table, the list that says where each block of a request's KV cache is stored, instead of from one continuous array, get the same output, and read from the launch records the loads the table adds.",
+          "labs": [
+            {
+              "name": "Change a supplied attention kernel to read each key through a block table instead of from one continuous array, and read from the launch records the loads the block table adds",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Absorb the latent projection",
+          "user_description": "You will compress each token's hidden vector into one latent vector, rebuild keys from it with an up-projection, and fold that up-projection into the query so that attention scores taken against the latent vectors equal the scores against the rebuilt keys, show from the GPU memory counter that for one decode query token the absorbed path peaks lower by the rebuilt keys' bytes less the absorbed query's, while with as many queries as keys the absorbed query outweighs the keys it avoids, and compute the KV-cache bytes per token of standard heads, shared KV heads and latent vectors: 576 cached values per token per layer for DeepSeek-V3's latent attention, 70,272 bytes over its 61 layers in BF16, against 327,680 bytes for Llama 3 70B's shared heads.",
+          "labs": [
+            {
+              "name": "Store one latent vector per token, rebuild keys from it, fold the rebuild matrix into the query so the scores match without rebuilding keys, and compute KV-cache bytes per token for three designs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Expert Routing Kernels",
+      "phase": 1,
+      "goal": "By the end you can build the kernels that route tokens to experts, each checked in its launch records: pick each token's k highest-scoring experts in one launch, name the sort kernel PyTorch's top-k switches to as k grows, sort the tokens into one group per expert with an order that can be undone, pad each group to whole tiles and map each tile to its expert for a launch of one program per tile, multiply each group by its own expert's weights, padding rows included, keep the token counts on the GPU so the layer makes no host sync and can be captured as a graph, and add the SwiGLU step to the grouped GEMM's epilogue so it is one launch instead of four.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Tiled GEMM and Causal Attention"
+      },
+      "learning_outcomes": [
+        "Pick top-k experts",
+        "Choose a top-k algorithm by k",
+        "Sort tokens by expert",
+        "Pad to tile boundaries",
+        "Write a grouped GEMM",
+        "Keep expert counts on the GPU",
+        "Fuse the activation"
+      ],
+      "topics": [
+        "bitonic sort",
+        "merge sort",
+        "radix select",
+        "argsort",
+        "permutation",
+        "grouped GEMM",
+        "host sync",
+        "sync debug mode",
+        "graph capture",
+        "first projection and second projection",
+        "epilogue"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Pick top-k experts",
+          "user_description": "You will write a kernel that, given a gate score for every expert, picks the k highest-scoring experts for each token, and see from the launch records that it is one launch where torch.topk runs two kernels.",
+          "labs": [
+            {
+              "name": "Write a kernel that picks the k highest-scoring experts for each token, and see from the launch records that it is one launch where `torch.topk` runs two kernels",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Choose a top-k algorithm by k",
+          "user_description": "You will run torch.topk on rows of 4,096 and of 65,536 floats at k from 4 to 1,024, name from the launch records the sort kernel each k gets (`bitonicSortKVInPlace` at 4, `warpMergeSortKVInPlace` at 64, `radixSortKVInPlace` at 1,024) with its instruction count, see that the long rows first run a multi-block radix select whose instructions hardly change with k, and write a Triton top-k with `tl.topk` whose values equal torch.topk's, comparing indices as sets because of ties.",
+          "labs": [
+            {
+              "name": "Name the sort kernel torch.topk launches at each k for short and long rows, compare their instruction counts, and write a Triton top-k with `tl.topk` that matches torch.topk",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Sort tokens by expert",
+          "user_description": "You will use PyTorch's argsort to reorder token indices so each expert's tokens sit together, return where each expert's group starts and how large it is, return the order that puts the tokens back, and read from the launch records the sort kernel the GPU ran.",
+          "labs": [
+            {
+              "name": "Use PyTorch's argsort to reorder token indices so that each expert's tokens sit together, and read from the launch records which sort kernel the GPU ran",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Pad to tile boundaries",
+          "user_description": "You will pad each expert's group of tokens to a whole number of tiles on the simulated GPU, mark which rows are real tokens, and build the tile-to-expert map with which a supplied kernel, launched with one program per tile, tags every row with its expert, the launch records showing one workgroup per padded tile.",
+          "labs": [
+            {
+              "name": "Pad each expert's group of tokens to a whole number of tiles on the simulated GPU, mark which rows are real tokens, and build the tile-to-expert map that a supplied Triton kernel, launched with one program per tile, uses to tag every row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Write a grouped GEMM",
+          "user_description": "You will write one kernel that multiplies each group by its own expert's weights, match a PyTorch loop over the groups, and see from the launch records that padding rows are multiplied too.",
+          "labs": [
+            {
+              "name": "Write one kernel that multiplies each group by its own expert's weights, and see from the launch records that padding rows are multiplied too",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Keep expert counts on the GPU",
+          "user_description": "You will replace a supplied mixture-of-experts layer that loops over experts with host-read token counts by one that routes and multiplies on the GPU with one batched product over each token's expert, show that PyTorch's sync debug mode raises inside the loop version and stays quiet in yours, that yours matches the loop exactly, and that yours captures as a graph and replays with new inputs to the same output while capturing the loop version fails.",
+          "labs": [
+            {
+              "name": "Replace a mixture-of-experts layer that reads token counts on the host with one that routes and multiplies on the GPU, and show it raises no host sync, matches the loop and replays as a captured graph",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Fuse the activation",
+          "user_description": "You will add the SwiGLU step inside a supplied grouped GEMM kernel, test it against PyTorch, and see from the launch records that the fused step is one launch where the unfused one is four.",
+          "labs": [
+            {
+              "name": "Add the SwiGLU step inside a supplied grouped GEMM kernel and test it against PyTorch, and see from the launch records that the fused step is one launch where the unfused one is four",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Decode, Backward and Persistent Kernels",
+      "phase": 1,
+      "goal": "By the end you can split one decode token's attention over chunks of the KV cache and merge the parts with their log-sum-exp, decode through a shuffled block table, name AITER's decode kernels and the cache layout they need, compute FlashAttention's backward pass in three kernels that match autograd, build a block-masked FlexAttention kernel with torch.compile, run a matrix product as one persistent launch of 256 programs, with an atomic tile counter and as stream-K, and remap workgroups so that neighbouring tiles share one XCD, checking each in its launch records or the GPU runtime's log.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Attention Variants"
+      },
+      "learning_outcomes": [
+        "Split decode over the KV cache",
+        "Decode through a block table",
+        "Name AITER's decode kernels",
+        "Write FlashAttention's backward pass",
+        "Mask attention with FlexAttention",
+        "Run persistent and stream-K kernels",
+        "Keep neighbouring tiles on one die"
+      ],
+      "topics": [
+        "split-KV decode",
+        "log-sum-exp",
+        "ShaderName line",
+        "shuffled layout",
+        "the gradients dQ",
+        "dK and dV",
+        "recomputation",
+        "FlexAttention",
+        "mask function",
+        "block mask",
+        "persistent kernel",
+        "work stealing",
+        "stream-K",
+        "tile remap",
+        "XCD number"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Split decode over the KV cache",
+          "user_description": "You will compute one decode token's attention over 256 keys in 4 chunks per head, keeping each chunk's partial output with its log-sum-exp, merge the parts in a second kernel, match PyTorch's math path within 1e-7, show that the log-sum-exp of the 4 partial values equals the whole row's exactly, and read from the two launch records that the first launch has 16 workgroups, heads times splits, and the merge 4.",
+          "labs": [
+            {
+              "name": "Compute one decode token's attention in 4 key chunks per head, merge the partial outputs with their log-sum-exp in a second kernel, and read both launches' workgroups",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Decode through a block table",
+          "user_description": "You will write a decode kernel that reads each sequence's keys and values through a shuffled block table of 16-slot blocks for three sequences of 40, 17 and 64 tokens, match PyTorch's math path on the gathered keys within 2e-7 for every sequence, read from the launch record its 6 workgroups, one per sequence and head, and compute the 123,904 bytes of keys and values it reads; then count this decode step's FLOPs and a prefill pass's over the same tokens and place both on a roofline from a peak rate and a bandwidth given as data: the decode step stays at half a FLOP per byte at any length, memory-bound, while the prefill's intensity grows with the sequence length, and a 2,048-token prefill is compute-bound.",
+          "labs": [
+            {
+              "name": "Decode three sequences of different lengths through a shuffled block table and check the output, the launch's workgroups and the bytes read",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Name AITER's decode kernels",
+          "user_description": "You will call AITER's paged-attention decode, its MLA decode and its int8 matrix product on the simulated GPU, read each kernel's name from the GPU runtime's ShaderName lines (`aiter::pa_bf16_noquant_gqa8_1tg_4w`; `aiter::mla_dec_stage1_bf16_a16w16_subQ16_mqa16` with the Triton reduce `_fwd_kernel_stage2_asm`; composable_kernel's `kernel_gemm_xdl_cshuffle_v3_multi_d`), match each against PyTorch, and show that the paged decode is right only with the values in AITER's shuffled layout and silently wrong in the plain one.",
+          "labs": [
+            {
+              "name": "Call AITER's paged decode, MLA decode and int8 matrix product, read each kernel's name from the GPU runtime's ShaderName lines, match each against PyTorch, and show that the paged decode needs AITER's shuffled value layout",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "AITER",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Write FlashAttention's backward pass",
+          "user_description": "You will save each row's log-sum-exp in a supplied Triton forward kernel and write its backward pass as three kernels, one that computes each row's sum of output times output gradient, one that loops over query tiles for the key and value gradients and one that loops over key tiles for the query gradient, match PyTorch's autograd through the math path within 2e-6, predict each loop kernel's tile products and count its matrix instructions from the launch records at one wave per program, and name the AOTriton kernel PyTorch's own attention backward runs (`bwd_kernel_fuse`).",
+          "labs": [
+            {
+              "name": "Write FlashAttention's backward pass as three Triton kernels over a supplied forward kernel that saves each row's log-sum-exp, a row-delta kernel, a key-and-value-gradient kernel that loops over query tiles and a query-gradient kernel that loops over key tiles, match autograd through the math path, and predict and count each loop kernel's matrix products",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Mask attention with FlexAttention",
+          "user_description": "You will write a causal mask function for PyTorch's FlexAttention, build its block mask, compile flex_attention with torch.compile on the simulated GPU, match the math path's output and gradients within 1e-6, and read from the launch records the generated Triton kernels of the forward pass (`triton_tem_fused_flex_attention_0`, 4 workgroups of 4 waves) and of the backward pass.",
+          "labs": [
+            {
+              "name": "Write a causal mask function for FlexAttention, compile flex_attention with torch.compile on the simulated GPU, match the math path's output and gradients, and read the generated kernels' names and workgroups",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Run persistent and stream-K kernels",
+          "user_description": "You will turn a matrix product of 1,024 tiles into one persistent launch of 256 programs that each walk the tiles with a stride of 256, then into one whose programs take tiles from an atomic counter, then into stream-K, where 256 or 96 programs share 512 K-steps evenly and combine partial tiles with atomic adds, match the result exactly or within 1e-3, and read from the launch records the 256 workgroups, the 16,384 matrix instructions and the counter's 1,280 atomic adds, tiles plus programs.",
+          "labs": [
+            {
+              "name": "Run a matrix product of 1,024 tiles as one persistent launch of 256 programs, with an atomic tile counter and as stream-K, and read the workgroups, matrix instructions and atomic adds from the launch records",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_7",
+          "goal": "Keep neighbouring tiles on one die",
+          "user_description": "You will remap the workgroup numbers of a HIP matrix product so that tiles that share rows of A run on the same XCD, read in each workgroup the XCD number the simulated GPU reports (its workgroup number modulo 8), show that the remapped kernel gives the same output and that each XCD now holds a run of neighbouring tiles, and show that the compute-unit field it reads is always 0, so the simulator tells nothing about compute units.",
+          "labs": [
+            {
+              "name": "Remap the workgroups of a HIP matrix product so neighbouring tiles run on one XCD, read each workgroup's XCD and compute-unit fields, and show the output is unchanged",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "project_name": "Decode GEMMs and Quantized GEMMs",
+      "phase": 1,
+      "goal": "By the end you can split a skinny decode product along K over 32 workgroups and show that one row costs the matrix work of eight, quantize BF16 rows and blocks to FP8 bit-equal to PyTorch and multiply FP8 tiles with native FP8 matrix instructions, multiply BF16 activations by packed 4-bit weights with group scales, multiply MXFP4 blocks with the native scaled instruction and see it convert to BF16 at one wave, rotate blocks before 4-bit quantization to shrink an outlier's error, and price fusing activation quantization into a matrix product in repeated instructions against intermediate bytes.",
+      "builds_on": {
+        "chapter_id": 5,
+        "topic": "Decode, Backward and Persistent Kernels"
+      },
+      "learning_outcomes": [
+        "Split a skinny GEMM along K",
+        "Quantize to FP8 and multiply",
+        "Multiply by 4-bit weights",
+        "Multiply MXFP4 blocks",
+        "Rotate before 4-bit quantization",
+        "Price a fusion"
+      ],
+      "topics": [
+        "skinny GEMM",
+        "split-K",
+        "FP8 E4M3",
+        "per-token scale",
+        "per-block scale",
+        "scaled matrix instruction",
+        "Hadamard rotation",
+        "outlier channel",
+        "Hadamard matrix",
+        "orthogonal matrix",
+        "break-even"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_06_1",
+          "goal": "Split a skinny GEMM along K",
+          "user_description": "You will write a decode matrix product for 1 to 8 rows that splits K into 4 parts combined with atomic adds, match PyTorch within 2e-2, and read from the launch records that every row count launches 32 workgroups, output tiles times splits, and runs the same 2,048 matrix instructions, so one row does the matrix work of eight.",
+          "labs": [
+            {
+              "name": "Write a decode matrix product for 1 to 8 rows that splits K into 4 parts combined with atomic adds, and show from the launch records that every row count launches the same 32 workgroups and matrix instructions",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_2",
+          "goal": "Quantize to FP8 and multiply",
+          "user_description": "You will quantize BF16 rows to FP8 E4M3 with one scale per row (the row's largest magnitude over 448) and 64 by 64 blocks with one scale per block in a Triton kernel whose bytes equal PyTorch's conversion in all 20,480 places, read from its launch record the gfx950 pack-convert instruction that does it, then multiply FP8 tiles with tl.dot, show that the product is exact against float32 and from the record that it runs the native FP8 matrix instruction (`v_mfma_f32_32x32x64_f8f6f4`), and see that the older FP8 encoding (FNUZ) finds no matrix-library kernel on gfx950.",
+          "labs": [
+            {
+              "name": "Quantize BF16 rows and 64 by 64 blocks to FP8 E4M3 in a Triton kernel whose bytes equal PyTorch's conversion, and read the pack-convert instruction from its launch record",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Multiply FP8 tiles with tl.dot, show the product is exact and runs the native FP8 matrix instruction, and see that the older FP8 encoding finds no matrix-library kernel on gfx950",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_3",
+          "goal": "Multiply by 4-bit weights",
+          "user_description": "You will write a Triton matrix product that reads 4-bit weights packed two to a byte, with one BF16 scale per group of 64 and a zero point of 8, dequantizes them inside the kernel and multiplies with two BF16 tl.dot calls per group, match the dequantized reference within 4e-6, read from the launch record the BF16 matrix instructions and the converts the dequantization adds, and compute the weight bytes: 8,192 packed against 32,768 in BF16, plus 512 of scales.",
+          "labs": [
+            {
+              "name": "Multiply BF16 activations by 4-bit weights packed two to a byte with group scales and a zero point, dequantizing inside a Triton kernel, and count the weight bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_4",
+          "goal": "Multiply MXFP4 blocks",
+          "user_description": "You will multiply two MXFP4 matrices, 4-bit E2M1 values with one shared E8M0 power-of-two scale per 32, with Triton's tl.dot_scaled, match a PyTorch table reference exactly, and show from the compiled versions that at 4 or 8 waves per program it runs the native scaled matrix instruction (`v_mfma_scale_f32_32x32x64_f8f6f4`) while at one wave it quietly converts to BF16 and runs BF16 matrix instructions, with the same result.",
+          "labs": [
+            {
+              "name": "Multiply two MXFP4 matrices with tl.dot_scaled, match a table reference exactly, and show the native scaled matrix instruction at 4 or 8 waves and the BF16 fallback at one wave",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_5",
+          "goal": "Rotate before 4-bit quantization",
+          "user_description": "You will quantize data with planted outlier channels to MXFP4 with and without a 32-point Hadamard rotation applied with tl.dot inside the same Triton program, show that the rotation halves the round-trip error (mean squared error 0.214 against 0.104) and leaves a matrix product unchanged within float32 tolerance because the rotation is orthogonal, read from the launch record the 2,048 matrix instructions and 2,944 LDS bytes it adds and the registers it raises from 38 to 70 with no spill, and show that the Hadamard rotation gives the same quantized bytes on every run where an unseeded random rotation does not.",
+          "labs": [
+            {
+              "name": "Quantize data with outlier channels to MXFP4 with and without a 32-point Hadamard rotation inside one Triton program, compare the error and the launch record, and show the rotation is orthogonal and deterministic",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_6",
+          "goal": "Price a fusion",
+          "user_description": "You will run an FP8 matrix product whose BF16 input is quantized per row either inside each matrix-product program or by a separate kernel first, at N = 512, 2,048 and 8,192 with 64-wide tiles, and show from the launch records that the fused version is one launch where the other is two, that its quantization instructions (`v_cvt_scalef32_pk_fp8_f32`, `v_max_f32`) repeat once per output tile along N, that the separate version writes and reads an FP8 copy and its scales, whose bytes you compute, and that fusion changes the registers per wave, stating the break-even as repeated instructions against intermediate bytes.",
+          "labs": [
+            {
+              "name": "Quantize an FP8 matrix product's BF16 input inside every matrix-product program or in a separate kernel first, at three N, and price the fusion in launches, repeated quantization instructions, intermediate bytes and registers",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 7,
+      "project_name": "Sparse and Long-Context Attention",
+      "phase": 1,
+      "goal": "By the end you can compute attention over a kept-block list whose matrix instructions are exactly 48 per kept block pair, keep only a window of recent keys in a ring buffer with a learned sink logit or StreamingLLM's kept first tokens, matching full attention under the same mask with fixed KV bytes, score keys with a DeepSeek-style FP8 indexer whose key bytes grow eightfold with eight key heads, gather the top-k tokens or blocks and count their bytes and cache lines, and run linear attention whose state stays 8,448 bytes however long the sequence, its chunked form matching the recurrent one.",
+      "builds_on": {
+        "chapter_id": 6,
+        "topic": "Decode GEMMs and Quantized GEMMs"
+      },
+      "learning_outcomes": [
+        "Skip blocks with a kept-block list",
+        "Keep a sliding window and sinks",
+        "Score keys with an indexer",
+        "Select tokens or blocks",
+        "Keep a constant state"
+      ],
+      "topics": [
+        "block-sparse attention",
+        "kept-block list",
+        "sliding-window attention",
+        "attention sink",
+        "ring buffer",
+        "indexer",
+        "DeepSeek sparse attention",
+        "token selection",
+        "block selection",
+        "linear attention",
+        "feature map",
+        "recurrent state",
+        "chunked form",
+        "ELU"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_07_1",
+          "goal": "Skip blocks with a kept-block list",
+          "user_description": "You will extend causal tile skipping to a list of kept key blocks per query block (the diagonal block and the nearest earlier ones) in a Triton attention kernel over 512 tokens in 64-token blocks, match a masked float32 reference within 1e-3 at 8, 4, 2 and 1 kept blocks, show from the launch records that its matrix instructions are exactly 48 per block pair computed (1,728, 1,248, 720 and 384), and compute the KV bytes it reads.",
+          "labs": [
+            {
+              "name": "Compute attention over a list of kept key blocks per query block and show from the launch records that its matrix instructions are exactly 48 per block pair computed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_2",
+          "goal": "Keep a sliding window and sinks",
+          "user_description": "You will decode with a 32-slot ring buffer of keys and values that equals full attention under a 32-token window mask within 1e-6, add a learned sink logit per head (an extra softmax column with no value) and, separately, StreamingLLM's 4 kept first tokens in a 36-slot cache, and compute the KV bytes per layer, keys and values together (32,768 and 36,864 against 262,144 for full attention at 256 tokens). You will also read from the GPU memory counter that the ring buffers take their predicted 32,768 bytes, that after the run the same two buffers hold the final window, and that, with each step's output written into a tensor made before the loop, the counter after the last decode step equals the one after the first.",
+          "labs": [
+            {
+              "name": "Decode with a 32-slot ring buffer that equals full attention under a window mask, add a learned sink logit and StreamingLLM's kept first tokens, and compute the KV bytes each keeps",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_3",
+          "goal": "Score keys with an indexer",
+          "user_description": "You will write a DeepSeek-style indexer as one Triton kernel, FP8 query heads times FP8 keys with tl.dot and a fused ReLU and per-head weight summed over the heads into one float32 score per key, for 2,048 keys at 8, 32 and 64 indexer heads and 1 or 8 key heads, match an einsum reference within 1e-5, and show from the launch records that 8 key heads read 8 times the key bytes (131,072 against 1,048,576), that the matrix instructions are FP8 ones and that 8 heads cost the matrix instructions of 16, while the matrix-instruction count does not follow the head count.",
+          "labs": [
+            {
+              "name": "Write a DeepSeek-style FP8 indexer kernel and show from the launch records that eight key heads read eight times the key bytes, while the matrix-instruction count does not follow the head count",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_4",
+          "goal": "Select tokens or blocks",
+          "user_description": "You will gather the top-k keys of a cache of 256-value FP16 rows by token and by 64-token block, compute the gathered bytes as k times the bytes per token (32,768 at k 64), check from the launch records that the gather kernel's loads grow with k, count the distinct 128-byte cache lines each selection touches for 512-byte and 656-byte rows, and measure how many of the token-level picks the top blocks hold.",
+          "labs": [
+            {
+              "name": "Gather the top-k keys by token and by block, compute the gathered bytes, check that the gather's loads grow with k, and count distinct cache lines for two row sizes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_5",
+          "goal": "Keep a constant state",
+          "user_description": "You will compute causal linear attention with an elu-plus-one feature map in its quadratic, recurrent and chunked forms on the simulated GPU, show that the three agree within 1e-6, and compute that its state is 8,448 bytes however many tokens arrive while a float16 KV cache grows from 4,096 to 65,536 bytes between 16 and 256 tokens. You will also read from the GPU memory counter that the state takes 8,704 bytes in whole blocks, that after the run the same two state tensors hold the final state, and that, with each step's output written into a tensor made before the loop, the counter after the 256th recurrent step equals the one after the 16th.",
+          "labs": [
+            {
+              "name": "Compute causal linear attention in its quadratic, recurrent and chunked forms on the simulated GPU, show they agree, and compute its fixed state against a growing KV cache",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 8,
+      "project_name": "Gluon, FlyDSL and composable_kernel",
+      "phase": 1,
+      "goal": "By the end you can write a kernel in Gluon with an explicit layout and an async copy into LDS, run FlyDSL's vector add after setting its target, decode a composable_kernel tile kernel's name from a launch record, and print which matrix elements each lane holds from a CK tile distribution.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Attention Variants"
+      },
+      "learning_outcomes": [
+        "Write a kernel in Gluon",
+        "Write a kernel in FlyDSL",
+        "Decode a CK tile kernel name",
+        "Map lanes with a tile distribution"
+      ],
+      "topics": [
+        "Gluon",
+        "layout",
+        "FlyDSL",
+        "target variable",
+        "CK Tile",
+        "pipeline name",
+        "tile shape",
+        "tile distribution",
+        "lane map",
+        "template arguments"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_08_1",
+          "goal": "Write a kernel in Gluon",
+          "user_description": "You will write an add kernel in Gluon with an explicit blocked layout and one that copies a block into LDS with gfx950's async copy (`global_load_to_shared`, `buffer_load_to_shared`), match PyTorch exactly, and read from the assembly that the copies are direct-to-LDS loads and that a length that is not a multiple of 16 fails to compile.",
+          "labs": [
+            {
+              "name": "Write a Gluon add kernel with an explicit layout and a Gluon copy into LDS with gfx950's async copy, match PyTorch exactly, and read the direct-to-LDS loads and the length rule from the assembly",
+              "tools": [
+                "Python",
+                "Triton",
+                "Gluon",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_2",
+          "goal": "Write a kernel in FlyDSL",
+          "user_description": "You will run FlyDSL's vector add on the simulated GPU in a child process and read its launch record, and show that without `FLYDSL_GPU_ARCH` FlyDSL builds for gfx942 and the launch fails with no binary for the GPU, while with it set to gfx950 the result is correct.",
+          "labs": [
+            {
+              "name": "Run FlyDSL's vector add on the simulated GPU, read its launch record, and show that without its target variable it builds for gfx942 and the launch finds no binary for the GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_3",
+          "goal": "Decode a CK tile kernel name",
+          "user_description": "You will run flash_attn's attention on the simulated GPU, take the composable_kernel tile kernel's name from its launch record, split it into the target (`gfx950_t`), the kernel (`FmhaFwdKernel`), the pipeline (`BlockFmhaPipelineQRKSVSAsyncTrload`) and the tile shape (16, 32, 64, 64, 32, 64), and predict the launch's 2 workgroups of one wave from the shape and the input.",
+          "labs": [
+            {
+              "name": "Take the composable_kernel tile kernel's name from a flash_attn launch record, split it into its target, kernel, pipeline and tile shape, and predict the launch's workgroups",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_4",
+          "goal": "Map lanes with a tile distribution",
+          "user_description": "You will compile a 40-line program against composable_kernel's header-only ck_tile library and print, for gfx950's `v_mfma_f32_16x16x32_f16`, which output elements and which A elements each of the 64 lanes holds, then fill in the three numbers of a supplied tile distribution encoding so that its map sends lane 5's item 3 to (1, 7), matching the formula (lane / 4, lane % 4 x 4 + item).",
+          "labs": [
+            {
+              "name": "Compile a short program against composable_kernel's header-only ck_tile library, print which output and A elements each lane holds for one gfx950 matrix instruction, and fill in the three numbers of a supplied tile distribution encoding so that its map matches a formula",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 9,
+      "project_name": "Ship the Kernel: Tests, Report and Pull Request",
+      "phase": 1,
+      "goal": "By the end you can put a kernel, its tests and its baseline file into a kernel repository's layout and pass the one-command check there, build a before-and-after table of instruction counts, bytes moved, peak temporary bytes and test results from runs on the simulated GPU, and push the change as one commit on a branch with a pull request description that includes the table and the result of the change's tests; then, in the capstone, design, test and ship the backward pass of causal grouped-query attention with no scaffold.",
+      "builds_on": {
+        "chapter_id": 5,
+        "topic": "Decode, Backward and Persistent Kernels"
+      },
+      "learning_outcomes": [
+        "Package the tests",
+        "Report the numbers",
+        "Write the pull request",
+        "Design a causal grouped-query attention backward"
+      ],
+      "topics": [
+        "pull request",
+        "review",
+        "capstone"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_09_1",
+          "goal": "Package the tests",
+          "user_description": "You will put a supplied GPU kernel, its tests and its baseline file into the folder layout of a kernel repository the lab provides and show the one-command check, which records the kernel's instruction counts live on the simulated GPU, passes there and fails against a wrong baseline.",
+          "labs": [
+            {
+              "name": "Put a supplied GPU kernel, its tests and its baseline file into the folder layout of a supplied kernel repository and show the one-command check passes there",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_2",
+          "goal": "Report the numbers",
+          "user_description": "You will build a before-and-after table of instruction counts, bytes moved, peak temporary bytes and test results for a supplied GPU kernel against the repository's existing one, from runs on the simulated GPU: both kernels' launch records, the peak memory counter and both test files under pytest.",
+          "labs": [
+            {
+              "name": "Build a before-and-after table of instruction counts, bytes moved, peak temporary bytes and test results for a supplied GPU kernel against the repository's existing one, from runs you make on the simulated GPU: both kernels under the instruction-mix report and the peak memory counter, and both test files under pytest",
+              "tools": [
+                "Python",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_3",
+          "goal": "Write the pull request",
+          "user_description": "You will put a supplied change on a branch as one commit, push it to the remote the lab provides and write the pull request description, the text that asks a maintainer to accept the change, with the result of the change's tests run on the simulated GPU and a supplied before-and-after table in it.",
+          "labs": [
+            {
+              "name": "Put a supplied change on a branch as one commit and push it to the remote the lab provides",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write the pull request description for a supplied change, with the result of the change's tests run on the simulated GPU and the supplied before-and-after table in it",
+              "tools": [
+                "Bash",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_4",
+          "goal": "Design a causal grouped-query attention backward",
+          "user_description": "You will design and write, with no scaffold, the backward pass of causal attention with grouped-query heads in Triton over a supplied forward kernel that saves each row's log-sum-exp, choosing the kernels and how the work is split between them, stopping each key loop at the causal diagonal and adding the key and value gradients of the query heads that share one key-value head, match PyTorch's autograd through the math path on a case you are given and on cases you are not, predict the matrix products the causal skipping saves and check the prediction against the counted matrix instructions, put the kernel with your own tests and a baseline into the kernel repository layout and pass its one-command check, and defend the design in a report and an oral or written explanation.",
+          "labs": [
+            {
+              "name": "Design and write the backward pass of causal grouped-query attention in Triton over a supplied forward kernel that saves each row's log-sum-exp, match autograd through the math path, justify the design with matrix-instruction counts against the predicted work, and ship it with tests and a baseline in the kernel repository layout",
+              "tools": [
+                "Python",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "final_project": "Capstone (llm-kernels 9.4, Design a causal grouped-query attention backward, lab 1 causal-gqa-backward): Write the backward pass of causal grouped-query attention in Triton over the supplied forward kernel, which saves each row's log-sum-exp, and ship it in the kernel repository. Rubric: correctness on the hidden simulator tests 30%; design and justification (report) 25%; prediction against counted matrix instructions 15%; the learner's own edge-case tests 10%; honesty about the simulator (no speed claims) 10%; 5-minute oral or written explanation 10%."
+  }
+}

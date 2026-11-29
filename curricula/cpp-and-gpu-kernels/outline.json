@@ -1,0 +1,718 @@
+{
+  "track_name": "C++ and GPU Kernels",
+  "description": "You learn enough C++ to compile and read small programs, building every one with hipcc and running its functions on the simulated GPU next to the CPU, write first GPU kernels in HIP C++, build C++ code that Python can call and that launches GPU kernels, and in every lab read how a launch ran from its launch records, the values its work-items stored, the kernel log or the HIP runtime's log.",
+  "prerequisites": [
+    "Linux and Shell on a GPU Machine",
+    "The ROCm Stack",
+    "Python Essentials for Agent Builders",
+    "Your First GPU Kernel",
+    "GPU Work and Hardware"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "C++ and GPU Kernels",
+      "chapters": "1-5",
+      "description": "You learn enough C++ to compile and read small programs, building every one with hipcc and running its functions on the simulated GPU next to the CPU, write first GPU kernels in HIP C++, build C++ code that Python can call and that launches GPU kernels, and in every lab read how a launch ran from its launch records, the values its work-items stored, the kernel log or the HIP runtime's log.",
+      "focus": "First C++ Programs, Types, Pointers and Arrays, First HIP Kernels, Launch Grids, CUDA Calls, Wave Functions and Graphs, Builds, CMake and Python Bindings"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "required_count": 4,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-work-and-hardware": {
+      "course_name": "GPU Work and Hardware",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "First C++ Programs",
+      "phase": 1,
+      "goal": "By the end you can compile and run a one-file C++ program with g++ and a one-file GPU program with the GPU compiler and read its launch's workgroups from its launch record, print text and numbers and a report of a real launch whose work-item count comes from its launch record, write loops and branches and port a Python loop-and-if program to C++ on the CPU, then functions with typed parameters and return values that are built for the CPU and the GPU and give the CPU's results when the simulated GPU runs them once per work-item, predict the waves a launch needs and check it against the wave numbers the work-items stored, see that functions called inside a kernel add no launch, and find and correct the first compiler error, including one only the GPU build gives, reading from the launch records that the repaired kernels ran.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Compile a C++ program",
+        "Print values",
+        "Loop and branch",
+        "Read compiler errors",
+        "Split into functions"
+      ],
+      "topics": [
+        "compiler",
+        "source file",
+        "executable",
+        "main function",
+        "GPU compiler",
+        "hipcc",
+        "`--offload-arch`",
+        "standard library",
+        "include",
+        "stream",
+        "statement",
+        "braces",
+        "std::vector<int>",
+        "reference parameter",
+        "const",
+        "std::to_string",
+        "compile error",
+        "warning",
+        "compiler flag",
+        "`__host__ __device__`",
+        "`__global__`",
+        "type",
+        "declaration",
+        "definition",
+        "return type"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Compile a C++ program",
+          "user_description": "You will compile and run a one-file program in C++, the language GPU kernels and the libraries under inference engines are written in, first with g++ and then a one-file GPU program with the lab's GPU compiler, start that one on the simulated GPU, and read from its launch record how many workgroups of 64 work-items, one wave each, its kernel launch became.",
+          "labs": [
+            {
+              "name": "Compile a supplied one-file C++ program with g++ and run it, then compile a supplied one-file GPU program with hipcc (the compiler that also builds the part of a program the GPU runs), start it on the simulated GPU and read from its instruction-mix record how many waves its one kernel launch became (the program launches its work-items in groups of 64, so each group is one wave)",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Print values",
+          "user_description": "You will print text, whole numbers and decimal numbers from a C++ program, and use them to report a real launch on the simulated GPU: how many elements the GPU wrote, and what share of the launch's work-items, as its launch record counts them, held an element.",
+          "labs": [
+            {
+              "name": "Print a line of text, a whole number and a decimal number from a C++ program, and use them to print the report of a real launch on the simulated GPU: how many elements the GPU wrote and what share of the launch's work-items, as the kernel's own instruction-mix record counts them, held an element (the launch is made of whole groups of 64 work-items, so the last group can hold empty lanes)",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Loop and branch",
+          "user_description": "You will write a for loop and an if statement in C++, build them with g++ and run them on the CPU, check their results against values worked out by hand, and port a supplied Python loop-and-if program to C++ with the same printed output.",
+          "labs": [
+            {
+              "name": "Write a for loop and an if statement that compute over a range of whole numbers, build them with g++ and check their results on the CPU",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Rewrite a supplied Python loop-and-if program in C++ so that it prints the same lines, built with g++ and run on the CPU, and count the labels it gives",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Read compiler errors",
+          "user_description": "You will find the line and message of the first error the compiler reports in each of three programs that fail to compile, one of them a GPU kernel calling a function only the CPU can run, write the corrected code for each, run the repaired programs and functions on the simulated GPU, and read from their launch records how many launches the repaired kernels made and how many workgroups and waves the corrected functions ran in.",
+          "labs": [
+            {
+              "name": "Find the line and the message of the first error hipcc reports for each of three programs that fail to compile, one of them a GPU kernel (`__global__` marks the function a launch runs on the GPU) that calls a function only the CPU can run, then build the repaired programs, start them on the simulated GPU and count the launch records each one leaves",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write the corrected code for three functions whose broken originals are shown next to their compiler error, one of them an error only the GPU build gives, and run the corrected functions on the simulated GPU, one work-item per input, reading the launch's workgroups and waves from its own instruction-mix record",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Split into functions",
+          "user_description": "You will move repeated code into functions whose parameters and return value each have a stated type, run those functions on the simulated GPU for 1000 inputs, one work-item each, with the same results as on the CPU, and see in the launch records that three functions called inside one kernel are still one launch, then predict the waves a launch of a given number of work-items needs and check it against the wave number each work-item of a launch stores.",
+          "labs": [
+            {
+              "name": "Replace arithmetic that main.cpp would otherwise repeat with functions whose parameters and return value have stated types, and run the same functions on the simulated GPU for 1000 inputs, one work-item each, seeing in the launch records that calling three functions inside one kernel is still one launch, and predict how many waves a launch of a given number of work-items fills, checked against the wave numbers the work-items of a test launch store",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Types, Pointers and Arrays",
+      "phase": 1,
+      "goal": "By the end you can declare integer, floating-point and boolean variables, show which assignments inside a GPU kernel the compiler rejects and which instructions a type gives, report each basic type's size in bytes and match it to the width of the GPU's loads, store a variable's address in a pointer and find how many bytes apart the elements of an array lie, read and change variables through pointers and return a fallback value for a null pointer, and read and write fixed-size arrays in a loop without leaving their bounds, showing for each that the simulated GPU, running your functions once per work-item, gives the CPU's results, and reading from the launch records the loads and stores each wave runs.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "First C++ Programs"
+      },
+      "learning_outcomes": [
+        "Declare typed variables",
+        "Size the basic types",
+        "Take an address",
+        "Follow a pointer",
+        "Index a raw array"
+      ],
+      "topics": [
+        "static type",
+        "integer type",
+        "floating-point type",
+        "fixed-width integer",
+        "unsigned",
+        "`sizeof`",
+        "address",
+        "pointer",
+        "cast",
+        "dereference",
+        "null pointer",
+        "array",
+        "element",
+        "bounds"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Declare typed variables",
+          "user_description": "You will declare integer, floating-point and boolean variables, show that the simulated GPU running the same functions once per work-item gives the CPU's values and, in each kernel's launch record, that the steps computing in double run 64-bit floating-point instructions the int step does not, and show which of three supplied assignments inside a GPU kernel the compiler rejects, starting an accepted one to read the value its kernel stored and the store instruction its type gave.",
+          "labs": [
+            {
+              "name": "Declare whole-number, floating-point and boolean variables and return them with the right type, and show that the simulated GPU, running the same functions one work-item per input, gives the same values as the CPU, and read from each kernel's instruction-mix record that the steps computing in `double` run 64-bit floating-point instructions the `int` step does not",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show which of three supplied assignments inside a GPU kernel hipcc rejects, and why, and start an accepted one on the simulated GPU to see the value its kernel stored and, in its instruction-mix record, the store instruction the variable's type gave",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Size the basic types",
+          "user_description": "You will report the size in bytes of each basic type and of the fixed-width integer types and the largest value an unsigned 8-bit integer holds, show that the same functions run on the simulated GPU give the same sizes and the same wrap-around, and match the 2-byte and 4-byte sizes to the load instructions the launch records show for 16-bit and 32-bit data.",
+          "labs": [
+            {
+              "name": "Report the size in bytes of each basic type and each fixed-width integer type, and the largest value an unsigned 8-bit integer holds, and show that the same functions built for the simulated GPU and run there, one work-item per input, give the same sizes and the same wrap-around, and read from the instruction-mix records which load instruction the GPU uses for a 16-bit and for a 32-bit integer",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Take an address",
+          "user_description": "You will print the memory address of a variable and store it in a pointer, and find, from the addresses of the elements of a supplied array of 256 ints on the CPU, how many bytes apart the elements lie.",
+          "labs": [
+            {
+              "name": "Take the address of a variable, store it in a pointer and print it, and find from the addresses of a supplied array's elements how many bytes apart they lie, on the CPU",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Follow a pointer",
+          "user_description": "You will read and change a variable through a pointer to it, swap two variables through their addresses, and return a fallback value instead of following a null pointer, first on the CPU and then in each of 256 work-items on the simulated GPU, where a supplied kernel runs your functions on pointers to arrays the supplied code placed in GPU memory, and count in the launch records the global loads each wave runs.",
+          "labs": [
+            {
+              "name": "Read and change a variable through a pointer, and refuse to follow a null pointer, first on the CPU and then on the simulated GPU, where a supplied kernel runs the same functions in each of 256 work-items on pointers to arrays the supplied code placed in GPU memory (device memory is taught in cpp-and-gpu-kernels 3.2), and count in the instruction-mix records the global loads each wave runs",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Index a raw array",
+          "user_description": "You will create a fixed-size array, read and write its elements in a loop, and keep three array functions inside the array's bounds when the sizes differ, on the CPU and on the simulated GPU, where each work-item works on its own rows of one GPU array and marker values show any write past a row, count in the launch record the loads the row loop runs per wave, and see that a guarded store runs only in the waves that hold a row.",
+          "labs": [
+            {
+              "name": "Create a fixed-size array and read and write its elements in a loop, and run the same functions on the simulated GPU, where each of 256 work-items fills, sums and reverses its own 8-element row of one GPU array, and count in the sum kernel's instruction-mix record the loads its loop runs per wave",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Keep three array functions inside the array's bounds when the sizes differ, on the CPU and on the simulated GPU, where each of 128 work-items copies and searches its own rows of a GPU array whose rows are fenced with marker values, and see in the instruction-mix record that a guarded store runs only in the waves that hold a row",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "First HIP Kernels",
+      "phase": 1,
+      "goal": "By the end you can compile a C++ program with hipcc and run it on the simulated GPU to print the GPU's name, the number of GPUs and the architecture it reports, copy an array to GPU memory and back unchanged, find both copies in the HIP runtime's log and see from its elements' addresses that its floats lie 4 bytes apart, write a HIP kernel that adds two arrays one element per thread, check it against the CPU and read its workgroups and waves from the launch records, guard a kernel whose array does not fill its last block and see the guarded store run only in the waves that hold an element, and rewrite a ten-line CUDA kernel as HIP and find its launch call in the runtime's log.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Types, Pointers and Arrays"
+      },
+      "learning_outcomes": [
+        "Compile with hipcc",
+        "Copy data to the GPU",
+        "Write a HIP kernel",
+        "Rewrite a CUDA kernel as HIP"
+      ],
+      "topics": [
+        "HIP runtime",
+        "gfx950",
+        "host memory",
+        "device memory",
+        "pointer to a pointer",
+        "HIP kernel",
+        "thread",
+        "thread block",
+        "thread index",
+        "launch syntax",
+        "block size",
+        "grid",
+        "round-up grid size",
+        "CUDA",
+        "CUDA kernel"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Compile with hipcc",
+          "user_description": "You will compile a provided C++ program with hipcc for the simulated GPU, whose chip name is gfx950, and start it with rj, the lab's command that runs a compiled program on the simulated GPU, to print the GPU's name, the number of GPUs it sees and the architecture it reports, and check that this is the chip the build named.",
+          "labs": [
+            {
+              "name": "Compile a supplied program with hipcc for the simulated GPU and start it with `rj` to print the GPU's name, the number of GPUs and the architecture the GPU reports, and check that this is the chip the build was made for",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Copy data to the GPU",
+          "user_description": "You will allocate GPU memory, copy an array into it through a pointer, copy it back and check the values are unchanged, find each copy as a command in the HIP runtime's log, and show from the addresses that a supplied kernel's 256 work-items store, one per element, that the floats of a GPU array lie 4 bytes apart.",
+          "labs": [
+            {
+              "name": "Allocate GPU memory, copy an array into it, copy it back and check the values are unchanged, see each copy as a command in the GPU runtime's log, and show from the addresses a supplied kernel's 256 work-items store, one per element, that the floats of a GPU array lie 4 bytes apart",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Write a HIP kernel",
+          "user_description": "You will write a HIP kernel that adds two arrays, one element per thread, where a thread is one of the GPU's parallel workers and a block is the group of threads launched together, check every element against the same sum computed on the CPU and read from the launch records how the same 256 threads become workgroups and waves for two launch shapes, then write a kernel for an array that does not fill its last block, so that the extra threads do nothing, and see in its launch record that the guarded store runs only in the waves that hold an element.",
+          "labs": [
+            {
+              "name": "Write a HIP kernel that adds two arrays, one element per thread, and check it against the CPU, and read from the instruction-mix records how the same 256 work-items become workgroups and waves for two launch shapes",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a HIP kernel for an array whose length is not a whole number of blocks, so that the extra threads do nothing, and see in the instruction-mix record that the guarded store runs only in the waves that hold an element",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Rewrite a CUDA kernel as HIP",
+          "user_description": "You will rewrite a given ten-line CUDA kernel, with the helper function it calls and the one runtime check after it, as HIP, run it on the simulated GPU, match the expected output, and find in the HIP runtime's log the launch call that carries the grid and block CUDA's triple-angle-bracket launch named, and read from the runtime that a wave here has 64 lanes where CUDA code assumes 32.",
+          "labs": [
+            {
+              "name": "Rewrite a given CUDA kernel, the helper function it calls and the one runtime check after it as HIP, run it on the simulated GPU, match the expected output, and find in the GPU runtime's log the HIP launch call that carries the grid and block CUDA's `<<<2, 256>>>` named, and read the runtime's wave size, 64 lanes where the CUDA source's comment assumes 32",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Launch Grids, CUDA Calls, Wave Functions and Graphs",
+      "phase": 1,
+      "goal": "By the end you can choose a block size and a grid size so that every array element is covered exactly once and read both from the kernel log, rename a host program's CUDA runtime calls to their HIP names from a lookup table and with hipify-perl so that it compiles with hipcc, prints the expected output and makes HIP's calls in the runtime's log, reduce across a 64-lane wave with lane shuffles and HIP's one-call reduction and read their lane moves from the launch record and the assembly, and capture ten launches into a HIP graph that replays with one call.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "First HIP Kernels"
+      },
+      "learning_outcomes": [
+        "Launch over a grid",
+        "Map CUDA calls to HIP",
+        "Reduce across a wave",
+        "Capture launches in a HIP graph"
+      ],
+      "topics": [
+        "launch configuration",
+        "runtime call",
+        "host program",
+        "hipify-perl",
+        "lane shuffle",
+        "wave reduction",
+        "DPP",
+        "lane mask",
+        "HIP stream",
+        "stream capture",
+        "HIP graph",
+        "graph node"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Launch over a grid",
+          "user_description": "You will choose a block size (the workgroup size) and a grid size (the number of blocks) so every array element is covered exactly once, and read each launch's block size and block count from the kernel log.",
+          "labs": [
+            {
+              "name": "Choose a block size (HIP's word for the workgroup size) and a grid size (the number of blocks) so that every array element is handled exactly once, and read the block size and block count of each launch from the kernel log",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Map CUDA calls to HIP",
+          "user_description": "You will rename the CUDA runtime calls in a provided host program to their HIP names using a lookup table, compile it with hipcc, get the same printed output as the expected file, and see in the HIP runtime's log that the program now makes HIP's calls, then convert the same CUDA file with hipify-perl, count the lines where its output differs from your port, and run its output on the simulated GPU with the same printed output.",
+          "labs": [
+            {
+              "name": "Rename the CUDA runtime calls of a host program to their HIP names and get the same printed output, and see in the GPU runtime's log that the program now makes HIP's calls",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Convert the CUDA host program of lab 1 with hipify-perl, count the lines where its output differs from a supplied hand port, and build and run its output on the simulated GPU",
+              "tools": [
+                "Bash",
+                "HIP",
+                "hipify",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Reduce across a wave",
+          "user_description": "You will add up one value from each of a wave's 64 lanes with lane shuffles (`__shfl_xor`) and with HIP's one-call wave reduction, check that every lane holds the sum 6,112, count in the launch record the 6 `ds_bpermute_b32` lane moves the shuffles cost, and find in the assembly listing the 6 DPP adds of the one-call reduction that the instruction mix shows as plain adds.",
+          "labs": [
+            {
+              "name": "Add up one value from each lane of a 64-lane wave with lane shuffles and with HIP's one-call reduction, and count the lane moves in the launch record and the DPP adds in the assembly listing",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Capture launches in a HIP graph",
+          "user_description": "You will record ten launches of a supplied kernel on a HIP stream into a HIP graph, count its ten nodes and see that capturing ran nothing, replay it with one call, and show from the HIP runtime's log that the replay is one `hipGraphLaunch` with no kernel-launch call while the launch records still hold ten launches of the kernel and the array holds the result of ten adds.",
+          "labs": [
+            {
+              "name": "Capture ten launches into a HIP graph, count its nodes, replay it with one call and read the replay from the runtime's log and the launch records",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Builds, CMake and Python Bindings",
+      "phase": 1,
+      "goal": "By the end you can build a GPU program from two source files and a shared header, by hand and with CMake, read the missing name out of a link error, start the program on the simulated GPU and read from its launch record the kernel the linked file brought and how many waves and workgroups its launch became, describe C++ functions to Python with pybind11, build a binding whose function launches a kernel, import it in Python and read from the launch record the launch a Python call made, and follow one AITER call from its Python function to its C++ binding and the HIP source file behind it and find that file's kernel among the kernels the GPU runtime's launch log shows the call launched.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "First HIP Kernels"
+      },
+      "learning_outcomes": [
+        "Link two files",
+        "Split headers from sources",
+        "Build with CMake",
+        "Wrap a function with pybind11",
+        "Build an extension module",
+        "Follow a call into C++"
+      ],
+      "topics": [
+        "object file",
+        "linker",
+        "link error",
+        "header file",
+        "CMake",
+        "build target",
+        "build directory",
+        "pybind11",
+        "binding",
+        "extension module",
+        "native code"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Link two files",
+          "user_description": "You will compile two source files separately with the lab's GPU compiler, one of them holding a GPU kernel and the function that launches it, link them into one executable, start it on the simulated GPU, print the line of a link error that names the missing function, and read from the launch record the name of the kernel the linked file brought.",
+          "labs": [
+            {
+              "name": "Compile two source files separately with hipcc, one of them holding a GPU kernel and the host function that launches it, link them into one executable, start it on the simulated GPU, read the link error that names the launching function when its file is left out, and read from the program's launch record the name of the kernel the linked file brought",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Split headers from sources",
+          "user_description": "You will write the definitions of functions that one header declares for two source files, so that a kernel in the same source file runs two of them on the simulated GPU in one launch, as its launch record shows, then write such a header yourself, build two supplied source files against it, and read from the launch record how many waves the program's launch became.",
+          "labs": [
+            {
+              "name": "Write the definitions for functions declared in one header that two source files include, two of them built for the CPU and the GPU, so that the supplied kernel in the same source file can run them for 300 rectangles on the simulated GPU, and see in the launch records that one kernel ran both GPU functions",
+              "tools": [
+                "C++",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Move the declarations two supplied source files need into a header file of your own, build both against it with hipcc, and read from the instruction-mix record of the program's one kernel launch how many waves it became",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Build with CMake",
+          "user_description": "You will describe a two-file GPU program in a CMake file, build it in one command with the lab's GPU compiler as CMake's compiler, start it on the simulated GPU, and read its kernel's workgroups from its launch record.",
+          "labs": [
+            {
+              "name": "Describe a two-file GPU program in a CMake file, build it with hipcc as CMake's compiler in one command, start it on the simulated GPU, and read the CMake-built kernel's workgroups from its launch record",
+              "tools": [
+                "Bash",
+                "HIP",
+                "CMake",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Wrap a function with pybind11",
+          "user_description": "You will write the pybind11 lines that describe two C++ functions to Python, one of which runs a kernel on the simulated GPU, compile them without errors, call both functions from Python, and show from the launch record that the Python call launched the kernel.",
+          "labs": [
+            {
+              "name": "Write the pybind11 lines that describe two C++ functions to Python, one of which runs a kernel on the simulated GPU, and show from Python that the call launched that kernel",
+              "tools": [
+                "C++",
+                "pybind11",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Build an extension module",
+          "user_description": "You will build a supplied pybind11 binding, whose function adds two lists on the simulated GPU, with CMake and the lab's GPU compiler, import the result in Python, and read from the launch record how many workgroups one call launched.",
+          "labs": [
+            {
+              "name": "Build a supplied pybind11 binding whose function adds two lists on the simulated GPU with CMake and hipcc, import the result in Python, and read from the instruction-mix record how many workgroups one call launched",
+              "tools": [
+                "Bash",
+                "HIP",
+                "pybind11",
+                "CMake",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Follow a call into C++",
+          "user_description": "You will follow one AITER call from its Python function to its C++ binding and the HIP source file behind it, in a cut-down copy of the AITER source the lab supplies, print the three file paths, and run the call on the simulated GPU with the GPU runtime's launch log switched on to find the kernel that HIP file defines among the kernels the call launched.",
+          "labs": [
+            {
+              "name": "Follow one call from its Python function to its C++ binding and the HIP source file behind it, print the three file paths, and run the call on the simulated GPU with the GPU runtime's launch log switched on to see the kernel its HIP file defines among the kernels the call launched",
+              "tools": [
+                "Bash",
+                "HIP",
+                "AITER",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

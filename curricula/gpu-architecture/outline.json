@@ -1,0 +1,922 @@
+{
+  "track_name": "GPU Architecture",
+  "description": "You read what a GPU kernel becomes on the hardware (its instructions, masks and branches, registers and spills, loads and stores, LDS use, the waits, barriers and atomics that keep shared data correct within and across workgroups and the memory scope each atomic needs, and how many rounds of workgroups a launch needs) and the limits memory speed puts on it, predicting each count, mask, size and race from listings and specifications and checking it against the compiler's listings and the launch records, memory counter and race reports of runs on the simulated GPU, with time only ever estimated, never measured.",
+  "prerequisites": [
+    "Your First GPU Kernel",
+    "GPU Work and Hardware",
+    "PyTorch: First Tensors",
+    "Maths: Bits and Matrices",
+    "C++ and GPU Kernels",
+    "Triton Kernels",
+    "The ROCm Stack",
+    "PyTorch: Computing With Tensors"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "GPU Architecture",
+      "chapters": "1-5",
+      "description": "You read what a GPU kernel becomes on the hardware (its instructions, masks and branches, registers and spills, loads and stores, LDS use, the waits, barriers and atomics that keep shared data correct within and across workgroups and the memory scope each atomic needs, and how many rounds of workgroups a launch needs) and the limits memory speed puts on it, predicting each count, mask, size and race from listings and specifications and checking it against the compiler's listings and the launch records, memory counter and race reports of runs on the simulated GPU, with time only ever estimated, never measured.",
+      "focus": "Resident Waves, Memory Levels and Instruction Names, Program Counter, EXEC Masks and Occupancy, Loads, Spills and LDS Banks, Waits, Barriers and Races, Bandwidth, Peak FLOPs and the Roofline"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "gpu-work-and-hardware": {
+      "course_name": "GPU Work and Hardware",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        2,
+        4,
+        5
+      ],
+      "required_count": 3,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "cpp-and-gpu-kernels": {
+      "course_name": "C++ and GPU Kernels",
+      "required_chapters": [
+        3,
+        4
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "triton-kernels": {
+      "course_name": "Triton Kernels",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 6,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Resident Waves, Memory Levels and Instruction Names",
+      "phase": 1,
+      "goal": "By the end you can compute the resident waves a compute unit and the whole GPU hold from the simulated GPU's configuration and what share of them real launches could fill, find with a step model how many resident waves hide a memory wait and how large a launch must be to give every SIMD unit that many, order the GPU's memory levels by size, say who can see each one (a lane, a wave, a workgroup, a compute unit, an XCD or the whole GPU) and place a tensor whose bytes you predicted and checked against the GPU memory counter, and read any line of a kernel listing (its mnemonic, whether it acts once per wave or once per lane, its operands, registers including accumulation registers, and data type, and the shape, types and FLOPs in an MFMA name, whose one execution is one wave on one of the GPU's 1,024 matrix cores), checking each against the compiler's listing and the instruction-mix record of a real kernel run on the simulated GPU.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Count waves per SIMD",
+        "Hide memory latency",
+        "Climb the memory pyramid",
+        "Read a mnemonic",
+        "Tell scalar from vector",
+        "Name the operands",
+        "Decode a type suffix",
+        "Decode an MFMA name"
+      ],
+      "topics": [
+        "resident wave",
+        "latency",
+        "register",
+        "cache",
+        "memory hierarchy",
+        "HBM",
+        "scope of a memory level",
+        "mnemonic",
+        "operand",
+        "prefix",
+        "SIMT",
+        "scalar unit",
+        "wave64",
+        "scalar register",
+        "vector register",
+        "accumulation register",
+        "constant",
+        "type suffix",
+        "encoding ending",
+        "data type",
+        "bit width"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Count waves per SIMD",
+          "user_description": "You will compute how many resident waves, and so how many work-items, one compute unit holds from the SIMD units and wave slots in the simulated GPU's own configuration, check them against the configuration's 32 wave slots per compute unit and the 2,048 work-items PyTorch reports, compute the 8,192 resident-wave slots of the whole GPU, and work out what share of them two real launches on the simulated GPU could fill, from the waves their records show.",
+          "labs": [
+            {
+              "name": "Compute the resident waves and work-items one compute unit holds from the simulated GPU's own configuration, the resident-wave slots of the whole GPU, and the share of those slots two real launches on the simulated GPU could fill (the waves each launch had, read from its record)",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Hide memory latency",
+          "user_description": "You will fill in a step-by-step table of which resident wave a SIMD unit runs while others wait for memory (a model worked on the CPU, because the simulator times nothing), count the idle steps with one, two and four resident waves, find the fewest resident waves that leave no idle step as the memory wait gets longer, and work out from the records of real launches on the simulated GPU how many waves each of its 1,024 SIMD units would get and how many elements a launch needs to give each the waves your answer asks for.",
+          "labs": [
+            {
+              "name": "Fill in which resident wave a SIMD unit runs at each step while others wait for memory, and count the idle steps",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Lengthen the memory wait and find the fewest resident waves that leave no idle step, then work out how many waves real launches on the simulated GPU give each of its SIMD units and how many elements a launch needs to give each the waves your answer asks for",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Climb the memory pyramid",
+          "user_description": "You will order the GPU's memory levels (one vector register, the L1 cache, the LDS, the L2 cache, main memory) from smallest to largest using the simulated GPU's own configuration, predict the bytes of a tensor from its elements and element size, check the prediction against the growth of the GPU memory counter when that tensor is made on the simulated GPU, and report the smallest level it fits in; then say for two work-items at given places (lane, wave, workgroup, compute unit, XCD) whether they reach the same copy of each level, from the level's \"who can see it\" scope, with each workgroup's XCD taken as its number modulo 8, as the simulator deals them.",
+          "labs": [
+            {
+              "name": "Order the GPU's memory levels, read from the simulated GPU's own configuration, by size, predict the bytes of a tensor from its elements and element size, check the prediction against the growth of the simulated GPU's memory counter when that tensor is made there, and report the smallest level it fits in, then say whether two work-items at given places reach the same copy of a level from its \"who can see it\" scope",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Read a mnemonic",
+          "user_description": "You will split each line of a supplied GPU kernel listing into its mnemonic and its operands and count how often each mnemonic appears, then count the compiler's listing of a real kernel the same way and show that every mnemonic the kernel's instruction-mix record on the simulated GPU lists is in that listing.",
+          "labs": [
+            {
+              "name": "Split each line of a supplied listing into mnemonic and operands and count the mnemonics, then do the same for the listing the compiler makes of a real kernel and show that every instruction the simulated GPU executed for that kernel is in it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Tell scalar from vector",
+          "user_description": "You will work out from a mnemonic's prefix (s_ for once per wave; v_ and the memory prefixes for once per lane) whether an instruction acts once per wave or once per lane, tally a supplied listing into the two kinds, and turn the executions per instruction in the record of a real launch on the simulated GPU into the operations done once per wave and once per lane, which add back up to the record's instruction total.",
+          "labs": [
+            {
+              "name": "Work out from the prefix whether an instruction acts per wave or per lane and tally a listing, then turn the instruction counts of a real launch on the simulated GPU into the operations done once per wave and once per lane",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Name the operands",
+          "user_description": "You will classify each operand in a supplied listing as a scalar register, a vector register, an accumulation register or a constant, list the registers the listing uses, and check that one more than the highest vector register a real kernel's listing names equals the count the compiler records for each wave, then run that kernel on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Classify each operand as a scalar register, a vector register, an accumulation register or a constant, list the registers used, and check that one more than the highest vector register a real kernel's listing names equals the count the compiler records for each wave, then run that kernel on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Decode a type suffix",
+          "user_description": "You will read the data type and bit width an instruction works on from its mnemonic's type suffix, such as u32, f32 or bf16 (a 16-bit floating-point type), skipping an encoding ending such as _e32 that may follow it, work out the bytes one value of that type takes, and build one kernel for 32-bit and for 16-bit numbers to show from its instruction-mix records on the simulated GPU which bit widths each build executed (only the 16-bit build runs a 16-bit multiply-add).",
+          "labs": [
+            {
+              "name": "Read the data type and bit width from a mnemonic's type suffix, then build one GPU kernel for 32-bit and for 16-bit numbers and show from the simulated GPU's instruction counts which bit widths each build executed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Decode an MFMA name",
+          "user_description": "You will tell an MFMA instruction, the matrix core's multiply-and-add, by its name, read the matrix shape and the output and input data types from that name, work out from the shape the FLOPs one execution does, and show from the record of a supplied kernel run on the simulated GPU that its one MFMA execution, by its launch's one workgroup of one wave, did all 4,096 FLOPs of its 32x32x2 product: one MFMA is one wave on one SIMD unit of one compute unit, so it uses one of the data-center GPU's 1,024 matrix cores.",
+          "labs": [
+            {
+              "name": "Read the matrix shape and the data types from an MFMA instruction's name, then run a supplied kernel that does one matrix multiply-and-add on the simulated GPU's matrix core and show from its record that one MFMA execution did all the FLOPs of that product",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Program Counter, EXEC Masks and Occupancy",
+      "phase": 1,
+      "goal": "By the end you can compute the EXEC mask that switches off unused lanes and check it against the masks the simulated GPU held, follow the program counter through a listing with a jump and predict how many waves of a real launch skip a guarded block, show from instruction-mix records that a masked instruction still costs its wave one execution and that a divergent wave runs both sides of an if/else, whose then-side EXEC mask equals the wave's ballot of the condition, compute a kernel's vector register bytes, its occupancy (registers given in granules of 8, accumulation registers included) and the resource that limits it, for made-up kernels and for real builds whose register counts, LDS bytes and occupancy the compiler reports, and tell from a listing and a launch record a wave-uniform scalar branch, a divergent branch that saves and restores EXEC, and a select.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Resident Waves, Memory Levels and Instruction Names"
+      },
+      "learning_outcomes": [
+        "Mask lanes with EXEC",
+        "Track the program counter",
+        "Trace a divergent wave",
+        "Give each lane registers",
+        "Compute wave occupancy",
+        "Find the binding limiter",
+        "Keep branches wave-uniform"
+      ],
+      "topics": [
+        "EXEC mask",
+        "active lane",
+        "program counter",
+        "jump",
+        "branch",
+        "divergence",
+        "ballot",
+        "occupancy",
+        "register granule",
+        "limiter",
+        "workgroup slot",
+        "wave-uniform",
+        "scalar branch",
+        "select",
+        "v_readfirstlane_b32",
+        "loop unrolling"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Mask lanes with EXEC",
+          "user_description": "You will work out the EXEC mask, written in hexadecimal, that switches off the unused lanes when a wave's last work-items fall past the end of an array, list the lanes it switches on and compare your masks with the masks the simulated GPU held in real launches, then apply a vector add under a mask, compare the lanes that change with the GPU's, and show from the launch's record that the wave executes the add's store once whatever the number of active lanes, and not at all under mask 0.",
+          "labs": [
+            {
+              "name": "Work out the EXEC mask of a wave whose last work-items fall past the end of an array, then read the masks the simulated GPU itself held during real launches and compare them with yours",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Apply a vector add under an EXEC mask and show which lanes change, run the same add under the same masks on the simulated GPU and compare its lanes with yours, and predict from the mask how many times the wave executes the add's store, checked against the launch's record: once whatever the number of lanes switched on, and not at all when the mask is 0",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Track the program counter",
+          "user_description": "You will follow the program counter through a short assembly listing that contains one jump and report, in order, the lines that run, then predict how many waves of a launch take the jump over a guarded store (the waves with no work-item inside the array) and check it against the instruction-mix records of four real launches on the simulated GPU, in which those waves never execute the store.",
+          "labs": [
+            {
+              "name": "Follow the program counter through a short listing with one jump and report the lines that run, then predict how many waves of a launch take the jump over a guarded store and check it against the record of real launches on the simulated GPU, where those waves never execute the store",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Trace a divergent wave",
+          "user_description": "You will predict which sides of an if/else a wave runs for a given set of inputs, run a provided GPU kernel with that if/else on the simulator three times (every lane takes the first side, every lane takes the second, the lanes are mixed) and show from its instruction-mix records (one count per wave, whatever the number of active lanes) that each one-sided wave jumped over the other side, whose marker instruction is absent from its record, while the mixed wave executed both, then compute the EXEC mask of each side and check it against the masks the simulated GPU held and against the wave's ballot of the condition, which equals the then side's mask.",
+          "labs": [
+            {
+              "name": "Predict which sides of an if/else one wave runs for a given set of 64 inputs, then run the GPU kernel three ways on the simulated GPU and show from the instruction counts of its record, read from standard error, which sides the wave executed",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute the EXEC mask of each side of the if/else for the mixed input, then read the masks the simulated GPU held on each side of the same if/else and the wave's ballot of the condition, and check that yours match both",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Give each lane registers",
+          "user_description": "You will compute how many bytes of vector register storage one wave uses and, from the register count the compiler gave a real kernel and the waves of its launches on the simulated GPU (read from their records), the register bytes all those waves hold.",
+          "labs": [
+            {
+              "name": "Compute the bytes of vector register storage one wave uses, then read the register count the compiler gave a real kernel and work out the register bytes all the waves of its launch on the simulated GPU take",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Compute wave occupancy",
+          "user_description": "You will compute how many waves fit on one SIMD unit and the occupancy, the share of resident wave slots in use, from a GPU kernel's vector register count, rounded up to the granule of 8 registers the hardware hands out (100 registers take 104, so 4 waves fit, not 5) and counting its accumulation registers, which share the same 512 per lane on gfx950 (a count of 260 = 256 + 4 leaves 1 wave), and check both against the register count and the occupancy the compiler reports for one matrix kernel built and run on the simulated GPU with all the registers it asks for and again limited to 64.",
+          "labs": [
+            {
+              "name": "Compute occupancy from a GPU kernel's vector register count, then compile and run one matrix kernel twice on the simulated GPU, once with all the registers it asks for and once limited to 64, and check your figures against the register count and the occupancy the compiler reports for each build",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Find the binding limiter",
+          "user_description": "You will compute the waves each resource (registers, LDS, workgroup slots) allows and find which one limits a GPU kernel's occupancy, for made-up kernels and for a real kernel whose register count, LDS bytes and workgroup size are read from its build and its launch on the simulated GPU, then work out how far a kernel's LDS use must be cut before another resource limits it and check your byte counts against the LDS bytes the compiler reserved for two real builds that run on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Find which resource limits a GPU kernel's occupancy, for made-up kernels and for a real kernel whose registers, LDS bytes and workgroup size you read from its build and from its launch on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Cut a GPU kernel's LDS use until LDS stops being the limiter, report what limits it next, and build a real kernel with the LDS size you found, read the bytes the compiler reserved for it and run it on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_7",
+          "goal": "Keep branches wave-uniform",
+          "user_description": "You will tell from the compiler's listing whether a branch is wave-uniform, divergent or a select, and check it against its launch record on the simulated GPU: a branch on a kernel argument, or on a value made wave-uniform with v_readfirstlane_b32, compiles to a scalar compare and s_cbranch_scc1 with no change to EXEC, and each of the launch's 32 waves runs one path (32 path calls); a branch on the lane's own position saves and restores EXEC (s_and_saveexec_b64, s_cbranch_execz) and every wave runs both paths (64 path calls, about twice the vector instructions); a short choice compiles to one v_cndmask_b32 with no branch; all four give the same results.",
+          "labs": [
+            {
+              "name": "Classify four compiled branches as a scalar branch, a divergent branch or a select from the compiler's listing, and count from their launch records on the simulated GPU the paths each wave ran and the vector instructions the divergent branch adds, all four giving the same results as the CPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Loads, Spills and LDS Banks",
+      "phase": 1,
+      "goal": "By the end you can find a listing's global and buffer loads and stores and predict the global-class instructions each wave of a real launch executes, find and count the spill stores and loads of kernels you build with too few registers, read where each kind of spill goes (vector registers to per-lane scratch memory, scalar registers into vector register lanes, never the LDS) and that the spilled builds still compute the same results, predict from a listing which LDS instructions a launch executes and how many times and show that each workgroup reads back only its own LDS values, compute which LDS bank a 32-bit access falls in and confirm from a launch record that one wave's 64 addresses are one LDS store, count bank conflicts and remove them by padding or by an XOR swizzle, seeing that a conflict adds no instruction and predicting the LDS bytes the padding costs, and count the 128-byte cache lines one wave's load touches for neighbouring and strided addresses, each checked against the listings and launch records of runs on the simulated GPU.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Program Counter, EXEC Masks and Occupancy"
+      },
+      "learning_outcomes": [
+        "Find loads and stores",
+        "Spot a register spill",
+        "Share data in LDS",
+        "Map addresses to banks",
+        "Avoid bank conflicts",
+        "Coalesce global loads",
+        "See where spills go"
+      ],
+      "topics": [
+        "load",
+        "store",
+        "global memory",
+        "buffer load",
+        "spill",
+        "scratch memory",
+        "spill slot",
+        "LDS load",
+        "LDS store; the listing also shows one s_barrier line between them",
+        "glossed in one sentence here and taught in \"Synchronize with a barrier\"",
+        "bank",
+        "dword",
+        "bank conflict",
+        "LDS padding",
+        "XOR swizzle",
+        "cache line",
+        "coalesced access",
+        "strided access",
+        "load width",
+        "function attribute",
+        "scalar spill"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Find loads and stores",
+          "user_description": "You will find the global load and global store instructions in a supplied GPU kernel listing and report which register each one reads into or writes from, then find them in a real kernel's listing and predict from it how many global-class instructions each wave of its launch executes, checked against the launch's record on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Find the global loads and stores in a supplied listing and the register each uses, then find them in a real kernel's listing and predict from that listing the global-class instructions each wave of its launch on the simulated GPU executes, checked against the launch's record",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Spot a register spill",
+          "user_description": "You will find and count the spill instructions in compiler listings, the stores to scratch memory and the loads back from it that the compiler adds when a GPU kernel is given fewer registers than it needs, and read the size of that scratch memory, which is bytes per lane, for one matrix kernel you build on the simulated GPU with all its registers and again limited to 64, show that the spilled build still computes the same product, that its 126 spilled registers fit in 224 bytes per lane because the compiler reuses spill slots, and that the LDS bytes Triton gives it at launch are unchanged.",
+          "labs": [
+            {
+              "name": "Find and count the spill instructions in compiler listings of one matrix kernel that you build on the simulated GPU with all the registers it asks for and again limited to 64 registers, read its scratch bytes per lane and show that spill slots are reused and the LDS size is unchanged, and show that the spilled build still computes the same product",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Share data in LDS",
+          "user_description": "You will find the LDS store and LDS load instructions in a provided listing and in the compiler's listing of a GPU kernel whose waves pass data through LDS, predict from the listing which LDS instructions its launch executes and, from their number and the launch's waves, the lds count of its instruction-mix record, and check both against the records of runs with 1 and 2 workgroups on the simulated GPU; then run eight workgroups that write different values to the same LDS offsets and show that each workgroup's output depends only on its own inputs: every workgroup reads back its own values, 0 wrong of 2,048, because each workgroup has its own LDS.",
+          "labs": [
+            {
+              "name": "Find the LDS stores and loads in a provided listing and in the compiler's listing of a real kernel whose waves pass data through LDS, and predict from the listing which LDS instructions its launch on the simulated GPU executes, checked against the launch's record",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count the LDS instructions of a real kernel's listing and predict from them and the launch's waves the lds executions its record on the simulated GPU reports, for 1 and 2 workgroups, then show that eight workgroups writing the same LDS offsets each read back only their own values",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Map addresses to banks",
+          "user_description": "You will compute which of the 64 banks of the LDS (64 banks of 640 dwords each) a given address falls in, for planted addresses and for the addresses one wave of a real kernel stores to at three strides, worked out from its index arithmetic (the simulator reports no addresses), and confirm from the kernel's launch record on the simulated GPU that the wave's 64 addresses are one LDS store instruction.",
+          "labs": [
+            {
+              "name": "Compute which LDS bank an address falls in, for planted addresses and for the addresses one wave of a real kernel stores to at three strides (worked out from its index arithmetic, since the simulator reports no addresses), and confirm from the launch's record on the simulated GPU that the 64 addresses of the wave are one LDS store instruction",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Avoid bank conflicts",
+          "user_description": "You will detect bank conflicts in a set of LDS addresses that one instruction reads, count how many addresses share the busiest bank for the addresses a real kernel's wave stores to at four strides, and see from its launch records on the simulated GPU that a conflict adds no instruction; then remove the conflicts by padding the row length, check the padded addresses, and predict the LDS bytes the padding costs, checked against the LDS size the compiler gives the padded tile, and remove them again with an XOR swizzle of the column by the row, which costs no LDS bytes; the simulator reports no addresses, bank activity or time, so conflicts are shown by the addresses alone.",
+          "labs": [
+            {
+              "name": "Detect bank conflicts in the LDS addresses one instruction reads, and count how many addresses share the busiest bank for the addresses one wave of a real kernel stores to at four strides (as the program prints them from its index arithmetic; the simulator reports no addresses), then see in the launch records on the simulated GPU that a conflict adds no instruction: the wave runs the same one LDS store at every stride",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Remove the bank conflicts of a column read by padding the row length, run a real kernel on the simulated GPU at the padded stride and show from the addresses it prints that the column no longer conflicts, predict the LDS bytes the padding costs, checked against the LDS size the compiler gives the padded tile, and remove the same conflicts with an XOR swizzle that costs no bytes",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Coalesce global loads",
+          "user_description": "You will work out from a kernel's index arithmetic the byte addresses each lane of a wave loads and how many 128-byte cache lines one wave's load touches, for lanes that read neighbouring numbers (2 lines), lanes that each read four neighbouring numbers (8 lines) and lanes that read 128 bytes apart (64 lines, one per lane), and read from the launch records of the same Triton kernel on the simulated GPU that each case is one load instruction per wave: buffer_load_dword for one number per lane, buffer_load_dwordx4 for four; the strided wave still runs one instruction, because the simulator counts instructions, not memory transactions, so the lines come from the addresses alone.",
+          "labs": [
+            {
+              "name": "Work out from a Triton kernel's index arithmetic the byte addresses each lane of a wave loads and the 128-byte cache lines one wave touches for neighbouring, four-per-lane and strided reads, and read from the launch records on the simulated GPU that each is one load instruction per wave, of width dword or dwordx4",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_7",
+          "goal": "See where spills go",
+          "user_description": "You will cap the registers of two HIP kernels with function attributes, read from the compiler's metadata how many registers spilled and the scratch bytes per lane, and find in their listings where each kind spills: vector registers to scratch memory (255 spills, 508 bytes per lane), scalar registers into lanes of a vector register (52 v_writelane_b32, no scratch), neither to the LDS, with the same results as the uncapped builds on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Cap the vector registers of one HIP kernel and the scalar registers of another with function attributes, read from the compiler's metadata how many registers spilled and the scratch bytes per lane, and find in each kernel's listing where its spills went (vector registers to scratch memory, scalar registers into lanes of a vector register, none to the LDS), with the same results as the uncapped builds on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Waits, Barriers and Races",
+      "phase": 1,
+      "goal": "By the end you can track a wave's wait counter through a listing, find the loads pending at a real kernel's first wait and predict its launch's wait executions, choose the listing whose wait sits before the first use of the loaded data and find the same placement in the compiler's own listing, say where a barrier must go so LDS stores finish before any load, find the s_waitcnt lgkmcnt(0) the compiler puts before it and predict its executions from a listing and the waves, map CUDA's synchronization calls to what gfx950 has, read a race from the simulator's race detector report on standard error, write or repair a kernel that shares an array so the detector's report comes back clean, triage four kernels against a do's-and-don'ts checklist from listings, spill notes, worked-out addresses and race reports, sum numbers across workgroups with one atomic per workgroup and with a second kernel, counting the atomics each runs, and pick the narrowest memory scope an atomic needs from who reads its result, telling each scope from the cache instructions it adds in the compiler's listing.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Loads, Spills and LDS Banks"
+      },
+      "learning_outcomes": [
+        "Count pending loads",
+        "Place a wait",
+        "Synchronize with a barrier",
+        "Catch a race",
+        "Share memory in a workgroup",
+        "Find a missing barrier",
+        "Reduce with one atomic per workgroup",
+        "Pick an atomic's memory scope"
+      ],
+      "topics": [
+        "wait counter",
+        "vmcnt",
+        "lgkmcnt",
+        "s_waitcnt",
+        "barrier",
+        "fence",
+        "release fence",
+        "acquire fence",
+        "race",
+        "race detector",
+        "shared array",
+        "atomic add",
+        "memory scope",
+        "coherence",
+        "cooperative launch"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Count pending loads",
+          "user_description": "You will step through a short listing, given the line at which each load arrives, and report the wait counter after every line, the number of loads a wave has asked for that have not arrived yet, and the highest value it reaches, then find how many loads are pending at the first wait of a real kernel's listing and predict from that listing the wait executions of its launch, checked against the launch records of 4 and 8 waves on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Track the wait counter of a wave through a short listing, then find in the compiler's listing of a real kernel how many loads are pending at its first wait and predict from that listing the waits its launch on the simulated GPU executes, checked against the launch's record",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Place a wait",
+          "user_description": "You will choose, from three listings of one GPU kernel, the one whose s_waitcnt instruction sits after the load and before the first use of the loaded data, by finding in each the load, the wait and the first line that uses the loaded register, and find the same three in the compiler's own listing of a one-load kernel that you then run on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Choose, among three listings of one GPU kernel, the one whose wait sits before the first use of the loaded data, then find the load, the memory wait and the first use in the compiler's own listing of a one-load kernel and run that kernel on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Synchronize with a barrier",
+          "user_description": "You will report, for a provided listing and for the compiler's listing of a real kernel built without its barrier, the line before which an s_barrier instruction must go so that every wave of a workgroup finishes its LDS stores before any wave loads them, and predict from a listing and a launch's waves its s_barrier executions, checked against the simulated GPU's records: once per wave for the kernel with its barrier, none without it; then find in the compiler's listing of a kernel that calls __syncthreads() the wait the compiler puts before its s_barrier: s_waitcnt lgkmcnt(0), so the wave's own LDS stores are done before it waits for the others.",
+          "labs": [
+            {
+              "name": "Report the line before which a barrier must go in a provided listing and in the compiler's listing of a real kernel built without its barrier, then predict from a listing how many times its launch executes s_barrier and check it against the records of the repaired kernel and of the kernel without its barrier on the simulated GPU: once per wave of the workgroup, or not at all",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Catch a race",
+          "user_description": "You will run the simulator's race detector on a supplied GPU kernel whose barrier was left out, read from its report on standard error the kernel's name, the LDS byte, the wave and lane and the two marked instructions that race, and then run the repaired version and show that it gives no report and that its listing has the barrier the first one lacks.",
+          "labs": [
+            {
+              "name": "Run the race detector on a GPU kernel whose barrier was left out on the simulated GPU and read its report from standard error: kernel, LDS byte, wave and lane, and the two marked instructions",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run the race detector on the repaired GPU kernel, show that it gives no report, and tie that to the barrier in its listing",
+              "tools": [
+                "Python",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Share memory in a workgroup",
+          "user_description": "You will declare a shared array in a HIP kernel, place a barrier between writing and reading it, and show with the simulator's race detector, read from standard error, that the report is clean with the barrier and has one race block without it, naming the two shared-memory instructions that collide; the kernels use blocks of 256 threads, four waves, because a race needs two waves.",
+          "labs": [
+            {
+              "name": "Declare a shared array in a HIP kernel and place a barrier between writing and reading it",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show with the race detector, whose report is on standard error, that a shared-array kernel is clean with its barrier and gives one RACE block without it, and name the two LDS instructions that collide",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Find a missing barrier",
+          "user_description": "You will run a provided HIP kernel under the race detector, find from its report the kernel and the two LDS instructions that collide (a read that runs before the write it depends on), then add the missing barrier to a second supplied kernel, which smooths its shared array twice, and get a clean report; then triage four supplied kernels and a clean fifth against the chapter's do's-and-don'ts checklist from static evidence only (the compiler's listings, its spill and occupancy notes, LDS addresses worked out from the index arithmetic and the race detector's report, never instruction counts), naming each kernel's one problem: a divergent branch, a register spill, a bank conflict or a race.",
+          "labs": [
+            {
+              "name": "Run a supplied HIP kernel under the race detector and find from its report the kernel, the LDS byte it races on and the two LDS instructions that collide",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Repair a two-pass shared-array kernel whose race report is supplied by placing its missing barrier, and get a clean report",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Triage four supplied kernels and a clean fifth against the do's-and-don'ts checklist from static evidence only (the compiler's listing and spill notes, LDS offsets worked out from the index arithmetic, the race detector's report), naming the one problem of each, never from instruction counts",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Reduce with one atomic per workgroup",
+          "user_description": "You will write HIP kernels that add 2,048 numbers across eight workgroups, one that reduces each workgroup's numbers in its LDS behind a barrier and then makes one atomic add per workgroup, and one that writes each workgroup's partial sum for a supplied second kernel to add, and show on the simulated GPU that both give the right total while their records hold 8 and 0 global atomic instructions.",
+          "labs": [
+            {
+              "name": "Write two HIP kernels that add 2,048 numbers across eight workgroups, one with one atomic add per workgroup after an LDS reduction and one that writes partial sums for a supplied second kernel, and show on the simulated GPU that both give the right total while their records hold 8 and 0 global atomic instructions",
+              "tools": [
+                "C++",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_8",
+          "goal": "Pick an atomic's memory scope",
+          "user_description": "You will say for three supplied reductions who must see each atomic's result (the work-items of one workgroup; the other workgroups of the same launch, on any XCD; the host) and choose the narrowest memory scope that covers them (workgroup, agent or system), find in the compiler's listings of each reduction built at the three scopes the cache instructions each scope adds to a release (none at workgroup scope, buffer_wbl2 sc1 at agent scope, buffer_wbl2 sc0 sc1 at system scope) and tell a build's scope back from them, and run each reduction at the scope you chose on the simulated GPU and check its total.",
+          "labs": [
+            {
+              "name": "Choose the narrowest memory scope for the atomics of three supplied reductions from who reads each result, read from the compiler's listings of each reduction built at the three scopes the cache instructions each scope adds to a release and tell a build's scope back from them, and run each reduction at the chosen scope on the simulated GPU with the right total",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Bandwidth, Peak FLOPs and the Roofline",
+      "phase": 1,
+      "goal": "By the end you can compute a GPU's memory bandwidth from its bus width and transfer rate, a matrix multiply's arithmetic intensity in FLOPs per byte and how it grows with size, the FLOPs a matrix multiply carries counted from its matrix-core instructions, and the seconds a count of FLOPs or of bytes would take at a GPU's peak, and use the ridge point to say whether a kernel is limited by memory or by compute and to find the smallest matrix multiply that is limited by compute, taking the bytes of additions and matrix multiplies you run on the simulated GPU from the growth of its memory counter, and count a matrix multiply's output tiles and the rounds of workgroups they need on 256 compute units, checked against the workgroups of Triton matrix multiplies on the simulated GPU; every time is an estimate, nothing is timed.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Program Counter, EXEC Masks and Occupancy"
+      },
+      "learning_outcomes": [
+        "Derive memory bandwidth",
+        "Compute arithmetic intensity",
+        "Rate peak FLOPs",
+        "Find the roofline ridge",
+        "Count rounds of workgroups"
+      ],
+      "topics": [
+        "bandwidth",
+        "bus width",
+        "transfer rate",
+        "FLOPs per second",
+        "peak FLOPs",
+        "ridge point",
+        "round of workgroups"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Derive memory bandwidth",
+          "user_description": "You will compute a GPU's memory bandwidth, the bytes its memory can deliver each second, in GB per second by multiplying two figures of a specification table: the bus width and the transfer rate; then predict the bytes an add of two arrays reads and writes, check the prediction against the growth of the simulated GPU's memory counter when you run that add there, and estimate the seconds each made-up GPU's memory would need for them; nothing is timed.",
+          "labs": [
+            {
+              "name": "Compute a GPU's memory bandwidth in GB per second from bus width and transfer rate, predict the bytes an add of two arrays reads and writes, check the prediction against the growth of the simulated GPU's memory counter when you run that add there, and estimate how long each made-up GPU's memory would need to move those bytes; nothing is timed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Compute arithmetic intensity",
+          "user_description": "You will compute the arithmetic intensity of a matrix multiply, its FLOPs per byte moved, and show that it grows with the size of the matrices while a vector add's stays the same, taking the bytes of matrix multiplies you run on the simulated GPU from the growth of its memory counter: they halve in 16-bit numbers, so the intensity doubles, and they grow with n squared while the FLOPs grow with n cubed.",
+          "labs": [
+            {
+              "name": "Compute the arithmetic intensity of a matrix multiply, then run that multiply on the simulated GPU in 32-bit and 16-bit numbers and see from the growth of its memory counter that the bytes halve and the intensity doubles",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Change the size of the calculation and predict how its arithmetic intensity moves, then run square matrix multiplies of growing size on the simulated GPU and see from the growth of its memory counter that the bytes grow with n squared while the FLOPs grow with n cubed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Rate peak FLOPs",
+          "user_description": "You will read a GPU's peak FLOPs per second for a data type from a specification table and compute how many seconds a given count of FLOPs would take at that peak, then launch a Triton matrix multiply on the simulated GPU, count its FLOPs from the matrix-core (MFMA) instructions its launch record shows, and estimate how long those FLOPs would take at each GPU's peak; the results are estimates, nothing is timed.",
+          "labs": [
+            {
+              "name": "Read a GPU's peak FLOPs per second and estimate the seconds a FLOP count takes at that peak, then launch a Triton matrix multiply on the simulated GPU, count its FLOPs from the MFMA (matrix-core) instructions its launch record shows, and estimate how long those FLOPs would take at each made-up GPU's peak; nothing is timed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Triton",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Find the roofline ridge",
+          "user_description": "You will divide peak FLOPs per second by memory bandwidth to get the ridge point, say whether a GPU kernel of a given arithmetic intensity is memory-bound (below the ridge point) or compute-bound (at or above it), and find the smallest square matrix multiply that is limited by compute, classifying also a vector add and a matrix multiply you run on the simulated GPU, with their bytes from the growth of its memory counter, and running a multiply below and the one at the crossing of a small ridge point there.",
+          "labs": [
+            {
+              "name": "Compute the ridge point and say whether a GPU kernel is limited by memory or by compute, for made-up kernels and for a vector add and a matrix multiply you run on the simulated GPU, whose bytes come from the growth of its memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the smallest square matrix multiply that is limited by compute on a given GPU, see it move on a different GPU, and run a multiply below and the one at the crossing of a small ridge on the simulated GPU, taking their bytes from the growth of its memory counter to see the intensity pass the ridge",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Count rounds of workgroups",
+          "user_description": "You will compute a matrix multiply's output tiles, the workgroups of its launch, from its shape and tile size (rounding up at each edge), how many rounds of workgroups they need when 256 compute units each hold a given number of resident workgroups at a time (the limit of \"Find the binding limiter\"), and what share of the last round's places they fill, and check the tiles against the workgroups of a Triton matrix multiply with 128 x 128 tiles on the simulated GPU at three sizes (4 workgroups, so 4 of 256 compute units; 64; and 1,024, four full rounds at one workgroup per compute unit).",
+          "labs": [
+            {
+              "name": "Compute a matrix multiply's output tiles from its shape and tile size, the rounds of workgroups they need on 256 compute units at a given number of resident workgroups per compute unit and the share of the last round they fill, and check the tiles against the workgroups of a Triton matrix multiply with 128 x 128 tiles launched at three sizes on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

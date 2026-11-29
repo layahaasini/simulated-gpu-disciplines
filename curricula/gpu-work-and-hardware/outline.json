@@ -1,0 +1,283 @@
+{
+  "track_name": "GPU Work and Hardware",
+  "description": "You count the arithmetic and the bytes a computation needs and check them against the simulated GPU's launch records and memory counter, tour the parts of the data-center GPU that do the work and check them against what the simulated GPU reports, and count and classify the instructions a GPU kernel executed, per wave and per class, with every lab running on the simulated GPU.",
+  "prerequisites": [
+    "Maths: Bits and Matrices",
+    "Your First GPU Kernel",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "The ROCm Stack"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "GPU Work and Hardware",
+      "chapters": "1-2",
+      "description": "You count the arithmetic and the bytes a computation needs and check them against the simulated GPU's launch records and memory counter, tour the parts of the data-center GPU that do the work and check them against what the simulated GPU reports, and count and classify the instructions a GPU kernel executed, per wave and per class, with every lab running on the simulated GPU.",
+      "focus": "Matrix Work, FLOPs and Bytes, Inside the data-center GPU: Parts and Instructions"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "rocm-stack": {
+      "course_name": "The ROCm Stack",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Matrix Work, FLOPs and Bytes",
+      "phase": 1,
+      "goal": "By the end you can list the multiply-and-add steps of a small matrix multiply, show they are independent by running them in a shuffled order, and predict the output tiles of a larger product against the workgroups of its launch on the simulated GPU; count the FLOPs of a vector add, a dot product, a matrix times a vector and a matrix multiply and check each count against a version that tallies its steps; and convert byte counts and rates between unit prefixes from bytes to TB, including the simulated GPU's own memory.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "See why matrices fit",
+        "Count the FLOPs of vector and matrix operations",
+        "Convert unit prefixes"
+      ],
+      "topics": [
+        "independent step",
+        "output tile",
+        "FLOP",
+        "FLOP count",
+        "unit prefix",
+        "MB",
+        "GB",
+        "TB"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "See why matrices fit",
+          "user_description": "You will list every multiply-and-add step of a small matrix multiply and show that the steps are independent by running them in a shuffled order and getting the same product, get that product from the simulated GPU, and predict how many output tiles a 192 x 192 result splits into at the tile size the matrix library chose (36 tiles of 32 x 32), checked against the workgroups of that product's launch record on the simulated GPU: one workgroup per independent tile.",
+          "labs": [
+            {
+              "name": "List the multiply-and-add steps of a small matrix multiply and show their order does not matter, get the same product from the simulated GPU, and predict how many independent output tiles a larger product splits into, checked against the matrix-library launch the simulated GPU runs for it: one workgroup per output tile",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Count the FLOPs of vector and matrix operations",
+          "user_description": "You will count, from their multiply and add steps, the FLOPs of four operations: a vector add of n numbers (n), a dot product of two vectors of n numbers (2 x n: n multiplies and n adds into a sum that starts at zero), a matrix of m rows and n columns times a vector (2 x m x n) and an m x k times k x n matrix multiply (2 x m x n x k), check each count against a counting version of the operation that tallies every multiply and add it does, and run the four operations on the simulated GPU, checking each result against the counting version's.",
+          "labs": [
+            {
+              "name": "Count the FLOPs of a vector add, a dot product, a matrix times a vector and a matrix multiply from their sizes, check each count against a counting version of the operation that tallies its multiplies and adds, and run the four operations on the simulated GPU, checking each GPU result against the counting version's",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Convert unit prefixes",
+          "user_description": "You will convert a byte count between bytes, KB, MB, GB and TB, and a rate between bytes per second and GB per second, and express the simulated GPU's own memory, which PyTorch reports in bytes (309,220,868,096), in GB and TB.",
+          "labs": [
+            {
+              "name": "Convert byte counts and byte rates between unit prefixes, and express the simulated GPU's own memory, which PyTorch reports in bytes, in GB and TB",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Inside the data-center GPU: Parts and Instructions",
+      "phase": 1,
+      "goal": "By the end you can read from the data-center GPU's specification table its chips, memory stacks and total memory and the parts of one compute unit (SIMD units and their lanes, the matrix core, the LDS) and check them against what the simulated GPU reports (compute units per XCD, SIMD units and wave size), read that workgroups are dealt round-robin across the 8 XCDs, each with its own L2, predict at most how many compute units a launch's workgroups could occupy, show from the instruction-mix records of three kernels the instruction class under which LDS and matrix-core work appears, work out a kernel's instructions per wave and predict its counts on more waves (a partly filled wave counting as a whole one), print a kernel's compiled instructions and match their count to one wave of its record, and sort executed instructions into the report's seven classes.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Matrix Work, FLOPs and Bytes"
+      },
+      "learning_outcomes": [
+        "Stack XCDs and IODs",
+        "Tour a compute unit",
+        "Meet matrix core and LDS",
+        "Count a kernel's instructions",
+        "Print a kernel's instructions",
+        "Name the instruction classes"
+      ],
+      "topics": [
+        "data-center GPU",
+        "CDNA 4",
+        "XCD",
+        "IOD",
+        "matrix core",
+        "LDS",
+        "instruction count",
+        "compiler",
+        "assembly",
+        "listing",
+        "scalar instruction",
+        "vector instruction"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Stack XCDs and IODs",
+          "user_description": "You will load the specification table of one data-center GPU, the data-center GPU every lab simulates, and compute its count of compute chips (XCDs), input-output chips (IODs) and memory stacks, and its total memory from the stack count and the GB per stack, then split the compute units the simulated data-center GPU reports through rocminfo (256) evenly among its 8 XCDs.",
+          "labs": [
+            {
+              "name": "Compute the chip and memory-stack counts and the total memory of one data-center GPU from its specification table, and split the compute units the simulated data-center GPU reports through rocminfo (the ROCm tool that lists the devices the runtime sees) evenly among its XCDs",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Tour a compute unit",
+          "user_description": "You will read from the GPU's specification how many SIMD units one compute unit holds and compute its lanes, checked against the SIMD units and wave size the simulated GPU reports through rocminfo, and predict for three launches at most how many of its 256 compute units their workgroups could occupy (at most one compute unit per workgroup and never more than 256; a compute unit can hold several workgroups at once, so a launch may use fewer), checked against the workgroups in their launch records; the simulator never says which compute unit ran which workgroup.",
+          "labs": [
+            {
+              "name": "Read the SIMD units of one compute unit from the specification and compute the lanes of one compute unit, checked against rocminfo's report of the simulated GPU, then predict at most how many of its compute units three real launches could occupy (at most one compute unit per workgroup, never more than 256; several workgroups can share one compute unit, so a launch may use fewer), checked against the workgroups their instruction-mix records report",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Meet matrix core and LDS",
+          "user_description": "You will fill in a three-row table for a short GPU kernel: for each task (a plain add, a matrix multiply, passing data between two waves) the part of the compute unit that does it (a SIMD unit, the matrix core or the LDS) and how many of that part one compute unit holds, and name the instruction class each part's work is reported under; then run three supplied kernels on the simulated GPU and show from their instruction-mix records that the hand-over between waves ran LDS instructions, the matrix multiply a matrix instruction and the plain add neither.",
+          "labs": [
+            {
+              "name": "Fill in which part of the compute unit does each task of a short GPU kernel and how many of that part there are, name the instruction class the instruction-mix report files that part's work under, then run three supplied GPU kernels on the simulated GPU and show from their records that each one's work appears under that class",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Count a kernel's instructions",
+          "user_description": "You will run a supplied GPU kernel with the simulator's instruction-mix report switched on, take its own record from the records the report prints (one per kernel launch), work out its instructions per wave in total and under each of the seven classes and predict from them the counts of a run on 16 times the waves; then show that a run over 200 elements reports the same total as one over 256, because the report counts an instruction once for each wave that executes it whatever the number of lanes with work, and count the idle lanes and the instructions per element of both runs.",
+          "labs": [
+            {
+              "name": "Run a supplied GPU kernel with the instruction-mix report on, take the kernel's own record (picked by name by a supplied reader), work out its instruction count per wave in total and under each class, and predict from those per-wave figures the counts of a run on 16 times as many waves",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show that the instruction count follows whole waves, not elements: a run of the same GPU kernel over 200 elements reports the same total as one over 256, because a wave runs each instruction once even when some of its lanes have no element; count the idle lanes and the instructions per element of both runs",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Print a kernel's instructions",
+          "user_description": "You will print, with a provided helper, the instructions the compiler produced from a supplied HIP kernel, tell the instruction lines of the listing from its labels, dot lines and comments, count them, and check the count against the kernel's instruction-mix record, in which one wave runs each of the 23 listed instructions once.",
+          "labs": [
+            {
+              "name": "Print the instructions the compiler produced from the supplied GPU kernel, count them, and check the count against the kernel's instruction-mix record: one wave runs each of the 23 listed instructions once",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Name the instruction classes",
+          "user_description": "You will sort the instructions a supplied GPU kernel executed, listed by name with their counts in its instruction-mix record, into the report's seven classes (scalar, vector, matrix, lds, global, control and other) using a supplied table of instruction names, check your seven totals against the seven the simulator printed for the same run and compare its scalar and vector totals per wave, and report which classes two more kernels add: a HIP kernel that passes data through the LDS and a Triton matrix product that uses the matrix core.",
+          "labs": [
+            {
+              "name": "Sort the instructions a supplied GPU kernel executed into the seven classes and check the totals against the simulator's own",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the class totals of two more GPU kernels, a HIP kernel that passes data through the LDS and a Triton matrix product that uses the matrix core, and report which classes each has that the multiply kernel did not",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}
