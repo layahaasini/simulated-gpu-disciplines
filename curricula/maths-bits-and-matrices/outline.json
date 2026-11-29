@@ -1,0 +1,419 @@
+{
+  "track_name": "Maths: Bits and Matrices",
+  "description": "You learn the number work that GPU programs rest on, binary and hexadecimal, how a decimal number is stored in bits, and vectors and matrices up to the matrix product, and you do each on the simulated GPU, checking your predictions of the bytes its memory counter shows and of the kernel launches its launch records list, and, for a vector's norm, of the work-items, waves and workgroups a launch became (a foundation course, not maths credit).",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: First Tensors",
+    "Your First GPU Kernel"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Maths: Bits and Matrices",
+      "chapters": "1-5",
+      "description": "You learn the number work that GPU programs rest on, binary and hexadecimal, how a decimal number is stored in bits, and vectors and matrices up to the matrix product, and you do each on the simulated GPU, checking your predictions of the bytes its memory counter shows and of the kernel launches its launch records list, and, for a vector's norm, of the work-items, waves and workgroups a launch became (a foundation course, not maths credit).",
+      "focus": "Binary, Vectors and Matrices, Fractions in Bits and Matrix Times Matrix, A Vector's Size, Hexadecimal and Bytes, Bit Masks and Memory Addresses"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        3,
+        4,
+        10
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-gpu-kernel": {
+      "course_name": "Your First GPU Kernel",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Binary, Vectors and Matrices",
+      "phase": 1,
+      "goal": "By the end you can write whole numbers in binary, convert them back and show from their binary digits that the simulated GPU's reported counts of 64 and 256 are powers of two, store numbers as a vector or a matrix and as a GPU tensor, read its length or its shape, rows and columns and where each entry sits in GPU memory, and predict its bytes against the GPU memory counter, flattened view included, compute the dot product of two vectors by hand and on the simulated GPU, use it to pick the stored vector that scores highest against a query and show from the launch records that each GPU dot product is a multiply and an adding-up launch, and multiply a matrix by a vector with one dot product per row and on the GPU, predicting and reading from the launch records that @ is one launch whatever the number of rows while row by row is two launches per row.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Count in binary",
+        "Store a vector",
+        "Store a matrix",
+        "Score two vectors",
+        "Multiply matrix and vector"
+      ],
+      "topics": [
+        "bit",
+        "binary",
+        "vector",
+        "float32",
+        "matrix",
+        "row",
+        "column",
+        "flat position",
+        "dot product",
+        "matrix-vector product"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Count in binary",
+          "user_description": "You will write whole numbers using only the digits 0 and 1, convert them back and count the binary digits a number needs, then read two counts the simulated GPU reports about itself, 64 and 256, and show from their binary digits that each is a power of two while its memory size is not.",
+          "labs": [
+            {
+              "name": "Convert whole numbers to binary digits and back without the built-in converters, count the binary digits a number needs, then read two counts the simulated GPU reports about itself from torch.cuda.get_device_properties(0), `warp_size` (64) and `multi_processor_count` (256), which later lessons explain, and show from their binary digits that each is a power of two (a 1 followed only by zeros) while the GPU's memory size is not",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Store a vector",
+          "user_description": "You will store a list of numbers as a vector and read its length, then store it as a GPU tensor in the simulated GPU's memory, read it back, and predict the bytes it takes, 4 per float32 entry, checked against the growth of the GPU memory counter.",
+          "labs": [
+            {
+              "name": "Store a list of numbers as a vector and report how many entries it has, then store it as a GPU tensor and predict how many bytes of the GPU's memory it takes, checked against the GPU memory counter: each float32 entry takes 4 bytes, so a vector of n entries grows torch.cuda.memory_allocated() by 4n (the sizes used here fill whole 512-byte allocation blocks, so no rounding appears)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Store a matrix",
+          "user_description": "You will store a table of numbers as a matrix and read its shape, rows and columns, then store it as a GPU tensor, find where each entry sits in the GPU's memory, which holds the rows end to end, and show with the GPU memory counter that the matrix takes rows x columns x 4 bytes and its flattened view no more.",
+          "labs": [
+            {
+              "name": "Store a table of numbers as a matrix and read its shape, one row and one column, then store it as a GPU tensor, find where each entry sits in the GPU's memory, which holds the rows one after the other as a single line of numbers, and show it with the GPU memory counter: the matrix takes rows x columns x 4 bytes, and laying it out flat as one line takes no more memory at all, because the rows already are one line",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Score two vectors",
+          "user_description": "You will multiply two vectors entry by entry and add the results to get one score, the dot product, and use it to pick, from several stored vectors, the one that scores highest against a query; then compute the scores on the simulated GPU and show from the launch records that each dot product is two kernel launches, a multiply and an adding-up launch, at any size, so scoring k vectors one at a time is 2k launches, as you predict.",
+          "labs": [
+            {
+              "name": "Compute the dot product of two vectors by hand, then on the simulated GPU, and read from the launch records of the GPU work that the dot product's two steps are two kernel launches, a multiply entry by entry and an adding-up launch, whether the vectors hold 1,024 entries or a million: the size changes the work inside each launch, not the number of launches",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Use the dot product to pick the stored vector that scores highest against a query, then score every stored vector on the simulated GPU one at a time, predict how many kernel launches that takes and check the prediction against the launch records: each score is its own multiply and its own adding-up launch, so scoring k vectors one at a time is 2k launches",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Multiply matrix and vector",
+          "user_description": "You will multiply a matrix by a vector by taking one dot product per row, then multiply them on the simulated GPU with @ and row by row, predict the kernel launches of each and show from the launch records that @ is one launch of the matrix-vector kernel whatever the number of rows while row by row is two launches per row.",
+          "labs": [
+            {
+              "name": "Multiply a matrix by a vector with one dot product per row, then on the simulated GPU in two ways, as one matrix-vector product with @ and as one GPU dot product per row, predict the kernel launches of each and check them against the launch records: @ is a single launch of the math library's matrix-vector kernel whatever the number of rows, while a dot product per row is a multiply and an adding-up launch for every row",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Fractions in Bits and Matrix Times Matrix",
+      "phase": 1,
+      "goal": "By the end you can show how a number with a fractional part is stored in bits as a sign, an exponent and digits, that the simulated GPU stores the same 32 bits and that adding 1 to those bits viewed as a whole number runs a whole-number add, find a decimal that is stored slightly wrong and show that 32-bit GPU tensors store it with a larger error than Python's floats, so the GPU's float32 add makes 0.1 + 0.2 equal 0.3, and multiply two matrices after predicting the shape and bytes of the result, checking the shape on the GPU and the bytes against the memory counter after a warm-up product, and show from the launch records that @ is one matrix-library launch at any size while entry by entry takes an adding-up launch per entry.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Binary, Vectors and Matrices"
+      },
+      "learning_outcomes": [
+        "Store a decimal number",
+        "Multiply two matrices"
+      ],
+      "topics": [
+        "sign bit",
+        "exponent",
+        "rounding error",
+        "two's complement",
+        "matrix multiply",
+        "a column of a GPU tensor"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Store a decimal number",
+          "user_description": "You will show how a number with a fractional part is stored in bits as a sign, an exponent and digits, read the same 32 bits back out of the simulated GPU's memory, step to the next float by adding 1 to those bits viewed as a whole number and read from the launch record that the GPU ran a whole-number add, then find a decimal that is stored slightly wrong and show that a float32 GPU tensor stores it with a larger error than Python's floats, so 0.1 + 0.2 equals 0.3 in the GPU's 32-bit float add but not in Python.",
+          "labs": [
+            {
+              "name": "Split the 32 stored bits of a decimal number into sign, exponent and digits, read the same 32 bits back out of the simulated GPU's memory to show that the GPU stores a 32-bit float exactly as the CPU does, then treat those bits as a whole number on the GPU and add 1 to step to the next larger float, and read from the launch record that the GPU ran a whole-number add (`CUDAFunctorOnSelf_add<int>`), not a float add: the type the bits are viewed as, not the bits, picks the kernel",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find which decimals are stored slightly wrong, then store them in a 32-bit float GPU tensor, which keeps fewer digits than Python's own floats, and add decimals on the simulated GPU to see that a sum that misses in Python can come out equal in 32 bits, reading from the launch record that the GPU's add was the 32-bit float kernel (`CUDAFunctor_add<float>`): the rounding is that kernel's type, not Python's",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Multiply two matrices",
+          "user_description": "You will multiply two matrices and predict the shape of the result before computing it, check the shape against real products on the simulated GPU, predict the product's bytes and check them against the GPU memory counter after a warm-up product, and show from the launch records that @ is one matrix-library launch for a 32 by 32 and a 1024 by 1024 product alike, while computing the product entry by entry on the GPU takes an adding-up launch per entry.",
+          "labs": [
+            {
+              "name": "Predict the shape of a matrix product before computing it, check the prediction with real products on the simulated GPU, which refuses a product whose shapes do not fit, and predict how many bytes of GPU memory the product takes, rows of the first times columns of the second times 4, checked against the GPU memory counter after one warm-up product (the first product of a program also loads the matrix library and reserves its working memory, so only a later product's growth is the product itself)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Multiply two matrices entry by entry, then on the simulated GPU in two ways, as one product with @ and entry by entry as one GPU dot product of a row and a column per entry, and count the kernel launches of each from the launch records: @ is a single launch of the matrix library's product kernel (its name starts `Cijk_`) for a 32 by 32 and for a 1024 by 1024 product alike, while entry by entry needs an adding-up launch for every entry of the result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "A Vector's Size",
+      "phase": 1,
+      "goal": "By the end you can compute a vector's norm by hand and on the simulated GPU, predict that multiplying every entry by a number multiplies the norm by the size of that number, predict from a vector's size the work-items, workgroups and waves of the GPU's squaring launch and check them against its launch record, and show for a million entries that doubling changes the norm but not the launches, whose adding-up launch keeps 64 workgroups of 8 waves and could occupy at most 64 of the 256 compute units.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Binary, Vectors and Matrices"
+      },
+      "learning_outcomes": [
+        "Measure a vector's size",
+        "Read a launch's work-items, waves and workgroups"
+      ],
+      "topics": [
+        "norm",
+        "work-item",
+        "wave",
+        "workgroup",
+        "wave instructions"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Measure a vector's size",
+          "user_description": "You will compute a vector's norm, the square root of its dot product with itself, predict that multiplying every entry by a number multiplies the norm by the size of that number, and compute the norm on the simulated GPU for a vector of a million entries and for its doubled copy, checking both against the CPU and the second against twice the first.",
+          "labs": [
+            {
+              "name": "Compute a vector's norm and predict how scaling every entry scales it, then compute the norm on the simulated GPU for a vector of a million entries and its doubled copy and check both against the CPU (maths-bits-and-matrices 3.2 reads the launches of this computation)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Read a launch's work-items, waves and workgroups",
+          "user_description": "You will predict from a vector's size the work-items, workgroups and waves of the simulated GPU's squaring launch and check them against its launch record, then show for a million entries that doubling every entry changes the norm but not the launches, whose adding-up launch keeps 64 workgroups of 8 waves and so could occupy at most 64 of the simulated data-center GPU's 256 compute units, because a compute unit can hold several workgroups at once while a workgroup never spans two.",
+          "labs": [
+            {
+              "name": "Predict the launch shape of the simulated GPU's squaring step from a vector's size and check it against the launch record, then read from the launch records of a million-entry norm and of its doubled copy that doubling changes the result but not the work, whose adding-up launch could occupy at most 64 of the 256 compute units",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Hexadecimal and Bytes",
+      "phase": 1,
+      "goal": "By the end you can read and write numbers in base sixteen, check that each decimal and hexadecimal pair the live rocminfo report prints for the simulated GPUs names the same number, group eight bits into one byte, print the bytes a GPU tensor holds as hexadecimal digits, and predict in hexadecimal the growth of the GPU memory counter for a float32 tensor.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Binary, Vectors and Matrices"
+      },
+      "learning_outcomes": [
+        "Read hexadecimal"
+      ],
+      "topics": [
+        "hexadecimal"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Read hexadecimal",
+          "user_description": "You will read and write numbers in base sixteen, read the pairs of decimal and hexadecimal numbers the live rocminfo report prints for the simulated GPUs and check that each pair names the same number, group eight bits into one byte, print the bytes a GPU tensor holds as hexadecimal digits, four bytes for every 32-bit number, and predict in hexadecimal the growth of the GPU memory counter for a float32 tensor, 0x1000 bytes for 1,024 numbers.",
+          "labs": [
+            {
+              "name": "Convert whole numbers to hexadecimal digits and back, then read the numbers the lab machine's GPU tool `rocminfo` prints for the simulated GPUs, such as `Chip ID: 30112(0x75a0)`, where it writes each number in decimal and again in hexadecimal, and check on the live report that every pair names the same number",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Group a string of bits into bytes and print each byte as two hexadecimal digits, then print the bytes a GPU tensor holds in the simulated GPU's memory the same way and see that every 32-bit number takes four bytes, eight hexadecimal digits, and predict in hexadecimal how much the GPU memory counter grows for a float32 tensor: 1,024 numbers are 0x1000 bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Bit Masks and Memory Addresses",
+      "phase": 1,
+      "goal": "By the end you can pick out, set and clear single bits of a number with a mask written in hexadecimal and apply the masks to 65,536 numbers on the simulated GPU in one bitwise-and launch, decode a status word into named flags, build one from flag names and count flags over 4,096 words on the GPU, predicting and reading from the launch records four launches per flag, and find a value in a row of numbered memory bytes from its address and size, also in the GPU's memory, where each entry's address follows from the tensor's start and its entry size and a row's bytes show in the GPU memory counter.",
+      "builds_on": {
+        "chapter_id": 4,
+        "topic": "Hexadecimal and Bytes"
+      },
+      "learning_outcomes": [
+        "Read hexadecimal masks",
+        "Number memory bytes"
+      ],
+      "topics": [
+        "bit mask",
+        "bit operator",
+        "shift"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Read hexadecimal masks",
+          "user_description": "You will pick out, set and clear single bits of a number using a mask written in hexadecimal, apply the same masks to 65,536 numbers on the simulated GPU and read from the launch records that one bitwise-and launch covered them all, decode a status word into named flags with a table of masks, build a word from flag names, and count on the GPU how many of 4,096 words have each flag set, predicting and then reading from the launch records 4 launches per flag, one of them the flag's own adding-up launch.",
+          "labs": [
+            {
+              "name": "Pick out, set and clear one bit of a number with a mask, then apply the same mask to 65,536 numbers held as a whole-number GPU tensor on the simulated GPU, check every result against the one-number answers, and read from the launch records that the mask was applied to all 65,536 numbers by one bitwise-and kernel launch (`BitwiseAndFunctor`), not one launch per number",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Decode a status word into named flags with a table of hexadecimal masks, and build a word from names, then count on the simulated GPU how many of 4,096 status words have each flag set, predict the kernel launches of counting k flags one flag at a time and check the prediction against the launch records: each flag's count is a bitwise and, a comparison, a copy and its own adding-up launch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Number memory bytes",
+          "user_description": "You will treat memory as a row of numbered bytes and find a value from its address and size, then find the GPU address of each entry of a GPU tensor, read entries back from its bytes, lowest byte first, as the simulated GPU stores them, and predict the bytes a row of entries takes, checked against the GPU memory counter.",
+          "labs": [
+            {
+              "name": "Find a value in a row of numbered bytes from its address and size, then do the same in the simulated GPU's memory: work out the GPU address of each entry of a GPU tensor from the address where it starts and the size of one entry, read entries back from the tensor's bytes, lowest byte first, as the GPU stores them, and predict the bytes a row of entries takes in GPU memory, checked against the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

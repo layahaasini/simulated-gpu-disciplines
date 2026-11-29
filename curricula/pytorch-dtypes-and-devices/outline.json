@@ -1,0 +1,424 @@
+{
+  "track_name": "PyTorch: Dtypes and Devices",
+  "description": "Chapters a path takes as it needs them: how a tensor's shape and number format change its memory and accuracy and how to check a GPU result against the CPU, how strides and floating-point formats are laid out, and how to see when a program waits for the GPU and how much GPU memory it holds, each checked on the simulated GPU with its memory counter, launch records or a wait counter.",
+  "prerequisites": [
+    "PyTorch: Shapes",
+    "Maths: Bits and Matrices",
+    "PyTorch: First Tensors",
+    "Python Essentials for Agent Builders",
+    "Linux and Shell on a GPU Machine"
+  ],
+  "total_chapters": 3,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "PyTorch: Dtypes and Devices",
+      "chapters": "1-3",
+      "description": "Chapters a path takes as it needs them: how a tensor's shape and number format change its memory and accuracy and how to check a GPU result against the CPU, how strides and floating-point formats are laid out, and how to see when a program waits for the GPU and how much GPU memory it holds, each checked on the simulated GPU with its memory counter, launch records or a wait counter.",
+      "focus": "Reshaping, Dtype Choice and Device Results, Strides and Float Bits, Hidden Syncs and GPU Memory Counters"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "required_count": 4,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        10
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Reshaping, Dtype Choice and Device Results",
+      "phase": 1,
+      "goal": "By the end you can change a GPU tensor's shape without changing its values and show it takes no new GPU memory, predict whether a reshape is possible and when it must copy, checking both on the GPU, compare the bytes of float32, bfloat16 and an 8-bit float for one tensor with the GPU memory the copies take, measure their rounding error on the GPU against the CPU, check that one operation gives matching results on CPU and GPU within a tolerance and that the GPU ran its own kernel for it, and find the tolerance a bfloat16 result needs.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Reshape tensors",
+        "Choose a dtype",
+        "Compare CPU and GPU results"
+      ],
+      "topics": [
+        "reshape",
+        "stride",
+        "8-bit float",
+        "tolerance",
+        "Callable[[A, B], C]"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Reshape tensors",
+          "user_description": "You will change the shape of a tensor on the simulated GPU without changing its values and show with the GPU memory counter that the result takes no new GPU memory, predict whether a reshape is possible, work out the dimension PyTorch fills in for -1, checking each prediction against a reshape on the GPU, and predict when a reshape must copy: reshaping a transpose runs a copy kernel into new memory of the full size.",
+          "labs": [
+            {
+              "name": "Change the shape of a tensor on the simulated GPU without changing its values, show with the GPU memory counter that the reshaped tensor takes no new GPU memory, and predict when a reshape must copy: reshaping a transpose runs a copy kernel into new memory of the full size",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict whether a reshape is possible and work out the one missing dimension PyTorch fills in for -1, then reshape a GPU tensor into rows and check your prediction against the shape the GPU tensor took",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Choose a dtype",
+          "user_description": "You will compare the bytes of float32, bfloat16 and an 8-bit float for one tensor, check the float32 and bfloat16 numbers against the GPU memory each copy takes once moved to the simulated GPU, measure the rounding error each dtype adds with the error computed on the GPU and checked against the CPU, see that a round-tripped copy takes 4 bytes a number again, and say which of the three stay inside a given tolerance.",
+          "labs": [
+            {
+              "name": "Compare the bytes one tensor takes as float32, as bfloat16 and as an 8-bit float, and check the float32 and bfloat16 numbers against the GPU memory each copy really takes once it is converted on the CPU and moved to the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Measure the rounding error each of the three dtypes adds, computing the error on the simulated GPU and checking it against the same error computed on the CPU, and say which dtypes fit inside a tolerance",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced"
+          }
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Compare CPU and GPU results",
+          "user_description": "You will run one operation on CPU and on GPU and check the results match within a tolerance, read from the launch record that the GPU ran its own log kernel (log, the natural logarithm, which maths-change-and-chance 2.1 teaches on paths that take it; here only the kernel's name matters) to get its result, then find the smallest tolerance at which a float32 GPU result and a bfloat16 GPU result each agree with the float32 CPU result.",
+          "labs": [
+            {
+              "name": "Run one operation on the CPU and on the GPU and check the results match within a tolerance, and read from the launch record that the GPU ran its own log kernel to get its result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the tolerance at which a float32 result and a bfloat16 result from the GPU each agree with the float32 result from the CPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Strides and Float Bits",
+      "phase": 1,
+      "goal": "By the end you can use a GPU tensor's strides to compute where an element sits in its storage, predict the strides of a transpose or slice, show that they take no new GPU memory and that making a transpose contiguous runs a copy kernel into new GPU memory of the size you predict, rebuild 32-bit floats from their sign, exponent and fraction bits in Python and for a million numbers at once on the simulated GPU, show the gap between neighbouring floats growing with the number's size and read from the launch record of the GPU step how many work-items, waves and workgroups it used and how many of the 256 compute units it could occupy at most (a compute unit can hold several workgroups at once), and report the bits and accuracy the same number keeps as BF16 and as FP8, round a whole tensor to both on the GPU with float32 and int32 operations only, measure the GPU memory a million numbers take in float32 and in BF16, and quantize a tensor to MXFP4 blocks with a shared scale, measuring its error, then pack its 4-bit codes two to a byte, predicting the bytes.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Reshaping, Dtype Choice and Device Results"
+      },
+      "learning_outcomes": [
+        "Inspect strides",
+        "Read a 32-bit float",
+        "Shrink to BF16 and FP8",
+        "Scale a block to MXFP4",
+        "Pack two 4-bit codes and compare the formats"
+      ],
+      "topics": [
+        "storage",
+        "contiguous",
+        "floating point",
+        "fraction",
+        "exponent bias",
+        "denormal",
+        "BF16",
+        "FP8",
+        "round to nearest with ties to even",
+        "quantization",
+        "scale",
+        "block scaling",
+        "shared scale",
+        "E8M0",
+        "FP4",
+        "MXFP4",
+        "packing",
+        "nibble",
+        "FP6",
+        "NVFP4"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Inspect strides",
+          "user_description": "You will read the strides of a tensor on the simulated GPU, compute where one element sits in its storage, predict the strides of a transposed tensor and of a slice, check that they still read the same GPU storage and take no new GPU memory, and show that making a transpose contiguous runs a copy kernel into new GPU memory of the tensor's full size, which you predict.",
+          "labs": [
+            {
+              "name": "Read the strides of a tensor on the simulated GPU and compute where one element sits in its storage, for the tensor, its transpose and a slice, and see with the GPU memory counter that the transpose and the slice are views that read the same storage and take no new memory",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the strides of a transposed GPU tensor and of a slice, check they still read the same GPU storage, and show that making a transpose contiguous runs a copy kernel on the GPU into new memory of the tensor's full size, which you predict",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Read a 32-bit float",
+          "user_description": "You will rebuild the value of a 32-bit floating-point number from its sign, exponent and fraction bits, in Python and for a million numbers at once on the simulated GPU, see the gap between neighbouring floats grow with the size of the number, and read from the launch record of the GPU step that found a million neighbours how many work-items, waves and workgroups it used and how many of the 256 compute units it could occupy at most (a compute unit can hold several workgroups at once).",
+          "labs": [
+            {
+              "name": "Rebuild the value of a 32-bit floating-point number from its sign, exponent and fraction fields, first for one number in plain Python, then for a whole tensor of numbers on the simulated GPU, where you cut the three fields out of every number's bits at once with shifts and masks on the GPU tensor's int32 view",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Raise a float's bit pattern by one to get its neighbour and measure the gap between neighbours at small and large numbers, then do the same for a million numbers on the simulated GPU in one step and read that step's launch record: how many work-items, waves and workgroups the million additions became, how many numbers each work-item handled, and how many of the GPU's 256 compute units the launch could occupy (the launch's 4,096 waves fit at once in the GPU's 8,192 wave slots, 256 compute units of 32 slots each, so no compute unit has to take work in turn)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Shrink to BF16 and FP8",
+          "user_description": "You will store the same number as BF16 and as FP8 and report the bits and accuracy each keeps, round a whole tensor to both on the simulated GPU with float32 and int32 operations only, and read from torch.cuda.memory_allocated() the GPU memory a million numbers take in float32 and in BF16.",
+          "labs": [
+            {
+              "name": "Store the same number as BF16 and as FP8 and report the error each format leaves, then do both roundings for a whole tensor on the simulated GPU without any 16-bit or 8-bit kernel",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Measure how many fraction bits 32-bit float, BF16 and FP8 keep and the largest relative error each leaves over a list of numbers, then measure what the smaller formats save on the simulated GPU: the GPU memory a tensor of a million numbers takes in float32 and in bfloat16, read from torch.cuda.memory_allocated(), and why a small tensor takes more than its bytes (PyTorch hands out GPU memory in blocks of 512 bytes)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Scale a block to MXFP4",
+          "user_description": "You will quantize a tensor to MXFP4 on the simulated GPU with float32 and int32 operations only: split it into blocks of 32, give each block one shared power-of-two scale (E8M0, 8 bits), round every value to the nearest of the eight FP4 (E2M1) magnitudes with its sign, giving one 4-bit code per value, decode the codes back, measure the error against the float32 values on the CPU, and see that one large outlier in a block raises that whole block's error.",
+          "labs": [
+            {
+              "name": "Quantize a tensor to MXFP4 codes on the simulated GPU with float32 and int32 operations only, a shared power-of-two scale per block of 32 and one 4-bit FP4 code per value, decode the codes back and measure the error, and see what one outlier does to its block",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Pack two 4-bit codes and compare the formats",
+          "user_description": "You will pack two 4-bit codes into each byte on the simulated GPU, the first in the low four bits, unpack them back unchanged, predict the bytes of n values in MXFP4 (n / 2 bytes of codes and one byte of scale per 32 values, 4.25 bits a value) and see the GPU memory counter grow by exactly that for the packed codes and their scales, and compare the bits a value costs in MXFP4, NVFP4 (blocks of 16 with an FP8 scale, 4.5 bits), MXFP6 and FP8.",
+          "labs": [
+            {
+              "name": "Pack two 4-bit codes into each byte on the simulated GPU, unpack them back, predict the packed bytes the GPU memory counter shows, and compare the bits a value costs in several block-scaled formats",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Hidden Syncs and GPU Memory Counters",
+      "phase": 1,
+      "goal": "By the end you can mark the lines of a program that force PyTorch to wait for the GPU, confirm each with a wait counter that records the line of every read-back to the CPU and write a version that keeps such counts on the GPU, read how much GPU memory PyTorch has allocated, how much it holds in reserve and how much one new tensor adds, and copy tensors to the GPU from pageable and pinned memory, telling the two apart and showing that the copy engines, not kernels, move them.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Spot hidden syncs",
+        "Read allocator counters",
+        "Copy to the GPU from pinned memory",
+        "Find the copy engines"
+      ],
+      "topics": [
+        "asynchronous execution",
+        "sync debug mode",
+        "host read",
+        "indexing with a tensor",
+        "batched matrix product",
+        "allocator",
+        "reserved memory",
+        "pageable memory",
+        "pinned memory",
+        "non_blocking copy",
+        "staging buffer",
+        "GPU stream",
+        "runtime log",
+        "AMD_LOG_LEVEL",
+        "copy engine",
+        "blit kernel",
+        "link bandwidth",
+        "HSA_ENABLE_SDMA"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Spot hidden syncs",
+          "user_description": "You will mark the lines in a prepared program that force PyTorch to wait for the GPU to finish, and confirm each with a wait counter that records the line every read-back of a GPU value to the CPU is made on; then you will send each row of a batch through the one of four weight matrices a GPU tensor of choices names, without reading the choices back: a supplied loop over the four matrices that picks each one's rows with nonzero, the way a mixture-of-experts layer is often first written, raises under PyTorch's sync debug mode (`set_sync_debug_mode(\"error\")`), while a supplied version that gathers each row's matrix on the GPU and runs one batched product raises nothing and gives the loop's output exactly; you will write the check that runs a function under the sync debug mode and reports whether it waited, and mark the loop's line that waits.",
+          "labs": [
+            {
+              "name": "Mark the lines of a prepared program that force PyTorch to wait for the GPU, confirm each with a wait counter that records the line every read-back is made on, and check with the sync debug mode which of two supplied versions of a mixture-of-experts step waits",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "llm-post-training-engineer": "advanced"
+          }
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Read allocator counters",
+          "user_description": "You will read how much GPU memory PyTorch has allocated and how much it holds in reserve, and how much the allocated count grows when a tensor is created on the GPU.",
+          "labs": [
+            {
+              "name": "Read how much GPU memory PyTorch has allocated and how much it holds in reserve",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Copy to the GPU from pinned memory",
+          "user_description": "You will copy tensors from the CPU to the GPU from ordinary (pageable) memory and from pinned memory, with and without non_blocking and on a second stream, and show that every copy gives the same result, that is_pinned tells the two kinds apart, and that the runtime's log marks only the pageable copy as staged through a buffer.",
+          "labs": [
+            {
+              "name": "Copy a tensor to the simulated GPU from pageable and from pinned memory, blocking, non_blocking and on a side stream, check every copy gives the same values, and predict which copies the runtime stages through a buffer and which runtime call each makes, checked in the runtime's log",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Find the copy engines",
+          "user_description": "You will show that copies between the CPU and the GPU are made by the GPU's copy engines, which leave no kernel launch, by switching the copy engines off (HSA_ENABLE_SDMA=0), when each copy becomes one launch of an unnamed blit kernel, and work out from a link's rated bandwidth how long a copy of a given size would take on a real machine, which the simulator does not time.",
+          "labs": [
+            {
+              "name": "Predict that host-to-GPU copies leave no kernel launch because the copy engines make them, see each copy become one launch of an unnamed blit kernel once the copy engines are switched off, and work out how long copies would take over a link of a given rated bandwidth",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

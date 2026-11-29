@@ -1,0 +1,234 @@
+{
+  "track_name": "PyTorch: Shapes",
+  "description": "You learn to read a tensor's shape, take parts of it, reduce it along a dimension, combine tensors of different shapes and count the bytes a tensor takes, all on the simulated GPU, checking each with the GPU memory counter or the launch records of the kernels it ran.",
+  "prerequisites": [
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 3,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "PyTorch: Shapes",
+      "chapters": "1-3",
+      "description": "You learn to read a tensor's shape, take parts of it, reduce it along a dimension, combine tensors of different shapes and count the bytes a tensor takes, all on the simulated GPU, checking each with the GPU memory counter or the launch records of the kernels it ran.",
+      "focus": "Shapes, Dtypes and Sums Along Dimensions, Indexing and Slicing Tensors, Broadcasting and Tensor Bytes"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        7,
+        9
+      ],
+      "required_count": 2,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Shapes, Dtypes and Sums Along Dimensions",
+      "phase": 1,
+      "goal": "By the end you can read a GPU tensor's shape, dtype and device, predict the shape and dtype of a new tensor and check the prediction against one made on the simulated GPU and against the type in the name of its addition kernel, sum and average a GPU tensor along one dimension, and work out from a sum's launch record how many numbers each of its work-items adds up.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Read shapes and dtypes",
+        "Reduce along dimensions"
+      ],
+      "topics": [
+        "dimension",
+        "float32",
+        "int64",
+        "Union[int, float]",
+        "reduction",
+        "work-item",
+        "workgroup",
+        "wave",
+        "2-D grid",
+        "dim=",
+        "keepdim=True"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Read shapes and dtypes",
+          "user_description": "You will read a tensor's shape, dtype and number of dimensions, show that moving it to the simulated GPU changes its device (`cuda:0`) and nothing else, predict the shape and dtype a new tensor will get from a list or a fill value, then make it on the GPU and check the prediction against what the GPU tensor got, and see the dtype again in the name of the GPU's addition kernel (`<float>` for float32, `<int>` for int32), which you predict; a kernel written once for many number types names the type it was built for between `<` and `>`.",
+          "labs": [
+            {
+              "name": "Read a tensor's shape, dtype and number of dimensions after moving it to the simulated GPU, show that the move changes the device and nothing else, and predict the type an addition kernel's name carries for a dtype, checked against the launch records of additions on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the shape and dtype of a new tensor before it is made, then make it on the simulated GPU, check the prediction against what the GPU tensor got, and see the dtype it got in the name of the addition kernel that adds it on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Reduce along dimensions",
+          "user_description": "You will sum and average a GPU tensor along one dimension, dropping the reduced dimension or keeping it as size 1, then read the launch record of a whole-tensor sum on the simulated GPU and work out how many numbers each of its work-items adds up: 128 for 65,536 numbers summed by 512 work-items, 32 for 1,048,576 summed by 32,768.",
+          "labs": [
+            {
+              "name": "Sum and average a GPU tensor along one dimension, then read the launch record of a whole-tensor sum on the simulated GPU and work out how many numbers each of its work-items adds up: a reduction runs as one kernel whose work-items each add many numbers",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Indexing and Slicing Tensors",
+      "phase": 1,
+      "goal": "By the end you can select single values, rows, columns and ranges from a tensor on the simulated GPU, counting from the end where needed, and show with the GPU memory counter that a row or a range is a view taking no new memory while a copied row range or column takes the bytes you predict.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Shapes, Dtypes and Sums Along Dimensions"
+      },
+      "learning_outcomes": [
+        "Index and slice"
+      ],
+      "topics": [
+        "row",
+        "column",
+        "view",
+        "item"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Index and slice",
+          "user_description": "You will select single values, rows, columns and ranges from a tensor on the simulated GPU, count rows from the end, and cut out the middle block that a supplied faulty function gets wrong by one; you will show with the GPU memory counter that a row or a range is a view that takes no new GPU memory, while a copy of rows or of a column takes their bytes, which you predict.",
+          "labs": [
+            {
+              "name": "Select a single value, a row and a range from a tensor on the simulated GPU, and show with the GPU memory counter that a row or a range is a view, which takes no new GPU memory, while a copy of the same rows takes their full bytes, which you predict",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Select columns and count from the end on a GPU tensor, write the selection a supplied faulty function gets wrong by one, and make a column into a tensor of its own, which, unlike a view, takes new GPU memory: its rows times its element size, which you predict",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Broadcasting and Tensor Bytes",
+      "phase": 1,
+      "goal": "By the end you can add GPU tensors of different shapes, predict how many elements a broadcast result has and read from its launch records that its work follows the result's size and from the peak memory counter that it holds the result, predict the shape of a broadcast result or the dimension at which two shapes clash and the GPU memory the result takes, checking each on the GPU, and compute how many bytes a tensor uses from its shape and dtype and compare that with the GPU memory it really takes.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Shapes, Dtypes and Sums Along Dimensions"
+      },
+      "learning_outcomes": [
+        "Broadcast operations",
+        "Count tensor bytes"
+      ],
+      "topics": [
+        "broadcasting",
+        "elementwise",
+        "peak memory counter",
+        "reshape",
+        "element size",
+        "bfloat16"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Broadcast operations",
+          "user_description": "You will add a tensor to every row or every column of another on the simulated GPU and multiply it by one number, predict how many elements a broadcast result has and read from the launch records that a large broadcast add runs more workgroups than an add of its smaller input alone, so its work follows the result's size, and from the peak memory counter that it holds the result, then predict the shape that adding two shapes gives, or that they cannot be added and at which dimension they clash, and the GPU memory the result takes, checking each prediction on the GPU.",
+          "labs": [
+            {
+              "name": "Add GPU tensors of different shapes, predict how many elements a broadcast result has, and read from the launch record of a large broadcast add on the simulated GPU that its work follows the result's size, not the smaller input's, and from the peak memory counter that it holds the result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the shape of the result of adding two tensors, or that they cannot be added, then add zero tensors of those shapes on the simulated GPU, check the prediction against the GPU result or the error PyTorch raises before any GPU work starts, and predict the GPU memory the result takes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Count tensor bytes",
+          "user_description": "You will compute how many bytes a tensor uses from its shape and dtype, then create it on the simulated GPU and compare your number with the growth of the GPU memory counter, for four tensors whose sizes are whole 512-byte blocks.",
+          "labs": [
+            {
+              "name": "Compute how many bytes a tensor uses from its shape and dtype, then create it on the simulated GPU and compare your number with the growth of the GPU memory counter, for sizes that are whole 512-byte blocks",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "basic"
+          }
+        }
+      ]
+    }
+  ]
+}

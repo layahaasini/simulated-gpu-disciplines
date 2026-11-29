@@ -1,0 +1,145 @@
+{
+  "track_name": "PyTorch: First Tensors",
+  "description": "You create your first PyTorch tensors on the CPU and on the simulated GPU, find the GPU from Python and move a tensor to it and back, predicting the GPU memory each GPU tensor takes, and hand a tensor's numbers to NumPy and back.",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "Linux and Shell on a GPU Machine"
+  ],
+  "total_chapters": 1,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "PyTorch: First Tensors",
+      "chapters": "1",
+      "description": "You create your first PyTorch tensors on the CPU and on the simulated GPU, find the GPU from Python and move a tensor to it and back, predicting the GPU memory each GPU tensor takes, and hand a tensor's numbers to NumPy and back.",
+      "focus": "First Tensors and the GPU"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        7
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "First Tensors and the GPU",
+      "phase": 1,
+      "goal": "By the end you can create a tensor from a Python list or a fill value directly on the CPU or on the simulated GPU and check both hold the same numbers, predict the bytes a tensor takes and see the GPU memory counter grow by them for the GPU tensor only, check from PyTorch that a GPU is available and print its name, count, architecture and memory size in GiB and whether a number of bytes fits in its free memory, move a tensor to the GPU and back while checking which device holds it and the memory its GPU copy takes and gives back, and hand a GPU tensor's numbers to NumPy through the CPU and back to the GPU.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Create tensors",
+        "Find the GPU",
+        "Move tensors to devices",
+        "Hand tensors to NumPy and back"
+      ],
+      "topics": [
+        "tensor",
+        "GPU tensor",
+        "torch",
+        "device",
+        "shape",
+        "torch.tensor",
+        "torch.zeros",
+        "torch.cuda",
+        "GPU memory size",
+        "free GPU memory",
+        "fit",
+        "x.to",
+        "x.device.type",
+        "del x",
+        "NumPy",
+        "array",
+        "dtype",
+        "np.array",
+        "nbytes",
+        "whole-array arithmetic",
+        "numpy",
+        "torch.from_numpy",
+        "tobytes"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Create tensors",
+          "user_description": "You will create a tensor, the table of numbers AI programs compute with, from a Python list and from a fill value, and make a tensor of zeros with the shape of a list, each directly on a device you name: the CPU or the lab's simulated GPU, which PyTorch calls cuda; then you will check that the GPU tensor holds the same numbers as the CPU one, and predict the bytes a tensor of a list takes, 4 a number, which the GPU memory counter grows by for the GPU tensor and not at all for the CPU one.",
+          "labs": [
+            {
+              "name": "Create a tensor from a Python list and from a fill value directly on a device you name, the CPU or the lab's simulated GPU (a device is the chip that holds a tensor's numbers; PyTorch names the GPU `cuda`), check the GPU tensor holds the same numbers as the CPU one, and predict the bytes a GPU tensor takes, which the GPU memory counter shows it growing by while a CPU tensor leaves it unchanged",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Find the GPU",
+          "user_description": "You will check from PyTorch that a GPU is available, print its name, count the GPUs PyTorch sees and read the architecture name of its chip (gfx950), then read the GPU's memory size, 309,220,868,096 bytes, in gibibytes (GiB, 1024 x 1024 x 1024 bytes: 287.98 GiB, the data-center GPU's 288 GiB, which is about 309 GB in the 1,000-based gigabytes), and check whether a given number of bytes fits in the free memory PyTorch reports, knowing that the simulated GPU reports the size of a real data-center GPU while the lab's simulator is given only about 2.5 GiB, so a lab never allocates large tensors to test a fit. A GPU is a second chip beside the CPU (the processor that has run all your programs so far), built to do the arithmetic of AI programs on many numbers at once; the lab's GPU is a simulated GPU, a program that stands in for a real one and runs the same PyTorch GPU calls, so results are right but nothing is timed. PyTorch calls every GPU cuda, a name kept from another maker's GPUs, so the calls are spelled torch.cuda on GPUs too.",
+          "labs": [
+            {
+              "name": "Check from PyTorch that a GPU is available, print its name, count the GPUs and read the architecture name of the chip; the lab's GPU is a simulated one, a program that stands in for a real GPU chip and answers the same PyTorch calls",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Move tensors to devices",
+          "user_description": "You will move a tensor to the GPU and back, check which device holds it, and predict the bytes the GPU copy takes, which the GPU memory counter grows by and gives back when the copy is deleted.",
+          "labs": [
+            {
+              "name": "Move a tensor to the GPU and back, check which device holds it, and predict the bytes the GPU copy takes, which the GPU memory counter grows by and gives back when the copy is deleted",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Hand tensors to NumPy and back",
+          "user_description": "You will make a NumPy array from a list and read its shape, its dtype and the bytes it takes, do arithmetic on the whole array at once with no loop, turn a GPU tensor into a NumPy array by copying it to the CPU first and see that .numpy() of a GPU tensor raises an error, turn an array back into a tensor on the simulated GPU and check that the GPU memory counter grows by its bytes in whole 512-byte blocks, and get an array's raw bytes with tobytes.",
+          "labs": [
+            {
+              "name": "Make NumPy arrays, read their shape, dtype and bytes, compute on a whole array at once, and move numbers between a GPU tensor and a NumPy array through the CPU, checking the GPU memory the tensor takes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "NumPy",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

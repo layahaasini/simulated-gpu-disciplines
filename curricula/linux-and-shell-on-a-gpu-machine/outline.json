@@ -1,0 +1,649 @@
+{
+  "track_name": "Linux and Shell on a GPU Machine",
+  "description": "You learn to work in the lab's Linux terminal on the lab machine's own GPU material: run and join commands on rocminfo reports, the simulator's kernel log and its launch records, write small shell scripts and functions that start programs on the two simulated GPUs, look at the machine, its GPUs and the simulator that plays them, tell a GPU run from a CPU run by the GPU memory counter and the launch records, log a program's GPU work, repeat commands and read JSON records in the shell, and use Python's argparse, subprocess, regular expressions, functions as values and generators, every lab running on the simulated GPU except two that read a saved device list and a saved log.",
+  "prerequisites": [
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Linux and Shell on a GPU Machine",
+      "chapters": "1-2",
+      "description": "You learn to work in the lab's Linux terminal on the lab machine's own GPU material: run and join commands on rocminfo reports, the simulator's kernel log and its launch records, write small shell scripts and functions that start programs on the two simulated GPUs, look at the machine, its GPUs and the simulator that plays them, tell a GPU run from a CPU run by the GPU memory counter and the launch records, log a program's GPU work, repeat commands and read JSON records in the shell, and use Python's argparse, subprocess, regular expressions, functions as values and generators, every lab running on the simulated GPU except two that read a saved device list and a saved log.",
+      "focus": "The Terminal and Shell Scripts, The Machine, Its GPU and a Program's Log"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "required_count": 8,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "The Terminal and Shell Scripts",
+      "phase": 1,
+      "goal": "By the end you can run commands in the lab terminal and list the lab machine's two simulated GPUs with rocminfo, join commands with pipes and filters to pull the one line or number you want out of a rocminfo report or the simulator's kernel log and count a GPU program's kernel launches, send a GPU program's output, its errors and its launch records to separate files, store a command's output, do arithmetic on it and act on the exit status of a GPU check with if, and write scripts and shell functions that take arguments, give back a status, start GPU programs on a chosen GPU and read the size of a launch from its record, repeat commands with for and while loops, print an aligned table with printf, add up a column with awk and wait for a GPU job's result file with sleep, and read a GPU program's JSON launch records with jq.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Open the lab terminal",
+        "Keep and count lines with pipes",
+        "Pick fields with cut, awk and sort",
+        "Send output to a file",
+        "Capture output and exit status",
+        "Run a script with arguments",
+        "Write shell functions",
+        "Repeat commands with loops",
+        "Read JSON launch records with jq"
+      ],
+      "topics": [
+        "Linux",
+        "lab pod",
+        "terminal",
+        "rocminfo",
+        "CPU",
+        "GPU",
+        "simulated GPU",
+        "cat",
+        "lab step",
+        "shell",
+        "pipe",
+        "filter",
+        "grep",
+        "wc",
+        "head",
+        "tail",
+        "quoting",
+        "kernel launch",
+        "kernel log",
+        "launch record",
+        "cut",
+        "awk",
+        "sort",
+        "compute unit",
+        "echo",
+        "redirection",
+        "standard output",
+        "standard error",
+        "/dev/null",
+        "rj-plugin",
+        "shell variable",
+        "command substitution",
+        "exit status",
+        "if",
+        "test `[ ]`",
+        "`if grep -q PATTERN FILE`",
+        "script",
+        "shebang",
+        "permission letters",
+        "argument",
+        "chmod",
+        "runnable file",
+        "$1",
+        "$#",
+        "exit",
+        "GPU identifier",
+        "shell function",
+        "return",
+        "for loop",
+        "seq",
+        "while read",
+        "printf",
+        "awk -F",
+        "awk END",
+        "sleep",
+        "`[ -f file ]`",
+        "&&",
+        "break",
+        "JSON lines",
+        "jq",
+        "jq filter",
+        "select",
+        "jq -r",
+        "jq -s"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Open the lab terminal",
+          "user_description": "You will open the terminal of the lab pod, the Linux machine every lab gives you, type three commands that show the folder you are in, list its files and print one file, run rocminfo and see in its report the machine's two simulated data-center GPUs, and save the four commands as steps the lab can run again.",
+          "labs": [
+            {
+              "name": "Type the three commands that show the current folder, list its files and print one file, then run rocminfo, a command that lists the processors of the machine, and see in its report the lab machine's two simulated data-center GPUs; save the four as steps that can be run again",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Keep and count lines with pipes",
+          "user_description": "You will send the output of one command into the next with a pipe and use filters, small commands that read lines and print some of them, to turn a long log into the one line or one number you want: with grep, wc, head and tail you keep, count and pick the `grid=` lines of a saved kernel log of the simulated GPU, one line per kernel launch, and print only the first and the last of them.",
+          "labs": [
+            {
+              "name": "Join commands with a pipe to keep the lines of the simulator's kernel log (its report of every kernel launch: one block per launch, each with a `grid=` line giving the size of that launch) that hold a word, count them, and print only the first and the last",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Pick fields with cut, awk and sort",
+          "user_description": "You will pull one field out of every line with cut and awk and put lines in order with sort: each processor's device type and `Compute Unit:` number out of a saved rocminfo report, sorted, each type once and the numbers largest first, a size column out of a listing of the simulator's config files, and the device types of a live rocminfo report of the lab machine.",
+          "labs": [
+            {
+              "name": "Keep one field of each line of a rocminfo report, sort the result, and read one column out of a listing of the simulator's config files padded with spaces, then do the same on a live rocminfo report",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Send output to a file",
+          "user_description": "You will save the GPU name lines of a rocminfo report to a file with >, add a second report's lines and a live GPU count with >>, save the error messages of a program that adds numbers on the two simulated GPUs and asks for GPUs the machine lacks apart from its normal output with 2>, put both in one file with 2>&1, count its error lines alone by sending its normal output to /dev/null, keep the launch records rj-plugin writes to standard error in a file apart from a GPU program's own output, counting one record per launch of its kernel, and send both streams of a GPU program run under rj-plugin's kernel log into one pipe to count its launch blocks, one block per kernel launch, the runtime's own copy launches among them.",
+          "labs": [
+            {
+              "name": "Save the GPU name lines of one rocminfo report to a file, add a second report's lines and a live GPU count to the same file, and show that > starts a file again",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Run a prepared program that does additions on the lab's two simulated GPUs and asks for GPUs the machine does not have, send its normal output and its error messages to two files, then both to one file, then count the error lines alone; then keep the launch records the simulator writes to standard error apart from a GPU program's own output and count them, and send both streams of a run under the kernel log into one pipe to count its launch blocks",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Capture output and exit status",
+          "user_description": "You will store a command's output in a shell variable with $( ) and print it inside a message, do whole-number arithmetic on it with $(( )): the numbers on the two GPUs' `Compute Unit:` lines of a rocminfo report taken together (512) and how many pages of 50 lines the report fills, rounded up, read the exit status a GPU check leaves in $?, 0 for a GPU the machine has and 3 for one it lacks, and use if to print one word when a report names a GPU model or the live GPU name matches the expected one and another word when not.",
+          "labs": [
+            {
+              "name": "Store a command's output in a variable and use it inside a message, and do whole-number arithmetic on the numbers of a rocminfo report: the GPUs' `Compute Unit:` numbers taken together, and how many pages of a given size the report fills, rounded up",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the exit status a GPU check program leaves behind, for a GPU the machine has and one it does not, and choose with if what to print about a rocminfo report and the GPU name a live program reports",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Run a script with arguments",
+          "user_description": "You will write a two-line script that asks the simulated GPU for its name, show that the shell refuses to run it (exit status 126) until you make the file runnable with chmod, and run it; then you will write a script that reads its arguments as $1 and $2, with $# for how many were given, uses them to add a count of numbers on a chosen simulated GPU, which it names by its identifier, reads from the addition's launch record that 1,000 numbers make a launch of 1,024 and 4,096 a launch of 4,096, and prints a usage line and ends with exit 2 when an argument is missing.",
+          "labs": [
+            {
+              "name": "Write a two-line script that asks the simulated GPU for its name, show that the shell will not run it until it is made runnable, and run it",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the arguments a script was started with, count them, use two of them to tell a prepared program how many numbers to add and on which simulated GPU, which it names by its identifier, read from the addition's launch record that the count changes the size of the launch, and stop with a usage line and a non-zero status when an argument is missing",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Write shell functions",
+          "user_description": "You will write shell functions, named blocks of commands, that read their arguments as $1 and $2, count the GPUs in a rocminfo report, give back a status with return, call one another and run on a live report of the lab machine; every step you fill in from here on in a terminal lab is the body of such a function. The second lab has you write one whole function yourself, name and braces included, that asks for one simulated GPU's name and identifier, and call it for both GPUs, whose identifiers tell the two same-named GPUs apart.",
+          "labs": [
+            {
+              "name": "Write the bodies of shell functions that read their own arguments, count the GPUs in a rocminfo report, give back a status with return, call each other, and apply them to a live report of the lab machine",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a whole function yourself, name and braces included, that asks a prepared program for the name and identifier of one simulated GPU, and call it for both GPUs from another function, which tells the two same-named GPUs apart",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Repeat commands with loops",
+          "user_description": "You will repeat a command with a for loop, once for each of the two simulated GPUs and once for each count of a list, read a file line by line with while read, print each count beside the launch size its GPU addition makes as an aligned table with printf, add up a column of a comma-separated file with awk, and wait for a GPU job's result file by checking for it once a second with sleep, giving up after a set number of checks.",
+          "labs": [
+            {
+              "name": "Repeat commands with for and while loops over the two simulated GPUs and over a list of counts, print an aligned table of counts and launch sizes with printf, add up a column with awk, and wait for a GPU job's result file with sleep",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_9",
+          "goal": "Read JSON launch records with jq",
+          "user_description": "You will read the launch records the simulator's instruction-mix plugin writes, one JSON object per line, with jq: print the kernel name of every record, keep only the records of one kernel with select, pull the first number out of each record's grid list and add those numbers up, then run a GPU program on the simulated GPU and read from its addition's record the launch size you predicted in linux-and-shell-on-a-gpu-machine 1.6.",
+          "labs": [
+            {
+              "name": "Read saved and live launch records of the simulated GPU with jq: every kernel name, the grid of one kernel's records, their sum, and the launch size of a live addition",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "The Machine, Its GPU and a Program's Log",
+      "phase": 1,
+      "goal": "By the end you can show the lab machine's CPU, memory, disk and GPUs and the running programs, among them the simulator that plays the GPU, read your pod's own CPU and memory limits against the node's, tell a program's GPU run from its CPU run by the GPU memory counter, whose growth you predict in 512-byte allocation blocks, and by its addition kernel's launch record, read a device file's numbers, find the device file a driver created and show the simulated GPU working without one, choose the GPUs a program sees with an exported variable and tell them apart by identifier, list the libraries a GPU program loads, count its launch blocks and make it start by putting a missing library's folder back on the library path, log a program's GPU work and read a log back in order, write a Python script that reads its options with argparse and start it from Python with subprocess, find text in a kernel log with Python regular expressions, pass functions as values, and write a generator that adds chunks of a list on the GPU only when asked.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "The Terminal and Shell Scripts"
+      },
+      "learning_outcomes": [
+        "Meet the Linux machine",
+        "Read your pod's limits",
+        "Meet the GPU",
+        "Read device files",
+        "Export shell variables",
+        "Inspect shared libraries",
+        "Write log messages",
+        "Run a script with options from Python",
+        "Find text with Python regular expressions",
+        "Pass functions as values",
+        "Write a generator"
+      ],
+      "topics": [
+        "memory",
+        "disk",
+        "byte",
+        "kB",
+        "MB and GB",
+        "KiB",
+        "MiB and GiB",
+        "operating system kernel",
+        "node",
+        "nproc",
+        "free",
+        "df",
+        "ps",
+        "simulator",
+        "cgroup",
+        "pod limit",
+        "PCI bus address",
+        "lspci",
+        "core",
+        "PyTorch",
+        "GPU memory counter",
+        "allocation block",
+        "cuda",
+        "device file",
+        "/dev",
+        "driver",
+        "character device",
+        "major and minor number",
+        "export",
+        "HIP_VISIBLE_DEVICES",
+        "process",
+        "child process",
+        "GPU index",
+        "compiled program",
+        "shared library",
+        "library path",
+        "rj",
+        "ldd",
+        "LD_LIBRARY_PATH",
+        "HIP",
+        "log message",
+        "log level",
+        "logger",
+        "handler",
+        "format string",
+        "key function",
+        "type hint",
+        "split with a limit",
+        "command-line option",
+        "argparse",
+        "choices and default",
+        "sys.argv",
+        "subprocess",
+        "subprocess.run",
+        "command list",
+        "sys.executable",
+        "CompletedProcess",
+        "capture_output and text",
+        "re",
+        "raw string",
+        "\\d and +",
+        "re.search",
+        "match group",
+        "re.findall",
+        "re.sub",
+        "Optional[int]",
+        "hexadecimal",
+        "function as a value",
+        "Callable",
+        "lambda",
+        "closure",
+        "functools.partial",
+        "*args",
+        "**kwargs",
+        "generator function",
+        "yield",
+        "generator",
+        "next",
+        "Iterator[int]",
+        "lazy"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Meet the Linux machine",
+          "user_description": "You will run one command each to show the CPU, the memory and the disk of the machine your lab runs on, which engineers call a node, read from a rocminfo report its two GPUs and the largest number on its `Compute Unit:` lines (256) against the CPU's cores, and show that the operating system kernel shares the machine among the programs that are running by counting those programs, finding the one that holds the most memory, simulator, the program that plays the simulated GPU, and reading how much memory a named one holds.",
+          "labs": [
+            {
+              "name": "Print how many CPU cores, how much memory and how much disk space the lab machine has, one command for each, then read from a rocminfo report how many GPUs it has and how many compute units the largest has, and set them beside the CPU's cores",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "rocminfo",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show that the operating system kernel is sharing the machine by counting the programs running now, finding that the one holding the most memory is simulator, the program that plays the simulated GPU, and reading how much memory a named program holds",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Read your pod's limits",
+          "user_description": "You will read the limits of your own pod from its cgroup files (2 CPUs from `cpu.max`, 3 GiB from `memory.max`) and show that nproc and free report the node's 8 CPUs and about 30 GiB instead, and that the bus address rocminfo gives the first GPU (BDFID 768, which a supplied helper turns into lspci's form 03:00.0) is, in lspci, the node's NVMe disk controller, because the simulated GPUs are not PCI devices, so a check of a job's resources is run from inside the same pod that runs the job.",
+          "labs": [
+            {
+              "name": "Read the pod's own CPU and memory limits from its cgroup files, set them beside what nproc and free report for the node, and show that the PCI bus address rocminfo gives the first simulated GPU belongs, in lspci, to a node device that is not a GPU",
+              "tools": [
+                "Bash",
+                "rocminfo",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Meet the GPU",
+          "user_description": "You will run one prepared Python program that adds two lists of 1,000 numbers on the CPU and then on the lab's simulated GPU, a stand-in for a chip whose many small cores do the arithmetic of AI programs side by side; you will predict that the GPU result takes 4,096 bytes of GPU memory, 4 bytes a number rounded up to whole 512-byte allocation blocks, read from the GPU memory counter that it grew by exactly that on the GPU and by 0 on the CPU, and count in the simulator's launch records one addition kernel for the GPU run, also when it adds 65,536 numbers, and none for the CPU run.",
+          "labs": [
+            {
+              "name": "Run one prepared Python program that adds two lists of 1,000 numbers on the CPU and then on the simulated GPU, predict how many bytes the GPU memory counter grows by for the result, read the counter's growth from each run, and count in the simulator's launch records the addition kernel the GPU run launched and the CPU run did not",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Read device files",
+          "user_description": "You will list the device files under /dev with ls, count the character devices among them, read a device file's two numbers, tell a character device from a missing path, show that the lab's simulated GPU runs an addition that leaves its launch record although /dev holds no /dev/kfd, and find the device file a named driver created by matching the driver's number in a saved copy of the list a real GPU server keeps in /proc/devices with the numbers ls shows; a driver is the part of the operating system kernel that talks to one device.",
+          "labs": [
+            {
+              "name": "List the device files under /dev, tell character devices from ordinary files, and show that the lab's simulated GPU runs an addition, which leaves its launch record, although /dev holds no GPU device file",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the device file a named driver created by matching the driver's number in a list in the form of /proc/devices with the numbers ls shows under /dev",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Export shell variables",
+          "user_description": "You will set HIP_VISIBLE_DEVICES, the variable that chooses which GPUs a program may use, with and without export in the shell and see from the GPU count and the first GPU's identifier a program reports (2 and ...3031, then 1 and ...3032) that only the exported one reaches it, then start a prepared GPU job whose start script forgot the export, so that it runs on the wrong simulated GPU, told by the identifier of the GPU that holds its result, with its setting written in front of that one command so that it runs on the GPU it was meant for.",
+          "labs": [
+            {
+              "name": "Set the variable that chooses which GPUs a program may use, HIP_VISIBLE_DEVICES, with and without export, and show from the GPU count and the identifier of the first GPU a program started from the terminal reports that only the exported one reaches it",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find why a prepared start script's GPU job runs on the wrong simulated GPU, told by the identifier of the GPU that holds its result, and start the job so that it sees its setting, for that one command only",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Inspect shared libraries",
+          "user_description": "You will count the shared libraries a compiled GPU program loads and print the paths of the two that reach the GPU, libamdhip64 and libhsa-runtime64 (a compiled program is one already turned into machine instructions, unlike a Python script), start it on the simulated GPU with rj and count its launch blocks in the kernel log, one more for a version that launches its kernel twice, find the library a plain program and the GPU program cannot load when the library path is emptied, and make each start by putting the folders that hold their libraries back on the library path.",
+          "labs": [
+            {
+              "name": "List the shared libraries a prepared GPU program loads, find the two libraries that reach the GPU among them, set them against a plain program's list, start the GPU program on the simulated GPU with rj, the lab's command that starts a compiled GPU program there, and count its launch blocks in the kernel log",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the shared library a compiled program cannot load when the library path is emptied, for a plain program and for a GPU program, and make each start by putting the folders that hold its libraries back on the library path; the GPU program then runs on the simulated GPU",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_7",
+          "goal": "Write log messages",
+          "user_description": "You will add log messages at the info, warning and error levels to a three-stage program, writing them to a file, have its last stage sum the good rows on the simulated GPU through a supplied function and log which GPU did the work and how many bytes the GPU memory counter grew by, and read a log file back to put its messages in time order and find what ran just before the first error.",
+          "labs": [
+            {
+              "name": "Add log messages at the right levels to a prepared program whose third stage sums the good rows on the simulated GPU through a supplied function, and log which GPU did that work and how many bytes the GPU memory counter grew by for it",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read a log file back to tell the order in which things happened and what ran just before a failure",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_8",
+          "goal": "Run a script with options from Python",
+          "user_description": "You will write a Python script that reads its options with argparse, a required count of numbers and a device that defaults to the simulated GPU, adds that many numbers on the device through a supplied function and prints the sum, show that a missing or wrong option makes it print a usage message and end with exit status 2, then start the script from a second Python function with subprocess.run, read the exit status, the output and the error text from the result, and raise an error carrying the last error line when the run failed.",
+          "labs": [
+            {
+              "name": "Write a script that reads a count and a device with argparse and adds that many numbers on the simulated GPU through a supplied function, then start it from Python with subprocess.run and read its exit status, output and error text",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_9",
+          "goal": "Find text with Python regular expressions",
+          "user_description": "You will write regular expressions in Python with the re module: find the first whole number in a line, read a kernel-log line's grid and workgroup sizes as the two groups of one pattern, list the grid of every launch in a saved kernel log of the simulated GPU, replace every entry address with a fixed word so that two logs can be compared, and pull the launches out of a live kernel log of a GPU program, checking their count against a count of the same log's grid= lines.",
+          "labs": [
+            {
+              "name": "Use Python regular expressions to pull numbers and launch sizes out of saved and live kernel logs of the simulated GPU and to hide the addresses that differ between runs",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_10",
+          "goal": "Pass functions as values",
+          "user_description": "You will pass a function to another function and call it there, write a one-line lambda, sort run records by one of their fields with a key function, return from a function a new function that remembers a value (a closure), fix one argument of a supplied GPU sum with functools.partial, and write a function that takes any number of values with *values and named options with **options, reading each function type hint written with Callable.",
+          "labs": [
+            {
+              "name": "Pass, return and partly fill functions, sort run records with a lambda key, and run a supplied GPU sum through a function made with functools.partial and through one that takes any number of values",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_11",
+          "goal": "Write a generator",
+          "user_description": "You will write generator functions with yield that hand out numbers and chunks of a list one at a time, write one that adds each chunk on the simulated GPU only when the loop asks for its total, and show from a supplied counter of GPU sums that calling the generator function adds nothing, that each next() adds exactly one chunk, and that a loop that stops at the first total over a limit leaves the remaining chunks unadded.",
+          "labs": [
+            {
+              "name": "Write generators that hand out numbers and chunks one at a time and one that sums each chunk on the simulated GPU only when its total is asked for, and show from a counter of GPU sums that nothing runs until a value is pulled",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        }
+      ]
+    }
+  ]
+}

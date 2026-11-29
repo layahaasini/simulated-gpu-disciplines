@@ -1,0 +1,313 @@
+{
+  "track_name": "Developer Tools",
+  "description": "Three separate toolkits that a path takes as it needs them, each practised on GPU work: sharing a small GPU project with Git and seeing a branch change what runs on the simulated GPU, pausing and searching PyTorch and GPU-kernel code whose tensors, memory and launches live on the simulated GPU, and starting GPU programs as second processes whose launch records and exit codes you read.",
+  "prerequisites": [
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders",
+    "PyTorch: First Tensors"
+  ],
+  "total_chapters": 3,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Developer Tools",
+      "chapters": "1-3",
+      "description": "Three separate toolkits that a path takes as it needs them, each practised on GPU work: sharing a small GPU project with Git and seeing a branch change what runs on the simulated GPU, pausing and searching PyTorch and GPU-kernel code whose tensors, memory and launches live on the simulated GPU, and starting GPU programs as second processes whose launch records and exit codes you read.",
+      "focus": "Clone, Branch and Push With Git, Debugging and Searching Code, Subprocesses and Background Processes"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        1,
+        2,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "required_count": 7,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Clone, Branch and Push With Git",
+      "phase": 1,
+      "goal": "By the end you can copy a small GPU project's Git repository to your lab machine, list its folders and run its program on the simulated GPU, counting its addition's launch record, fix a setting on a new branch so that the program's result is held on the GPU while main still runs on the CPU, show what a branch holds that main does not and that its larger setting makes the GPU's addition run as more workgroups, and record the lab's GPUs with their identifiers on a branch, push it to a remote and read the report there.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Clone a public repository",
+        "Work on a branch",
+        "Push a branch"
+      ],
+      "topics": [
+        "clone",
+        "remote",
+        "Git branch",
+        "push"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Clone a public repository",
+          "user_description": "You will copy a Git repository (a project folder whose history Git keeps) of a small GPU project from the lab's practice remote, which stands in for a public hosting site, to your lab machine, list its folders, print the address your copy calls origin, run the cloned program to show it adds two tensors on the simulated GPU, and count its addition's launch record in the simulator's report, one per addition (1, and 2 for a version that adds twice).",
+          "labs": [
+            {
+              "name": "Clone a small GPU project from the lab's practice remote, list its top-level folders, print the address the copy calls origin, run the cloned program on the simulated GPU to show the copy works, and count its addition's launch record in the simulator's report",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Work on a branch",
+          "user_description": "You will fix a GPU program's device setting on a new branch, commit it, show that the main branch still holds the old line and, from the GPU memory counter, that the program run from main works on the CPU (0 bytes) while run from the branch its result is held on the simulated GPU; then you will show what a branch holds that main does not: how many commits it is ahead, which files differ, a file's first line on each branch, and, from the simulator's instruction-mix report of each branch's run, that the branch's larger tensor makes the GPU's addition run as more workgroups (1 for 1,024 elements, 64 for 65,536).",
+          "labs": [
+            {
+              "name": "Fix a GPU program's setting on a new branch and commit it, leaving the main branch untouched, and run the program from each branch to see from the GPU memory counter that main still works on the CPU while the branch's result is held on the simulated GPU",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show what a branch holds that main does not, that switching branches changes the files on disk, and that the branch's larger setting changes how the GPU runs the work: how many workgroups the simulator's report shows for the program's addition",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Push a branch",
+          "user_description": "You will run a program that lists the GPUs the lab machine shows PyTorch with their names and identifiers, commit its report on a branch, push the branch to a remote the lab provides, list the remote's branches to see it there and print the report as the remote holds it.",
+          "labs": [
+            {
+              "name": "Record the lab machine's GPUs, their names and identifiers, from a program run on a branch, push that branch to the lab's practice remote, see it in the remote's branch list and read the GPU report as the remote holds it",
+              "tools": [
+                "Bash",
+                "Git",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Debugging and Searching Code",
+      "phase": 1,
+      "goal": "By the end you can pause a PyTorch program whose tensors live on the simulated GPU at a chosen line with a debugger and print a value, its device and the GPU memory counter, step through a function watching a GPU value and the counter change, find and repair the line where a GPU script's value first goes wrong and check a repaired GPU computation against the CPU and in its launch record, use a search tool to find every use of a name in a folder of GPU sources (and match a kernel's launch lines to its launch records), narrow the search to the definition and run it to see from the counter whether its result went to the GPU, and find the file in installed PyTorch that defines a class and use it to place a tensor on the second simulated GPU, confirmed by its identifier.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Pause a Python program",
+        "Inspect variables",
+        "Debug a small script",
+        "Find code by search",
+        "Search installed source"
+      ],
+      "topics": [
+        "debugger",
+        "breakpoint",
+        "step",
+        "search tool",
+        "installed package",
+        "source file"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Pause a Python program",
+          "user_description": "You will stop a PyTorch program whose running total is a tensor on the simulated GPU at a chosen line with a debugger and print the total and the device that holds it (cuda:0), stop it at a function and print the line number the debugger reports, and read the GPU memory counter at a line: 0 before any GPU tensor exists, more where tensors are alive on the GPU.",
+          "labs": [
+            {
+              "name": "Stop a prepared PyTorch program whose running total lives on the simulated GPU at a chosen line with the debugger, print the total there and which device holds it, stop at a function to read the line number, and read the GPU memory counter at a line to see the GPU tensors alive there",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "pdb",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Inspect variables",
+          "user_description": "You will step through a function that compares values held on the simulated GPU four lines, one at a time, record the value of one variable after each step, print the line the debugger has reached, read which device holds that variable, and read the GPU memory counter after each step.",
+          "labs": [
+            {
+              "name": "Step through a prepared function that compares values held on the simulated GPU one line at a time, record how the best value changes, read which device holds it, and read the GPU memory counter after each step",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "pdb",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Debug a small script",
+          "user_description": "You will find a wrong result in a short script that averages values on the simulated GPU by pausing it at chosen lines and printing a variable there, write down that line's number, and repair the fault in a second script that totals an invoice on the GPU, checking the GPU result against a CPU reference and reading from the launch record of the line products that they ran as one 32-bit float multiply.",
+          "labs": [
+            {
+              "name": "Find the line of a prepared script that averages values on the simulated GPU at which a value first goes wrong, by pausing the script there",
+              "tools": [
+                "Bash",
+                "pdb",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Repair a different short script, now computing an invoice on the simulated GPU, once the debugger has shown where its value goes wrong, check the GPU result against a CPU reference, and read from the launch record of the GPU products that they ran as one 32-bit float multiply",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pdb",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Find code by search",
+          "user_description": "You will find every file and count every line that uses a GPU kernel's name in a folder of GPU program sources with a search tool and show that the simulator's instruction-mix report of the program holds one launch record for each launch line the search found; then you will narrow a search of a PyTorch project to whole-word matches, to the line that defines a function, and away from one folder, and run the function found to see from the GPU memory counter whether its result went to the GPU (4,096 bytes for 1,024 numbers) or stayed on the CPU (0).",
+          "labs": [
+            {
+              "name": "Find every place a GPU kernel's name is used in a folder of GPU program sources with a search tool, then run the program that launches it on the simulated GPU and show the report holds one record for each launch line the search found",
+              "tools": [
+                "Bash",
+                "HIP",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Narrow a search of a PyTorch GPU project to whole-word matches, to the definition only, and away from one folder, then run the function the search found and see from the GPU memory counter whether its result went to the GPU",
+              "tools": [
+                "Bash",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Search installed source",
+          "user_description": "You will find the file that defines a named class in installed PyTorch and in a second installed package, and the number of the line where the class starts, then use the PyTorch class you found, torch.cuda.device, to make a tensor land on the second simulated GPU (cuda:1), confirmed by that GPU's identifier.",
+          "labs": [
+            {
+              "name": "Find the file that defines a named class in installed PyTorch and in another installed package, the line it starts on, and use the PyTorch class found to put a tensor on the second simulated GPU, confirmed by that GPU's identifier",
+              "tools": [
+                "Bash",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Subprocesses and Background Processes",
+      "phase": 1,
+      "goal": "By the end you can run a GPU program as a separate program with a time limit and read its output, its exit code and the launch records on its own standard error, tell a GPU program that failed, and the last line of its error output, from one that ran past its limit, and start a GPU worker that keeps running beside yours, check it is alive by its process id, stop it, and show that the next GPU program runs.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Run code in a subprocess",
+        "Start a second process"
+      ],
+      "topics": [
+        "subprocess",
+        "exit code",
+        "TimeoutExpired",
+        "process id",
+        "signal",
+        "subprocess.Popen"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Run code in a subprocess",
+          "user_description": "You will run a GPU program as a separate program with a time limit and read its output and its exit code, count the launch record of its addition on the child's own standard error when it runs under the instruction-mix plugin (1 on the GPU, 0 for a CPU version), then tell a GPU program that failed, and read the last line of its error output (`No CUDA GPUs are available` when every GPU is hidden from it), from one that ran past its time limit while still adding on the GPU.",
+          "labs": [
+            {
+              "name": "Run a GPU program as a separate program with a time limit, read its output and exit code, and count its addition's launch record on the child's own standard error when it runs under the instruction-mix plugin",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Tell a GPU program that failed, reading the last line of its error output, from one that ran past its time limit while still running GPU work",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Start a second process",
+          "user_description": "You will start a worker that keeps adding on the simulated GPU beside your program, check it is alive by its process id, stop it so that it reports how many additions it made, and show that a GPU program started afterwards runs and exits 0, nothing of the worker left.",
+          "labs": [
+            {
+              "name": "Start a GPU worker that keeps running beside your program, check it is alive by its process id, stop it, and show that a GPU program started afterwards runs and exits 0, with nothing of the worker left",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

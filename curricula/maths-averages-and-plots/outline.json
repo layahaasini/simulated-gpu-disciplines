@@ -1,0 +1,213 @@
+{
+  "track_name": "Maths: Averages and Plots",
+  "description": "You learn to combine probabilities over steps, to average over many trials, to measure how much repeated runs differ, and to plot and compare curves, doing each also for up to a million cases on the simulated GPU and reading what the work became there: the GPU memory it took and the kernels it launched (a foundation course, not maths credit).",
+  "prerequisites": [
+    "Maths: Change and Chance",
+    "Maths: Bits and Matrices",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 1,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Maths: Averages and Plots",
+      "chapters": "1",
+      "description": "You learn to combine probabilities over steps, to average over many trials, to measure how much repeated runs differ, and to plot and compare curves, doing each also for up to a million cases on the simulated GPU and reading what the work became there: the GPU memory it took and the kernels it launched (a foundation course, not maths credit).",
+      "focus": "Sequence Probability, Averages, Spread and Plots"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        6
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Sequence Probability, Averages, Spread and Plots",
+      "phase": 1,
+      "goal": "By the end you can find the probability of a sequence of steps by multiplying step probabilities, also for a million sequences on the simulated GPU, predicting the bytes the step table and the scores take, and say which of two sentences a table of next-word probabilities makes more likely, scoring 65,536 sentences on the GPU in two kernels, a look-up and a product; compute an expected value and check it against the average of many samples, averaging a million samples on the GPU in one mean reduction; compute the variance and standard deviation of several runs, also for a million groups on the GPU, comparing the launches of the step-by-step way with PyTorch's one-launch variance; and draw one or two curves as a labelled line plot saved to a file, plotting the workgroups of your GPU adds against their size and reporting where two curves, among them a float32 GPU running total made by a scan kernel and the exact one, first differ by more than a set amount; and put a 95% confidence interval around the mean of a few runs with the sample standard deviation, the standard error and a t value, and count on a million simulated experiments on the GPU how often it holds the true mean.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Multiply step probabilities",
+        "Average over many trials",
+        "Measure run-to-run spread",
+        "Plot a curve",
+        "Compare two curves",
+        "Put an interval around a mean"
+      ],
+      "topics": [
+        "conditional probability",
+        "sequence probability",
+        "expected value",
+        "sample average",
+        "variance",
+        "standard deviation",
+        "line plot",
+        "axis",
+        "matplotlib",
+        "figure and axes",
+        "legend",
+        "running total",
+        "scan kernel",
+        "sample standard deviation",
+        "standard error",
+        "confidence interval",
+        "degrees of freedom",
+        "t value"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Multiply step probabilities",
+          "user_description": "You will find the probability of two steps in a row by multiplying the first step's probability by the second step's probability given the first, then do the same for a longer sequence and for 1,048,576 sequences of 6 steps at once on the simulated GPU, predicting the bytes of GPU memory the step table and the scores take and reading from the memory counter that your scoring keeps one number per sequence; this is how a language model scores a sentence, and you will use it to say which of two sentences a table of next-word probabilities makes more likely, then score 65,536 sentences with the table as a GPU matrix and read from the launch records that the scoring is two kernels, a look-up and a product.",
+          "labs": [
+            {
+              "name": "Multiply step probabilities to get the probability of a sequence, then score 1,048,576 sequences of 6 steps at once on the simulated GPU, predict the GPU memory the step table and the scores take, and read from the memory counter that your scoring keeps one number per sequence, not one per step",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Score a sentence from a table of next-word probabilities, as a language model does, then score 65,536 sentences at once with the table as a matrix on the simulated GPU and read from the launch records of your scoring that it is two kernels: one that looks up every step's probability and one that multiplies each sentence's steps",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Average over many trials",
+          "user_description": "You will compute an expected value, the average of the outcomes weighted by their probabilities, check that the average of many samples comes close to it, then average 1,048,576 sampled outcomes on the simulated GPU with the tensor's own mean and read from the launch records that the average is one mean reduction, with the division by the count inside it rather than a launch of its own.",
+          "labs": [
+            {
+              "name": "Compute an expected value and check that the average of many samples comes close to it, then average 1,048,576 sampled outcomes on the simulated GPU with the tensor's own mean and read from the launch records of your run that the average is one mean reduction: the division by the count happens inside it, not as a launch of its own",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Measure run-to-run spread",
+          "user_description": "You will compute variance, the average squared distance from the average (dividing by the number of values), and its square root, the standard deviation, for the results of several runs, then the variances of 1,048,576 groups of five runs on the simulated GPU step by step, and compare the launch records of your step-by-step way with PyTorch's own variance, which takes one launch.",
+          "labs": [
+            {
+              "name": "Compute the variance and standard deviation of the results of several runs, then compute the variances of 1,048,576 groups of five runs at once on the simulated GPU step by step and compare the launch records of your step-by-step way with those of PyTorch's own variance, which computes the whole spread in one launch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Plot a curve",
+          "user_description": "You will draw a list of numbers as a line plot with labelled axes and save it to a file, then add arrays of 1,024 up to 1,048,576 numbers on the simulated GPU and plot how many workgroups the launch of each of your adds became, read from its launch record.",
+          "labs": [
+            {
+              "name": "Draw a list of numbers as a line plot with labelled axes and save it, then add arrays of 1,024 up to 1,048,576 numbers on the simulated GPU and plot how many workgroups the launch of each of your adds became, read from its launch record",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Matplotlib",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Compare two curves",
+          "user_description": "You will draw two curves on one plot with a legend and report the first position where they differ by more than a set amount in either direction, also for a float32 running total of 1,048,576 copies of 0.1 computed on the simulated GPU against the exact total, and read from the launch records of your run that the GPU made the running total with a scan kernel, not with separate adds.",
+          "labs": [
+            {
+              "name": "Draw two curves on one plot with a legend and find where they start to differ, then compare a float32 running total of 1,048,576 copies of 0.1 computed on the simulated GPU with the exact total, find where the GPU curve first drifts more than a set amount, and read from the launch records of your run that the GPU made the running total with a scan kernel, not with a million separate adds",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Matplotlib",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Put an interval around a mean",
+          "user_description": "You will compute the sample standard deviation of a few runs' results, dividing by n \u2212 1 instead of n, and see it is larger than the spread of 1.3, divide it by the square root of n to get the standard error of their mean, and build the 95% confidence interval, the mean plus and minus a t value from a supplied table times the standard error; then draw 1,048,576 experiments of 3 runs each from a known distribution at once on the simulated GPU and count how often the interval holds the true mean with the t value (about 95 in 100) and with 1.96 in its place (about 81 in 100), which is why a few runs need the t value.",
+          "labs": [
+            {
+              "name": "Compute the sample standard deviation, the standard error and the 95% confidence interval of a few runs' results, then draw 1,048,576 experiments of 3 runs at once on the simulated GPU and count how often the interval holds the true mean with the t value and with 1.96 in its place",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

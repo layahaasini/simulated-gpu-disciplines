@@ -1,0 +1,691 @@
+{
+  "track_name": "LLM Basics",
+  "description": "You learn what a language model reads and writes, what is in its files and how it produces text one token at a time, running a tiny model on the simulated GPU, predicting and checking with the GPU memory counter the memory its IDs and weights take, and counting from the simulator's launch records the kernels a forward pass and a pick launch, with chat templates, weight memory and stop conditions for the paths that go on to serve or fine-tune a model, and a comparison of tokenizer kinds for the inference path; every lab runs on the simulated GPU except the CPU-only tokenizer comparison, which says why.",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "Linux and Shell on a GPU Machine",
+    "Maths: Bits and Matrices",
+    "PyTorch: Computing With Tensors",
+    "PyTorch: First Tensors",
+    "PyTorch: Shapes",
+    "Maths: Change and Chance"
+  ],
+  "total_chapters": 4,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "LLM Basics",
+      "chapters": "1-4",
+      "description": "You learn what a language model reads and writes, what is in its files and how it produces text one token at a time, running a tiny model on the simulated GPU, predicting and checking with the GPU memory counter the memory its IDs and weights take, and counting from the simulator's launch records the kernels a forward pass and a pick launch, with chat templates, weight memory and stop conditions for the paths that go on to serve or fine-tune a model, and a comparison of tokenizer kinds for the inference path; every lab runs on the simulated GPU except the CPU-only tokenizer comparison, which says why.",
+      "focus": "Tokens, Model Files and the Generation Loop, Chat Templates, Weight Memory and Stop Conditions, Tokenizer Kinds, How an LLM Runs and Trains"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        3,
+        7,
+        9,
+        10
+      ],
+      "required_count": 4,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Tokens, Model Files and the Generation Loop",
+      "phase": 1,
+      "goal": "By the end you can make a prompt grow one piece at a time with a stand-in and with a tiny model whose weights sit on the simulated GPU, split text into tokens and turn tokens into IDs and back, put token IDs on the GPU as a tensor or a padded batch and predict the GPU memory they take in 512-byte blocks, read a model's layer count, hidden size and vocabulary size from its config and check them against its token embedding on the GPU, list the weight tensors in its file and check the GPU memory they take, read the scores the model on the GPU gives every possible next token, match them with the CPU's and count the kernel launches of a forward pass, pick the top-scoring token from a list and on the GPU, and generate a reply in a loop on the GPU while predicting the forward passes and the tokens they process.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Meet an LLM",
+        "Split text into tokens",
+        "Encode and decode IDs",
+        "Read a model config",
+        "List weight tensors",
+        "Read next-token logits",
+        "Pick the top token",
+        "Loop for n tokens"
+      ],
+      "topics": [
+        "large language model",
+        "model",
+        "inference",
+        "weight",
+        "token",
+        "tokenizer",
+        "byte-pair encoding",
+        "vocabulary",
+        "special token",
+        "padding",
+        "GPU memory counter",
+        "token ID",
+        "encode",
+        "decode",
+        "bit",
+        "multi-byte character",
+        "layer",
+        "hidden size",
+        "config file",
+        "token embedding",
+        "max_position_embeddings",
+        "safetensors file",
+        "header",
+        "logit",
+        "forward pass",
+        "next-token prediction",
+        "kernel launch",
+        "zip",
+        "greedy decoding",
+        "generation loop",
+        "autoregressive",
+        "cache"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Meet an LLM",
+          "user_description": "You will call a provided next-piece function again and again on a prompt and print the text growing one piece at a time, first with a piece table that stands in for a model and then with a tiny real model whose weights sit on the lab's simulated GPU, and read from PyTorch the name of the device that holds those weights; this is what a large language model does at inference: text in, next piece of text out.",
+          "labs": [
+            {
+              "name": "Call a supplied next-piece function again and again and show a prompt growing one piece of text at a time, first with a piece table that stands in for a model, then with a real tiny model whose weights sit on the lab's GPU, and read from PyTorch the name of the device that holds those weights",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Split text into tokens",
+          "user_description": "You will split a sentence into tokens with a supplied tokenizer, a byte-level byte-pair encoding (BPE) tokenizer that starts from the 256 byte values and merges frequent pairs into longer pieces (the kind GPT-2, Llama 3 and Qwen3 ship), print each piece and see that the number of tokens is not the number of characters or words, hand sentences to the simulated GPU the way a model receives them, as their token IDs in a GPU tensor, predict the GPU memory those IDs take (8 bytes each, rounded up to whole 512-byte allocation blocks) and check it with the GPU memory counter, and put three sentences on the GPU as one batch with every row padded to the longest, whose width sets the memory the batch takes.",
+          "labs": [
+            {
+              "name": "Split a sentence into tokens with a tokenizer, print each piece, hand the sentence to the lab's GPU the way a model receives it, as its token IDs in a GPU tensor (a list of whole numbers held in the GPU's memory, one per token), and predict the GPU memory those IDs take, checked with the GPU memory counter (torch.cuda.memory_allocated(), read by the supplied gpu_mem.growth)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict, then check, which of three sentences splits into the most tokens, see a made-up word split into several pieces, and put the three sentences on the GPU as one batch: a GPU tensor with one row of token IDs per sentence, every row padded to the length of the longest, so the sentence with the most tokens sets the GPU memory the whole batch takes, read with the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Encode and decode IDs",
+          "user_description": "You will turn text into a list of token IDs and turn those IDs back into the same text, find the text whose IDs decode differently one at a time than all together, copy a GPU tensor of IDs back to the CPU as plain whole numbers, check on the simulated GPU that every ID of a GPU tensor is a valid vocabulary entry, and see with the GPU memory counter that IDs stored as 64-bit whole numbers take 8 bytes each and as 32-bit numbers half that.",
+          "labs": [
+            {
+              "name": "Turn text into token IDs and the IDs back into the same text, and check on the lab's GPU, as an engine does before a model runs, that every ID of a GPU tensor is a valid row of the vocabulary (0 or more and below its size), where each ID is held as a 64-bit whole number: 8 bytes of GPU memory per ID",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Decode IDs one at a time and all together, and find the text for which the two do not agree; the IDs come back from the lab's GPU as a GPU tensor, the way a model's output arrives, and you first copy them to the CPU as plain whole numbers; then store the same IDs on the GPU as 32-bit whole numbers and see them take half the GPU memory of the 64-bit ones",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Read a model config",
+          "user_description": "You will open a model's config file and report its layer count, hidden size and vocabulary size, where a layer is one of the model's repeated stages, and check the vocabulary and hidden sizes against the shape of the model's token embedding on the simulated GPU and against the GPU memory counter's growth as it was placed there (rows x columns x 4 bytes).",
+          "labs": [
+            {
+              "name": "Open a model's config file and report its layer count, hidden size and vocabulary size, then check two of them against the model's token embedding on the lab's GPU: the table of hidden-size numbers per token that the model's first step reads, which has one row per vocabulary entry and one column per hidden number, and whose GPU memory is rows x columns x 4 bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "List weight tensors",
+          "user_description": "You will list the name, shape and dtype of every weight tensor stored in a model file, reading them from the file's header with a supplied reader as plain Python strings and lists, find the largest tensor and count the tensors of each dtype, move the tensors to the simulated GPU and check each arrives with the header's shape and dtype and that together they grow the GPU memory counter by exactly the header's bytes, and predict the GPU memory single tensors take, checking each prediction with the counter.",
+          "labs": [
+            {
+              "name": "List the name, shape and dtype of every weight tensor in a model file, then put every tensor on the lab's GPU, check that each arrives with the shape and dtype the header promised, and see the GPU memory counter grow by exactly the bytes the header describes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "safetensors",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the largest weight tensor and count the tensors of each dtype, then predict how many bytes of GPU memory single tensors take (their number of numbers times the bytes per number of their dtype) and check each prediction against the GPU memory counter as the tensor is moved to the lab's GPU",
+              "tools": [
+                "Python",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Read next-token logits",
+          "user_description": "You will run a tiny model on a prompt on the simulated GPU with a provided function, read the score it returns, as a Python list, for every possible next token and for chosen tokens as the prompt changes, show that the GPU and the CPU give the same scores within 1e-4, and count from the simulator's launch records the kernel launches of one forward pass: the same number for prompts of 5 and of 11 tokens, and one pass's worth when three scores are read from one pass.",
+          "labs": [
+            {
+              "name": "Run the tiny model on a prompt on the lab's GPU and read the score it gives every possible next token, show the CPU gives the same scores up to rounding, and count the kernel launches one forward pass makes: a kernel launch starts one small program (a kernel) on the GPU, and the simulator's instruction-mix report writes one launch record per launch (said again for paths that met them in linux-and-shell-on-a-gpu-machine 1.2)",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Read the scores the tiny model on the lab's GPU gives chosen tokens, see them change when the prompt changes, and see in the launch records that reading three scores from one forward pass costs one pass's kernel launches, not three",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Pick the top token",
+          "user_description": "You will pick the token with the highest logit from a Python list and, on the simulated GPU, from a GPU tensor of scores, see in the launch records that the GPU pick is one kernel launch, append the pick to the prompt, and find the score list on which a faulty picker goes wrong before using your own picker on the GPU model's scores, a pick made on the CPU that launches nothing on the GPU.",
+          "labs": [
+            {
+              "name": "Pick the token with the highest logit, once from a Python list and once on the lab's GPU from a GPU tensor of scores, see in the launch records that the GPU pick is one kernel launch (a reduction named after ArgMaxOps) with one number coming back to the CPU, and append the pick to the prompt's IDs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the score list on which a supplied faulty picker goes wrong, then write a picker that returns the highest-scoring token, use it on the scores of the tiny model running on the lab's GPU, and see in the launch records that this pick, made on the CPU over the copied list, launches no GPU kernel of its own",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Loop for n tokens",
+          "user_description": "You will repeat the pick-and-append step in a loop for a fixed number of tokens to generate a reply with the tiny model on the simulated GPU, check that a short reply is the start of a longer one, see in the launch records that n tokens cost n passes' kernel launches, and predict the forward passes a reply takes and the tokens those passes process, seeing every pass launch the same kernels while the size of its launches grows with the text.",
+          "labs": [
+            {
+              "name": "Repeat pick-and-append for a fixed number of tokens to generate a reply with the tiny model on the lab's GPU, and count in the launch records what a reply costs: each step is one forward pass of 91 kernel launches, so n tokens take n passes' launches",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Change the token count, check that the short reply is the start of the long one, and predict the work a reply costs the GPU without a cache: the forward passes, and the tokens those passes process, since every pass reads the whole text again; then see in the launch records that every pass launches the same 91 kernels while the size of those launches grows with the text",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Chat Templates, Weight Memory and Stop Conditions",
+      "phase": 1,
+      "goal": "By the end you can turn a list of chat messages into one prompt string with a chat template, put its IDs on the simulated GPU and count a special token there, compute the bytes and gigabytes a model's weights need, check the total against the model file, see small tensors take whole blocks of GPU memory and check a 16-bit prediction on a bfloat16 copy on the GPU, load the tokenizer stored with a model and look up the token embedding rows of a prompt's IDs on the GPU, and end generation on an end-of-sequence token, a stop string or a token limit with every token picked on the GPU, reporting which condition ended it and counting the picks in the launch records.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Tokens, Model Files and the Generation Loop"
+      },
+      "learning_outcomes": [
+        "Apply a chat template",
+        "Estimate weight memory",
+        "Load a tokenizer",
+        "Set stop conditions"
+      ],
+      "topics": [
+        "prompt",
+        "chat template",
+        "role",
+        "beginning-of-sequence",
+        "Harmony format",
+        "parameter count",
+        "float32",
+        "float16",
+        "bfloat16",
+        "tokenizer file",
+        "AutoTokenizer.from_pretrained",
+        "os module",
+        "end-of-sequence token",
+        "stop string",
+        "token limit"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Apply a chat template",
+          "user_description": "You will turn a list of chat messages into one prompt string using a chat template, put the prompt's token IDs on the simulated GPU as one GPU tensor and see with the GPU memory counter that the template's markers make it take more memory than the messages' own IDs, add a system message, find the special tokens the template put in, and count one special token on the GPU, which the launch records show as a comparison and one sum; the reading shows a second template format, the Harmony format of OpenAI's gpt-oss models (roles plus channels that keep the model's analysis apart from its final answer), and why a prompt whose template already starts with a beginning-of-sequence token must be encoded without the tokenizer adding another, which you check by counting the leading start tokens of a planted doubled prompt.",
+          "labs": [
+            {
+              "name": "Turn a list of chat messages into one prompt string with a tokenizer's chat template, and give the prompt to the lab's GPU as the model would get it: its token IDs in one GPU tensor, which the template made longer than the messages' own text, here by enough to take a second 512-byte block of GPU memory",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Add a system message and find the special tokens the template put into the prompt, then count one special token on the lab's GPU, the way an engine looks for a marker in a GPU tensor of IDs, and see in the launch records what the count launches: a comparison of every ID with the marker's ID and one reduction that sums the matches, with one number copied back",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Estimate weight memory",
+          "user_description": "You will compute how many bytes and gigabytes a model's weights need from their shapes and dtypes, check your byte total against the size of the model file, see on the simulated GPU that four tensors under 512 bytes take four whole allocation blocks, predict the memory of the weights at 16 bits and of a model of a given parameter count, and check the 16-bit prediction with the GPU memory counter on a bfloat16 copy of the tiny model's weights; the reading adds one paragraph on how a float is stored (a sign bit, exponent bits that set how large or small it can be, fraction bits that set how many digits it keeps), so that bfloat16, with float32's 8 exponent bits and 7 fraction bits, has the wider range and float16, with 5 exponent bits and 10 fraction bits, the finer digits (maths-bits-and-matrices 2.1 takes a float apart bit by bit on the paths that hold it).",
+          "labs": [
+            {
+              "name": "Compute the bytes and gigabytes a model's weights need from their shapes and dtypes, check the total against the size of the model file, and see on the lab's GPU that the file's bytes are not always the GPU memory: four tensors of 2 to 96 bytes take four whole 512-byte blocks",
+              "tools": [
+                "Python",
+                "safetensors",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the weight memory if every number were stored in 16 bits and the memory a model of a given parameter count needs, then check the 16-bit prediction on the lab's GPU: a bfloat16 copy of the tiny model's weights, converted on the CPU, grows the GPU memory counter by exactly half the float32 bytes",
+              "tools": [
+                "Python",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Load a tokenizer",
+          "user_description": "You will load the tokenizer stored with a model and encode a prompt with it, look up on the simulated GPU the token embedding row of each of the prompt's IDs, and see in the launch records that the lookup runs no matrix product; the lab's tiny model keeps one token per character.",
+          "labs": [
+            {
+              "name": "Find the tokenizer files stored with a model, load the tokenizer, encode a prompt with it, and do the model's first step on the lab's GPU: look up the row of the token embedding (the model's table of 256 numbers per token, held in GPU memory) for each ID of the prompt, and see in the launch records that the lookup gathers rows and runs no matrix product",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Hugging Face Transformers",
+                "safetensors",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Set stop conditions",
+          "user_description": "You will end generation on an end-of-sequence token, a stop string or a token limit and report which one ended it, picking every token on the simulated GPU from a GPU tensor of scores, and count the picks in the launch records: one pick launch per step, so a reply ended by the limit costs as many picks as the limit and the stop-string search adds none.",
+          "labs": [
+            {
+              "name": "End generation when the end-of-sequence token is chosen, picking each token on the lab's GPU from a GPU tensor of scores (torch.argmax finds the largest score there and .item() copies the one chosen ID back to the CPU, where the end check runs), and count in the launch records one pick launch per step, the end token's pick included",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "End generation when a stop string appears in the reply; each token is picked on the lab's GPU from a GPU tensor of scores and its ID copied back, and the stop search runs on the CPU over the text decoded so far, because a stop string can be spread over several tokens; the launch records show one pick launch per token and nothing more for the search",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Apply a token limit together with the end token and a stop string, report which of the three ended generation, and count the picks the loop made on the lab's GPU, once per step, in the result and in the launch records: a reply ended by the limit costs max_tokens pick launches, one ended by the end token one per token it chose",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Tokenizer Kinds",
+      "phase": 1,
+      "goal": "By the end you can compare the tokenizer kinds models ship by how they split bytes, spaces and text outside ASCII, predict and check on the simulated GPU the memory the same sentences take as a padded batch of IDs under two tokenizers, and count on the CPU the tokens per word a real tokenizer needs for English, code and other languages.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Tokens, Model Files and the Generation Loop"
+      },
+      "learning_outcomes": [
+        "Compare tokenizer kinds"
+      ],
+      "topics": [
+        "UTF-8",
+        "byte-level BPE",
+        "merge",
+        "pre-tokenization",
+        "SentencePiece",
+        "WordPiece",
+        "unknown token",
+        "tokens per word"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Compare tokenizer kinds",
+          "user_description": "You will compare the tokenizer kinds models ship, byte-level BPE (GPT-2, Llama 3, Qwen3), SentencePiece (Gemma, older Llama) and WordPiece (BERT), on the lab's two tokenizers: show that the demonstration tokenizer's pre-tokenization marks a space as \u0120 at the start of the next piece and stores a letter outside ASCII such as \u00e9 as two byte tokens (\u00c3 \u00a9) that decode back exactly, while the tiny model's one-token-per-character tokenizer turns \u00e9 into its unknown token, read the two vocabulary sizes (304 and 98), and predict and check with the GPU memory counter on the simulated GPU the bytes the same three sentences take as a padded GPU batch of IDs under each; then, on the CPU, because engines tokenize on the CPU before any GPU work, count the tokens per word that Qwen3's real tokenizer (about 151,000 tokens) and the demonstration tokenizer need for English, Python code, German and Hindi.",
+          "labs": [
+            {
+              "name": "Show how the demonstration tokenizer (byte-level BPE) and the tiny model's tokenizer (one token per character) split spaces, punctuation and a letter outside ASCII, which of them can give the text back exactly, and predict and check on the simulated GPU the bytes the same sentences take as one padded batch of IDs under each",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count the tokens per word that Qwen3's real tokenizer and the demonstration tokenizer need for English, Python code, German and Hindi, and read each vocabulary's size",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "How an LLM Runs and Trains",
+      "phase": 1,
+      "goal": "By the end you can compute one token's attention over the tokens up to it and read a config's attention heads, count a chat's tokens against a model's context window and size and allocate its KV cache, split a request into its prefill and decode phases and read its time to first token and time per output token, batch several requests and count the passes batching saves, count a matrix product's FLOPs and bytes and say whether it is compute-bound or memory-bound on a roofline, split a matrix product across two devices and check it against one, and write one training step that makes the loss fall.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Tokens, Model Files and the Generation Loop"
+      },
+      "learning_outcomes": [
+        "Meet attention: queries, keys, values and heads",
+        "Fit a chat in the context window and size its KV cache",
+        "Split a request into prefill and decode",
+        "Batch several requests",
+        "Count work and bytes: compute-bound or memory-bound",
+        "Split work across devices",
+        "Write one training step"
+      ],
+      "topics": [
+        "attention",
+        "query vector",
+        "key vector",
+        "value vector",
+        "attention score",
+        "attention weights",
+        "attention head",
+        "head size",
+        "query head and KV head",
+        "grouped-query attention",
+        "context window",
+        "maximum length",
+        "KV cache",
+        "prefill phase",
+        "decode phase",
+        "decode step",
+        "time to first token",
+        "time per output token",
+        "idle slot",
+        "static batching",
+        "continuous batching",
+        "throughput",
+        "FLOPs",
+        "bytes moved",
+        "arithmetic intensity",
+        "memory bandwidth",
+        "peak rate",
+        "roofline",
+        "ridge",
+        "compute-bound",
+        "memory-bound",
+        "data parallelism",
+        "tensor parallelism",
+        "pipeline parallelism",
+        "mixture of experts",
+        "expert parallelism",
+        "torch.cat",
+        "collective",
+        "all-reduce",
+        "all-gather",
+        "Infinity Fabric and xGMI",
+        "loss",
+        "gradient",
+        "torch.nn.Module",
+        "backward",
+        "optimizer",
+        "zero_grad",
+        "reshape for the loss",
+        "optimizer step",
+        "learning rate",
+        "fine-tuning",
+        "LoRA"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Meet attention: queries, keys, values and heads",
+          "user_description": "You will score each earlier token of a short input against the current one with the dot product of the current token's query vector and that token's key vector, turn the scores into weights with softmax and add up the value vectors with those weights, then split a model's hidden size into heads and see that a model with grouped-query attention keeps fewer KV heads than query heads, each KV head shared by a group of query heads; this is a preview, and the later attention lessons on your path say these terms again and go deeper. You check your mix against the same sums done as tensor operations on the simulated GPU.",
+          "labs": [
+            {
+              "name": "Score three earlier tokens against a query with dot products, turn the scores into softmax weights, mix the value vectors with them, work out a model's head size and which KV head each query head shares, and redo the mix as tensor operations on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Fit a chat in the context window and size its KV cache",
+          "user_description": "You will count the tokens of a chat with the tiny model's tokenizer and check that the chat plus its reply limit fits the model's maximum length, compute the KV cache's bytes per token from the model config (2 for keys and values x layers x the config's num_key_value_heads x head size x bytes per number) and the bytes of the whole window, then allocate that cache as one tensor on the simulated GPU and read with the GPU memory counter the memory it takes.",
+          "labs": [
+            {
+              "name": "Count a chat's tokens, check that it and its reply limit fit the tiny model's maximum length, compute the KV cache's bytes per token from the config, and allocate the cache for the whole window as one tensor on the simulated GPU, reading the memory it takes with the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Split a request into prefill and decode",
+          "user_description": "You will generate a reply with the tiny model and a KV cache on the simulated GPU and count the tokens each forward pass processes, the whole prompt in the first pass (the prefill) and then 1, 1, 1 ... (one decode step per new token), and compute a request's time to first token and time per output token from supplied recorded timestamps, since the simulator does not time; the lab predicts no speed.",
+          "labs": [
+            {
+              "name": "Generate with the tiny model and a KV cache on the simulated GPU, count the tokens each forward pass processes (the prompt, then 1, 1, 1 ...), label the passes prefill and decode, and compute time to first token and time per output token from supplied recorded timestamps: the simulator does not time, so timing comes from a recorded run as data",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Batch several requests",
+          "user_description": "You will decode several prompts of different lengths in one batch with the tiny model on the simulated GPU, padding the shorter ones so the batch is one tensor, check that each row gives the same tokens as decoding it alone, and count the forward passes one at a time, as one static batch and with continuous batching (a finished request leaves and a waiting one joins at every step), and the idle slots each wastes.",
+          "labs": [
+            {
+              "name": "Decode three prompts of different lengths in one padded batch with the tiny model on the simulated GPU, check every row matches decoding it alone, and count the passes and idle slots of one at a time, static batching and continuous batching",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Count work and bytes: compute-bound or memory-bound",
+          "user_description": "You will count the FLOPs (2 x m x n x k for an m x k times k x n matrix product) and the bytes moved (each input read once and the output written once) of a 2,048-row product, like a prefill, and a 1-row product, like a decode step, divide them into each one's arithmetic intensity, place both on a roofline drawn from a peak rate and a memory bandwidth given as data, and name the 2,048-row product compute-bound and the 1-row product memory-bound; you run both products on the simulated GPU and check your byte count against the memory their tensors take; the lab predicts no speed.",
+          "labs": [
+            {
+              "name": "Count the FLOPs (2 x m x n x k) and bytes moved of a 2,048-row and a 1-row matrix product, compute their arithmetic intensities, place both on a roofline from a peak rate and bandwidth given as data, and run both products on the simulated GPU, checking the byte count against the memory their tensors take",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Split work across devices",
+          "user_description": "You will split a matrix product's weight by columns across the two simulated GPUs, run each half on its own GPU one after the other, copy both halves back and join them, and check the result equals the product on one GPU; then split the weight by rows instead, add the two partial results and check that too, naming the joining an all-gather and the adding an all-reduce, and say which of data, tensor, pipeline and expert parallelism each split is.",
+          "labs": [
+            {
+              "name": "Split a matrix product's weight by columns over the two simulated GPUs, run the halves one after the other, copy them back and join them (an all-gather by hand), split it by rows and add the partial results (an all-reduce by hand), and check both against the product on one GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Write one training step",
+          "user_description": "You will write one training step for the small sum-tiny-base model on the simulated GPU, run the model on a short sequence, compute the cross-entropy loss of its scores against the next token at every position, fill each weight's gradient from the loss, take an optimizer step at a given learning rate and clear the gradients, then run your step 10 times and show the loss falls; the reading previews fine-tuning and LoRA.",
+          "labs": [
+            {
+              "name": "Write one training step for sum-tiny-base on the simulated GPU (forward, cross-entropy against the next token, backward, optimizer step, gradients cleared), run it 10 times and show the loss falls",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

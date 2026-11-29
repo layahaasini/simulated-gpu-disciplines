@@ -1,0 +1,562 @@
+{
+  "track_name": "PyTorch: Computing With Tensors",
+  "description": "Every path starts with matrix products and softmax on the simulated GPU, read through the launch records of the kernels they start, and the kernel and post-training paths go on to batched products and gradients, a matrix product's two gradients worked out by hand among them, the post-training path to modules, losses and a complete GPU training loop that fine-tunes a small model for one step, checked against the CPU, the launch records and the GPU memory counter.",
+  "prerequisites": [
+    "PyTorch: Shapes",
+    "Maths: Change and Chance",
+    "Maths: Bits and Matrices",
+    "PyTorch: First Tensors",
+    "Python Essentials for Agent Builders"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "PyTorch: Computing With Tensors",
+      "chapters": "1-5",
+      "description": "Every path starts with matrix products and softmax on the simulated GPU, read through the launch records of the kernels they start, and the kernel and post-training paths go on to batched products and gradients, a matrix product's two gradients worked out by hand among them, the post-training path to modules, losses and a complete GPU training loop that fine-tunes a small model for one step, checked against the CPU, the launch records and the GPU memory counter.",
+      "focus": "Matrix Products and Softmax, Activation Functions, Batched Products and Gradients, Modules, Linear Layers and Saved Parameters, Loss, Optimizer and Training Loop"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "required_count": 4,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        8,
+        9,
+        10,
+        13
+      ],
+      "required_count": 4,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Matrix Products and Softmax",
+      "phase": 1,
+      "goal": "By the end you can multiply two matrices on the simulated GPU, predict the shape of the result, transpose a matrix to make a product fit, read from a launch record that a product is one matrix kernel, how many workgroups it became and at most how many of the GPU's 256 compute units they could occupy, predict from the matrix kernel's tile size how many workgroups a product needs, and turn a row or a batch of rows into probabilities that sum to one on the GPU, counting the kernels a hand-written softmax launches against PyTorch's own, seeing that PyTorch picks another softmax kernel for long rows and predicting the waves its short-row kernel runs.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Multiply matrices",
+        "Compute softmax"
+      ],
+      "topics": [
+        "transpose",
+        "matrix product",
+        "tile",
+        "softmax"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Multiply matrices",
+          "user_description": "You will multiply two matrices on the simulated GPU, predict the shape of the result, compute one element of it from a row and a column, and transpose the second matrix when two matrices fit only that way; you will then read the launch record of the product: one matrix kernel whose name starts `Cijk_`, how many workgroups it became and how many of the GPU's 256 compute units those could occupy at most, since one compute unit can hold several workgroups at once, and predict from the tile size in the kernel's name how many workgroups a product needs, a part-filled tile counting as one.",
+          "labs": [
+            {
+              "name": "Multiply two matrices on the simulated GPU, predict the shape of the result, compute one element of it from a row and a column, and read from the simulator's launch record of the product, taken with the supplied reader, that it is one matrix kernel whose name starts `Cijk_`, how many workgroups it became and how many of the GPU's 256 compute units those could occupy at most",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Use a transpose to make two matrices that do not fit multiply on the GPU, then read the tile size in the name of the matrix kernel PyTorch launched and predict from it how many workgroups the product needs: the matrix library cuts the result into tiles of M by N elements (its kernel name holds `MT<M>x<N>x<K>`) and gives each tile one workgroup",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "basic",
+            "gpu-infrastructure-engineer": "advanced"
+          }
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Compute softmax",
+          "user_description": "You will turn a row of numbers into probabilities that sum to one on the GPU, by hand and with PyTorch's softmax, and count from the launch records that the hand version launches several GPU kernels where PyTorch's launches one; then apply softmax to every row of a GPU batch, tell along which dimension a result was normalized, read that PyTorch picks a different softmax kernel for a long row than for a short one, and predict the waves its short-row kernel runs for a number of rows (2 for 1 row, 8 for 8).",
+          "labs": [
+            {
+              "name": "Turn a row of numbers into probabilities that sum to one on the GPU, by hand and with PyTorch's own softmax, and count with the supplied reader the GPU kernels each way launches: the hand version launches one kernel per step, PyTorch's own softmax does the whole row in one",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Apply softmax to each row of a GPU batch, tell a result that was normalized along the wrong dimension, and read from the launch records that PyTorch picks a different softmax kernel for long rows than for short ones",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Activation Functions",
+      "phase": 1,
+      "goal": "By the end you can apply an activation function to every element of a GPU tensor, count from the launch records the kernels a hand-written SiLU launches against PyTorch's one, and predict the workgroups an elementwise kernel needs for n numbers.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Apply activations"
+      ],
+      "topics": [
+        "activation function",
+        "sigmoid",
+        "SiLU"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Apply activations",
+          "user_description": "You will apply an activation function to every element of a GPU tensor: ReLU and SiLU written without PyTorch's own functions, chosen by name, checked against the CPU; count from the launch records that your SiLU launches more kernels than PyTorch's one-kernel SiLU, and predict how many workgroups an elementwise kernel needs for n numbers, one per 1,024 numbers, a part-filled one counting as one.",
+          "labs": [
+            {
+              "name": "Apply ReLU and SiLU to every element of a GPU tensor, written without PyTorch's own functions, count with the supplied reader that your SiLU launches more kernels than PyTorch's one-kernel SiLU, and predict how many workgroups an elementwise kernel needs for n numbers: one work-item handles 4 neighbouring numbers and a workgroup holds 256 work-items, so one workgroup per 1,024 numbers, a part-filled one counting as one",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Batched Products and Gradients",
+      "phase": 1,
+      "goal": "By the end you can multiply a batch of matrices on the GPU in one call and predict and count that it is one matrix kernel launch, have PyTorch record the operations applied to a GPU tensor and show that recording adds no GPU kernel, compute a gradient on the GPU and show that backward launches kernels of its own, show that a second backward call adds to the gradient and that clearing it gives back the GPU memory you predict, run a computation without recording to show that no gradient can then be asked for and that the GPU then keeps none of the bytes you predict backward would need, and work out by hand the two gradients of a matrix product, dX = dY\u00b7W\u1d40 and dW = X\u1d40\u00b7dY, matching autograd on the GPU and counting the two matrix products backward runs.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Matrix Products and Softmax"
+      },
+      "learning_outcomes": [
+        "Batch matrix products",
+        "Record operations",
+        "Call backward",
+        "Stop gradient tracking",
+        "Work out a matrix product's gradients"
+      ],
+      "topics": [
+        "batched matrix product",
+        "autograd",
+        "requires_grad",
+        "type name",
+        "gradient",
+        "backward",
+        "no_grad",
+        "inference mode",
+        "saved tensor",
+        "weight",
+        "upstream gradient",
+        "input gradient",
+        "weight gradient"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Batch matrix products",
+          "user_description": "You will multiply a batch of matrices on the GPU in one call, predict the shape of the result, and predict and count from the launch records that the batched call is one matrix kernel launch where a loop of single products is one launch a pair.",
+          "labs": [
+            {
+              "name": "Multiply a batch of matrices on the GPU in one call, predict the shape of the result, and count the matrix kernel launches of one batched call against a loop of single products",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Record operations",
+          "user_description": "You will mark a GPU tensor so PyTorch records the operations applied to it, check whether a result carries such a record, read the name of the operation that made it, and predict and count from the launch records that a marked and an unmarked tensor launch the same one GPU kernel, because the record is kept on the CPU.",
+          "labs": [
+            {
+              "name": "Mark a GPU tensor so PyTorch records the operations applied to it, show the record exists, and show from the launch records that recording adds no GPU work",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Call backward",
+          "user_description": "You will compute on the GPU the gradient, the slope of one number with respect to each element of a tensor, check it against the slope per input estimated on the CPU by nudging each element (maths-change-and-chance 3.2), and show from the launch records that backward launches GPU kernels of its own. You will also predict the gradient after backward is called twice, clear an old gradient before computing a new one, and predict the bytes a gradient holds, which the GPU memory counter gives back when it is cleared.",
+          "labs": [
+            {
+              "name": "Compute on the GPU the gradient of one number with respect to each element of a tensor, check it against the slope per input estimated on the CPU by nudging each element (maths-change-and-chance 3.2), and show from the launch records that backward is GPU work of its own: a forward-and-backward run launches more kernels than the forward alone",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the gradient after backward is called twice on the GPU, reset it, and predict the bytes a gradient holds on the GPU, which the GPU memory counter gives back when it is cleared",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Stop gradient tracking",
+          "user_description": "You will run a GPU computation without recording operations, show that no gradient can be asked for, and predict the GPU memory recording costs, checked with the counter: a recorded result keeps the tensors backward needs on the GPU (4,194,304 bytes for the exp of 1,048,576 numbers) while an unrecorded one keeps none.",
+          "labs": [
+            {
+              "name": "Run a GPU computation without recording operations, show that no gradient can be asked for, and predict what recording costs in GPU memory, checked with the counter: a recorded result keeps the tensors backward will need alive on the GPU, an unrecorded one does not",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Work out a matrix product's gradients",
+          "user_description": "You will work out by hand, for a product Y = X\u00b7W and a given gradient dY of a loss with respect to Y, the input gradient dX = dY\u00b7W\u1d40 and the weight gradient dW = X\u1d40\u00b7dY, first on 2 by 2 matrices and then on a 4 by 3 X and a 3 by 5 W, predict that each gradient has the shape of the matrix it belongs to, check both against autograd on the simulated GPU, and count from the launch records that backward of one product runs two matrix products of its own, one for each gradient.",
+          "labs": [
+            {
+              "name": "Work out by hand the input and weight gradients of a matrix product, dX = dY\u00b7W\u1d40 and dW = X\u1d40\u00b7dY, check them and their shapes against autograd on the simulated GPU, and count from the launch records the two matrix products backward runs for them",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Modules, Linear Layers and Saved Parameters",
+      "phase": 1,
+      "goal": "By the end you can write a module with one parameter, move it to the GPU and check that its parameter, output and gradient live there and that the parameter took one 512-byte block, predict the output shape of a Linear layer on the GPU and see that its work is one matrix kernel of one workgroup per output tile, list and count a module's parameters and predict the GPU memory its parameters and buffers take, and save a GPU module's parameters to a file that remembers the device, as the memory counter shows on loading, and load them into a fresh GPU copy.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Batched Products and Gradients"
+      },
+      "learning_outcomes": [
+        "Define a module",
+        "Use Linear layers",
+        "List parameters",
+        "Save state dicts"
+      ],
+      "topics": [
+        "module",
+        "parameter",
+        "forward",
+        "subclass",
+        "Linear",
+        "bias",
+        "buffer",
+        "state dict",
+        "checkpoint"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Define a module",
+          "user_description": "You will write a module with one parameter, move it to the GPU, call it on a GPU tensor, check that its parameter, output and gradient all live on the GPU, see the GPU memory counter grow by one 512-byte block as the one-number parameter moves there, and count a module's parameters.",
+          "labs": [
+            {
+              "name": "Write a module with one parameter, move it to the GPU and call it on a GPU tensor, check that its parameter, its output and its gradient all live on the GPU, and see the GPU memory counter grow by one 512-byte block when the one-number parameter moves there",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Use Linear layers",
+          "user_description": "You will pass a GPU tensor through a Linear layer on the GPU and predict the output shape, compute the layer's output by hand from its weight and bias and check both against the CPU, and find the layer's matrix kernel in the launch records, whose 256 workgroups match the 16 by 16 tiles of a 256 by 256 output.",
+          "labs": [
+            {
+              "name": "Pass a GPU tensor through a Linear layer on the GPU, predict the output shape, compute the layer's output by hand from its weight and bias, and read from the launch records that the layer's work is one matrix-library kernel",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "List parameters",
+          "user_description": "You will list a module's parameters with their shapes and count them, in tensors and in elements, name the largest, and predict the bytes the module takes, parameters and buffers together, checked against the GPU memory it takes when it is moved to the GPU.",
+          "labs": [
+            {
+              "name": "List a module's parameters with their shapes and count them, name the largest, and predict the bytes the module takes, parameters and buffers together, checked against the GPU memory it takes when it is moved to the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Save state dicts",
+          "user_description": "You will save the parameters of a module held on the GPU to a file, show that the file remembers the device the tensors came from, as the GPU memory counter shows when it loads straight back onto the GPU, load them into a fresh GPU copy, and check that the two modules hold equal parameters.",
+          "labs": [
+            {
+              "name": "Save the parameters of a module held on the GPU to a file, see that the file remembers the device, as the GPU memory counter shows when it loads back onto the GPU, and load them into a fresh GPU copy",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Loss, Optimizer and Training Loop",
+      "phase": 1,
+      "goal": "By the end you can compute a loss on the GPU and predict and count the kernels a mean squared error becomes, compute the log-probability of one class and read from the softmax kernel's name that it computed log-probabilities, compute the cross-entropy of a batch and see it run as a log-softmax kernel then a picking kernel, update a GPU module's parameters with an optimizer, see the loss fall, check that gradients and weights stay on the GPU and match the CPU and see the update as GPU work of its own, show what a learning rate of zero or one far too large does on both devices, write a GPU training loop that stops early and whose memory stays level from the second step, repair one that never clears its gradients by watching their size grow, and run one fine-tuning step on the GPU from a checkpoint loaded straight onto it, compare the parameters before and after and count its forward, backward and update launches apart.",
+      "builds_on": {
+        "chapter_id": 4,
+        "topic": "Modules, Linear Layers and Saved Parameters"
+      },
+      "learning_outcomes": [
+        "Compute a loss",
+        "Compute log-probabilities",
+        "Use cross-entropy",
+        "Step an optimizer",
+        "Write a training loop",
+        "Fine-tune one step"
+      ],
+      "topics": [
+        "training",
+        "loss",
+        "target",
+        "class",
+        "log-probability",
+        "cross-entropy",
+        "picking one entry per row",
+        "optimizer",
+        "learning rate",
+        "\u2202L/\u2202w and \u03b7",
+        "Adam",
+        "training loop",
+        "step",
+        "fine-tuning"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Compute a loss",
+          "user_description": "You will compute on the GPU the loss, one number that measures how far a module's output is from a target (here the mean squared error), say which of two modules has the lower loss, and predict and count from the launch records the GPU kernels it becomes: a subtraction, a square and a mean; training is the work of making that number smaller.",
+          "labs": [
+            {
+              "name": "Compute on the GPU the loss, one number that measures how far a module's output is from a target, say which of two modules has the lower loss, and predict and count with the supplied reader the GPU kernels a mean squared error becomes: a subtraction, a square and a mean",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Compute log-probabilities",
+          "user_description": "You will compute on the GPU the log-probability a module assigns to one chosen class, name the class it finds most likely, and read from the name of the softmax kernel PyTorch launched the row length and that it computed log-probabilities.",
+          "labs": [
+            {
+              "name": "Compute on the GPU the log-probability a module assigns to one chosen class, name the class it finds most likely, and read from the name of the softmax kernel PyTorch launched whether it computed log-probabilities and for a row of how many elements",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Use cross-entropy",
+          "user_description": "You will compute on the GPU the cross-entropy loss for a batch of outputs and correct classes from the log-probability of each row's correct class, check it against PyTorch's own function, and read from the launch records that PyTorch's cross-entropy runs as a log-softmax kernel followed by a kernel that picks each row's class.",
+          "labs": [
+            {
+              "name": "Compute on the GPU the cross-entropy loss for a batch of outputs and correct classes, check it against PyTorch's own function, and read from the launch records that PyTorch's cross-entropy is the same two steps on the GPU: a log-softmax kernel, then a kernel that picks each row's class",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Step an optimizer",
+          "user_description": "You will update the parameters of a module on the GPU once with an optimizer, see the loss fall and check that the gradients and the new weights stay on the GPU and equal the same step on the CPU, and see in the launch records that the update is GPU work of its own, the same every step; then rank the learning rates 0, 0.1 and 100 by the loss one GPU step leaves, show the GPU and the CPU reach the same losses, and see that a rate of 0 still runs the update's kernels.",
+          "labs": [
+            {
+              "name": "Update the parameters of a module held on the GPU once with an optimizer, see the loss fall, check that the gradients and the updated weights stay on the GPU and match the same step taken on the CPU, and see in the launch records that the optimizer's update is GPU work of its own, the same every step",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict and show what one optimizer step on the GPU does to the loss when the learning rate is far too large or zero, check that the simulated GPU reaches the same losses as the CPU, and see in the launch records that a rate of zero still runs the update's kernels",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Write a training loop",
+          "user_description": "You will train a module on the GPU, repeating forward, loss, backward and optimizer step for at most 50 steps and stopping early once the loss has not fallen for 5 steps, and work out from the GPU memory counter read after each step that it stays level from the second step on; then repair a prepared GPU loop whose loss does not fall because its gradients are never cleared, seen in gradient sizes that grow every step while their GPU memory stays the same.",
+          "labs": [
+            {
+              "name": "Train a module on the GPU for at most 50 steps of forward, loss, backward and optimizer step, stopping early once the loss has not fallen for 5 steps, and read from the GPU memory counter that a training loop's memory stays level from the second step on: the gradients are made once and reused",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find and repair the missing step in a prepared GPU training loop whose loss does not fall, by reading the size of the gradients it leaves on the GPU after each step, and see from the GPU memory counter that gradients piled up step after step still take the same GPU memory",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Fine-tune one step",
+          "user_description": "You will load a checkpoint saved on the CPU straight onto the GPU, run one optimizer step there on new data, check it against the same step on the CPU, list the parameters that differ from the checkpoint afterwards, and count the step's forward, backward and update launches apart in the launch records.",
+          "labs": [
+            {
+              "name": "Load a checkpoint saved on the CPU straight onto the GPU, run one optimizer step there on new data, compare the GPU parameters before and after with the saved ones, and count the step's forward, backward and update launches apart in the launch records",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

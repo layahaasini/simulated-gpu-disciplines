@@ -1,0 +1,339 @@
+{
+  "track_name": "Maths: Change and Chance",
+  "description": "You learn to measure how fast a value changes and to read and sample from a list of probabilities, with the logarithm and the slopes of curves for the paths that need them, and you run each on up to a million numbers on the simulated GPU, checking the results against the CPU, seeing where float32 rounding shows, predicting the GPU memory the work takes and reading from the launch records how many launches, workgroups and instructions per wave it became (a foundation course, not maths credit).",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "Maths: Bits and Matrices",
+    "PyTorch: Shapes"
+  ],
+  "total_chapters": 4,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Maths: Change and Chance",
+      "chapters": "1-4",
+      "description": "You learn to measure how fast a value changes and to read and sample from a list of probabilities, with the logarithm and the slopes of curves for the paths that need them, and you run each on up to a million numbers on the simulated GPU, checking the results against the CPU, seeing where float32 rounding shows, predicting the GPU memory the work takes and reading from the launch records how many launches, workgroups and instructions per wave it became (a foundation course, not maths credit).",
+      "focus": "Slopes, Growth and Probability Lists, The Natural Logarithm, Slopes of Curves, Log Rules"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        3,
+        4,
+        7,
+        10
+      ],
+      "required_count": 4,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Slopes, Growth and Probability Lists",
+      "phase": 1,
+      "goal": "By the end you can measure a straight line's slope as rise divided by run and compute a million slopes at once on the simulated GPU, counting from the launch records that one line of arithmetic became three launches; compute values that grow by the same factor each step and use exp, on the CPU and as float32 GPU tensors, predicting the GPU memory a series holds and seeing where float32 rounding stops (1 + 1/n) to the power n approaching e; check that a list of probabilities is valid, also for up to a million entries on the GPU, reading from each sum's launch record how a reduction gives a few workgroups whose work-items each add up many entries; and draw random outcomes that appear about as often as their probabilities say, measuring how the gap shrinks as the number of draws grows, drawing a million outcomes on the GPU that equal the CPU draws one for one, predicting the bytes of the comparison table the draws rest on and reading how the comparison's workgroups grow with the draws and how many of the 256 compute units it could occupy.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Measure a slope",
+        "Grow by repeated multiplying",
+        "Read a probability list",
+        "Sample from a list"
+      ],
+      "topics": [
+        "slope",
+        "exponential",
+        "exp",
+        "e",
+        "probability",
+        "probability list",
+        "reduction",
+        "work-item",
+        "sample",
+        "random draw",
+        "random.Random"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Measure a slope",
+          "user_description": "You will measure how fast a straight line rises as rise divided by run, compute the slopes of 1,048,576 point pairs at once as GPU tensors on the simulated GPU, check them against the CPU, and count from the launch records of your run that the one line of arithmetic became three kernel launches over all the pairs: two subtractions and a division.",
+          "labs": [
+            {
+              "name": "Measure the slope of a straight line through two points as rise divided by run, then compute the slopes of 1,048,576 point pairs at once as GPU tensors on the simulated data-center GPU and count, from the launch records of your function's run, the kernel launches that one line of arithmetic became: one per subtraction and one for the division, each over all 1,048,576 pairs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Grow by repeated multiplying",
+          "user_description": "You will compute values that grow by the same factor each step and use exp, the function whose factor for each step of one is the number e, about 2.718; on the simulated GPU you will compute a growth series of a million steps as one float32 tensor, predict the bytes of GPU memory a series holds and check the prediction against the memory counter, and compute (1 + 1/n) to the power n for every n up to 1,048,576 at once, seeing the float32 estimate stop approaching e and reading from the counter that each float32 number takes 4 bytes.",
+          "labs": [
+            {
+              "name": "Compute values that grow by the same factor each step, then compute a growth series of a million steps as one float32 GPU tensor, predict the bytes of GPU memory a series of a given length holds, and check your prediction and your series against the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Use exp and show its factor for each step of one is e, then compute (1 + 1/n) to the power n for every n up to 1,048,576 at once in float32 on the simulated GPU, see the estimate stop approaching e because a float32 number keeps only about 7 significant digits, and read from the GPU memory counter that each of those numbers takes 4 bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Read a probability list",
+          "user_description": "You will check that a list of probabilities is valid: none negative, and all adding to one, then check lists of 1,024, 65,536 and 1,048,576 probabilities on the simulated GPU with a tolerance and read from the launch record of each sum how the reduction turned them into one number: a few workgroups whose work-items each added up many entries.",
+          "labs": [
+            {
+              "name": "Check that a list of probabilities is valid, then check lists of 1,024, 65,536 and 1,048,576 probabilities held on the simulated GPU and read from the launch record of each sum how a reduction turns many entries into one: few workgroups, and many entries added up by each work-item",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Sample from a list",
+          "user_description": "You will draw random outcomes so that each appears about as often as its probability says, and measure the largest gap between the shares and the probabilities after 100, 1,000 and 10,000 draws; on the simulated GPU you will draw 1,048,576 outcomes from uniform numbers made on the CPU by building the table that compares every draw with every running total, check the draws equal the CPU draws one for one, predict the bytes that table takes and check them against the memory counter, and count 1,024 to 1,048,576 GPU draws, reading from the launch record of each batch's comparison how its workgroups grow with the draws and how many of the 256 compute units it could occupy.",
+          "labs": [
+            {
+              "name": "Draw random outcomes from a probability list, then draw 1,048,576 outcomes at once on the simulated GPU from uniform numbers made on the CPU by building the table that compares every draw with every running total, check the GPU draws equal the CPU draws one for one, and predict and read from the GPU memory counter how many bytes that table takes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Count draws and show the shares move toward the probabilities as the number of draws grows, then count 1,024, 65,536 and 1,048,576 GPU draws on the simulated GPU and read from the launch record of each batch's comparison how its workgroups grow with the number of draws and how many of the GPU's 256 compute units it could occupy",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-inference-engineer": "basic",
+            "gpu-kernel-engineer": "basic",
+            "llm-post-training-engineer": "basic",
+            "gpu-infrastructure-engineer": "advanced"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "The Natural Logarithm",
+      "phase": 1,
+      "goal": "By the end you can take the natural logarithm of numbers above one, of one itself and of numbers between zero and one, say which give negative results, and undo each with exp, then take the logarithms of a million numbers on the simulated GPU, say what it gives for zero and negative numbers, and compare from the launch records of your run how many instructions each wave ran for a logarithm and for an add.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Slopes, Growth and Probability Lists"
+      },
+      "learning_outcomes": [
+        "Meet the logarithm"
+      ],
+      "topics": [
+        "natural logarithm",
+        "infinity",
+        "nan"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Meet the logarithm",
+          "user_description": "You will take the natural logarithm of numbers above one, of one itself and of numbers between zero and one, see that the last give negative results, and undo each with exp; then take the logarithms of 1,048,576 numbers on the simulated GPU, see that zero gives minus infinity (counted as negative) and a negative number gives nan where math.log raises an error, and compare from the launch records of your run how many instructions each wave ran for the logarithm and for a plain add.",
+          "labs": [
+            {
+              "name": "Take natural logarithms of numbers above, at and below one and undo each with exp, then take the logarithms of 1,048,576 numbers on the simulated GPU, see what it gives for zero and negative numbers where math.log raises an error, and compare from the launch records of your run how many instructions each wave ran for the logarithm and for a plain add",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Slopes of Curves",
+      "phase": 1,
+      "goal": "By the end you can estimate a curve's slope at a point from two nearby points that move closer, and at a million points at once in float32 on the simulated GPU, finding the step size below which rounding makes the estimate worse and showing from the launch records that the step size changes the accuracy, not the launches; and report one slope per input for a function of two inputs, also at a million points on the GPU, predicting and checking the memory the nudged copies of the inputs take; and find the slope of a function made of two steps with the chain rule, checked against nudged estimates at a million points on the GPU.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Slopes, Growth and Probability Lists"
+      },
+      "learning_outcomes": [
+        "Measure a curve's slope",
+        "Take one slope per input",
+        "Chain slopes through two steps"
+      ],
+      "topics": [
+        "slope at a point",
+        "slope per input",
+        "chain rule",
+        "slope of exp",
+        "path sum"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Measure a curve's slope",
+          "user_description": "You will estimate the slope of a curve at one point from two nearby points and watch the estimate settle as the points move closer, then estimate it at 1,048,576 points at once in float32 on the simulated GPU, find the step size below which rounding makes the estimate worse again, and show from the launch records that a large and a tiny step size run the same launches: the step size changes the accuracy, not the work.",
+          "labs": [
+            {
+              "name": "Estimate a curve's slope at one point from two nearby points and watch the estimate settle, then estimate it at 1,048,576 points at once in float32 on the simulated GPU, find the step size below which rounding makes the GPU estimate worse again, and show from the launch records that a large and a tiny step size run exactly the same launches: the step size changes the accuracy, not the work",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Take one slope per input",
+          "user_description": "You will take a function of two inputs, nudge one input at a time while holding the other still, and report one slope per input, then report both slopes at 1,048,576 points at once on the simulated GPU, predict the GPU memory the two nudged copies of the inputs take and check the prediction and your run against the memory counters.",
+          "labs": [
+            {
+              "name": "Report one slope per input of a two-input function, then report both slopes at 1,048,576 points at once on the simulated GPU, predict the GPU memory the two nudged copies of the inputs take, and check the prediction and your run against the GPU memory counters",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Chain slopes through two steps",
+          "user_description": "You will find the slope of a function made of two steps, y = g(u) with u = f(x), as the slope of g at u times the slope of f at x, check it against a nudged estimate at several points, use it to get the slope of exp(2x) and of exp(x) / (1 + exp(x)) step by step, and then, for a function in which x reaches the result along two paths, add the slope along each path, checking the result at 1,048,576 points at once on the simulated GPU against finite differences.",
+          "labs": [
+            {
+              "name": "Compute the slope of a two-step function with the chain rule, check it against a nudged estimate, and check the chain-rule slope of exp(x) / (1 + exp(x)) and the two-path slope of x\u00b7exp(x) at 1,048,576 points on the simulated GPU against finite differences",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Log Rules",
+      "phase": 1,
+      "goal": "By the end you can show that the logarithm of a product equals the sum of the logarithms, also where the product itself can no longer be stored, for 4,096 rows on the GPU, finding after how many factors a float32 product reaches zero and reading that the product is one product reduction while the sum of logarithms is a logarithm launch and a sum reduction.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "The Natural Logarithm"
+      },
+      "learning_outcomes": [
+        "Turn products into sums"
+      ],
+      "topics": [
+        "log rule"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Turn products into sums",
+          "user_description": "You will show that the logarithm of a product equals the sum of the logarithms, and that for 400 numbers below one the product can no longer be stored while the sum of logarithms still can; on the simulated GPU you will do it for 4,096 rows of 400 numbers at once, find after how many factors of 0.01 a float32 product reaches zero, and read from the launch records of your run that the product is one product reduction while the sum of logarithms is a logarithm launch followed by a sum reduction.",
+          "labs": [
+            {
+              "name": "Show that the logarithm of a product equals the sum of the logarithms, then take the products and the sums of logarithms of 4,096 rows of 400 numbers at once on the simulated GPU, find after how many factors of 0.01 a float32 product on the GPU reaches zero, and read from the launch records of your run that the two ways are different kernels: one product reduction, against a logarithm launch followed by a sum reduction",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

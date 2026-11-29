@@ -1,0 +1,269 @@
+{
+  "track_name": "Model Sizing",
+  "description": "You turn a model's config into its parameter count, total and active, its weight bytes at each number format and the GPUs they need, checked on the simulated GPU with the GPU memory counter, and on the kernel and post-training paths also the KV cache, logits and matrix work one token takes and the model's memory before and after quantization, checked with the counter or the launch records; the course needs only the first PyTorch tensors, and every lab runs on the simulated GPU except the bits-per-weight arithmetic, which says why.",
+  "prerequisites": [
+    "Python Essentials for Agent Builders",
+    "LLM Basics",
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: First Tensors",
+    "PyTorch: Computing With Tensors",
+    "LLM Inference Mechanics",
+    "Maths: Bits and Matrices"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Model Sizing",
+      "chapters": "1-2",
+      "description": "You turn a model's config into its parameter count, total and active, its weight bytes at each number format and the GPUs they need, checked on the simulated GPU with the GPU memory counter, and on the kernel and post-training paths also the KV cache, logits and matrix work one token takes and the model's memory before and after quantization, checked with the counter or the launch records; the course needs only the first PyTorch tensors, and every lab runs on the simulated GPU except the bits-per-weight arithmetic, which says why.",
+      "focus": "Size a Model from Its Config, Size the Cache and Quantized Weights"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        10
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        4
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        6
+      ],
+      "required_count": 1,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Size a Model from Its Config",
+      "phase": 1,
+      "goal": "By the end you can count a model's parameters component by component from its config, total and active for a mixture of experts, and check the count against its file header and the parameters placed on the simulated GPU; and turn parameters into bytes, GB and GiB at each number format, check a 16-bit load with the GPU memory counter, and work out how many GPUs a model's weights need by bytes.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Count a dense model's parameters",
+        "Count an MoE model's total and active parameters",
+        "Turn parameters into memory and GPUs"
+      ],
+      "topics": [
+        "parameters per component",
+        "PyTorch module",
+        "parameters",
+        "attention projection",
+        "feed-forward block",
+        "norm",
+        "output head",
+        "expert",
+        "experts per token",
+        "total parameters",
+        "active parameters",
+        "active share",
+        "GPU count by bytes",
+        "quantization",
+        "float16",
+        "bfloat16"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Count a dense model's parameters",
+          "user_description": "You will count a dense model's parameters from its config file component by component (token embedding, the query, key, value and output projections of attention, the three matrices of the feed-forward block, norms and output head), check the total against the sum of the tensor sizes in its file header (1,362,176 for the tiny model) and against the parameters of the model placed on the simulated GPU, listed with PyTorch's parameters(), and count the key and value projections of a grouped-query config, where several query heads share one key-value head.",
+          "labs": [
+            {
+              "name": "Count a model's parameters per component from its config, check the tiny model's total against its file header and against the parameters of the model placed on the simulated GPU, and count the projections of a grouped-query config",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Count an MoE model's total and active parameters",
+          "user_description": "You will count one expert's parameters from a config, then for the supplied tiny mixture-of-experts model (4 experts, 2 per token) and a real config separate the total parameters (911,488 for the tiny model, read from its file header) from the active parameters one token uses (518,272), work out the active share, and see with the GPU memory counter on the simulated GPU that the model's memory follows its total, not its active, parameters.",
+          "labs": [
+            {
+              "name": "Separate the supplied tiny mixture-of-experts model's total parameters from the active parameters one token uses, do the same for a real config, and see with the GPU memory counter that the model's memory follows its total",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Turn parameters into memory and GPUs",
+          "user_description": "You will turn a parameter count into bytes, GB and GiB at 32, 16, 8 and 4 bits, check the 16-bit figure on the simulated GPU with the GPU memory counter for a float16 and a bfloat16 load of the tiny model (the same 2,725,376 bytes: 2 bytes per parameter plus 1,024 for two small float32 position buffers, each tensor rounded to 512-byte blocks), read the GPU's own size from PyTorch (309,220,868,096 bytes, which is 287.98 GiB, written 288 GiB, but about 309 GB), and work out from configs given as data how many such GPUs a model's weights need at a 0.9 memory share (Llama 3 70B at 16 bits 131.4 GiB: one; DeepSeek-V3 at its native 8 bits about 625 GiB (671 billion parameters at 1 byte): at least three by bytes); the reading adds one paragraph on how a float is stored (a sign bit, exponent bits that set its range and fraction bits that set its digits: float32 1, 8 and 23, float16 1, 5 and 10, bfloat16 1, 8 and 7, so bfloat16 keeps float32's range with fewer digits), one line on torch.cuda.synchronize (it waits until the GPU has finished the work already sent, so the counter reads a finished load), and one sentence that a service needs memory for its requests beside the weights, the KV cache of llm-basics 4.2 among them, so it may need more GPUs than the weights alone.",
+          "labs": [
+            {
+              "name": "Turn parameter counts into bytes, GB and GiB, read the simulated GPU's own size from PyTorch and work out how many such GPUs real models' weights need at a 0.9 memory share",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the GPU memory the tiny model takes when loaded in float32, float16 and bfloat16, each tensor rounded to 512-byte blocks and the two small float32 rotary buffers included, and check every prediction with the GPU memory counter on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level_by_route": {
+            "gpu-kernel-engineer": "advanced",
+            "llm-post-training-engineer": "advanced",
+            "gpu-infrastructure-engineer": "basic"
+          }
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Size the Cache and Quantized Weights",
+      "phase": 1,
+      "goal": "By the end you can compute the KV cache bytes per token for full and grouped-query attention, the tokens that fit beside the weights, the bytes of a pass's logits and the matrix work per token, checking a KV cache, a logits grid and the output head's matrix product on the GPU, and say why tensor parallelism makes the GPU count a power of two and the context a per-GPU budget; and predict a model's memory before and after quantization from its bits per weight, scales and 512-byte blocks included, checked on the GPU memory counter.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Size a Model from Its Config"
+      },
+      "learning_outcomes": [
+        "Size the KV cache, logits and work per token",
+        "Predict memory before and after quantization"
+      ],
+      "topics": [
+        "grouped-query attention",
+        "multi-query attention",
+        "multi-head latent attention",
+        "logits bytes",
+        "operations per token",
+        "multiply-add",
+        "quantization",
+        "scale",
+        "zero point",
+        "bits per weight",
+        "quantization group size",
+        "per-channel scale",
+        "packed 4-bit weights",
+        "MXFP4",
+        "NVFP4",
+        "NF4",
+        "weight-only quantization",
+        "FP8"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Size the KV cache, logits and work per token",
+          "user_description": "You will take llm-basics 4.2's KV cache sum further: compute the KV cache bytes one token needs from a config (2 for keys and values \u00d7 layers \u00d7 key-value heads \u00d7 head size \u00d7 bytes, the head size read from head_dim when the config gives it), for full multi-head, grouped-query and multi-query attention, with real configs as data (Llama 3 70B 327,680 bytes per token at 16 bits, Qwen3-30B-A3B 98,304, gpt-oss-120b 36,864 on its 18 full-attention layers; multi-head latent attention is cited as data only: DeepSeek-V3's latent cache takes 70,272 bytes per token) and how many tokens fit beside the weights, and check a KV cache of the tiny mixture-of-experts model (2 key-value heads, 512 bytes per token) on the simulated GPU with the GPU memory counter; then compute the bytes of the logits a pass returns (positions \u00d7 vocabulary \u00d7 4: 6,656 bytes on the counter for 16 positions of the tiny model's 98-token vocabulary, 262,144 with a 4,096-token output head), read the output head's matrix product and its workgroups in the launch records for both heads, and estimate the matrix work per token as about 2 \u00d7 the active parameters, the reading working one line of it: a 256 \u00d7 256 weight applied to one token's 256 numbers is 65,536 multiplies and 65,536 adds, so 2 operations per weight; the reading adds that tensor parallelism splits a model over a power of two of GPUs, so DeepSeek-V3's at least three GPUs by bytes (model-sizing 1.3) are four or eight in practice, and that it keeps a whole latent cache on every GPU, so the context a GPU holds is a per-GPU budget.",
+          "labs": [
+            {
+              "name": "Compute the KV cache bytes per token of full, grouped-query and sliding-and-full attention from real configs, the tokens that fit beside the weights, and check a KV cache of the tiny mixture-of-experts model on the simulated GPU with the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Predict the bytes of a pass's logits from positions and vocabulary size, run the output head of the tiny model and of a supplied 4,096-token head on the simulated GPU and check the bytes with the GPU memory counter, read each head product's workgroups from its launch record, and estimate the matrix work per token",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Predict memory before and after quantization",
+          "user_description": "You will predict the tiny model's weight bytes after quantization from its bits per weight, scales included (per-channel 8-bit; 4-bit with 16-bit scales in groups of 128: 4.125, and in groups of 32: 4.5; FP8 with one scale per 128 \u00d7 128 block: about 8.002), and which tensors stay in 16 bits (the embedding table, the norms, often the output head: in the tiny model 96% of the parameters sit in the weight matrices of its two layers, so 8-bit weights there take it from about 2.72 MB to about 1.41 MB); then check on the simulated GPU in plain PyTorch that BF16, per-channel 8-bit and group-32 4-bit copies of the tiny model's linear weights, the 4-bit values packed two to a byte by a supplied helper, grow the GPU memory counter by the bytes you predict, scales and 512-byte blocks included. The reading adds the other formats as a table (4-bit with zero points 4.156; MXFP4 4.25; NVFP4 4.5; NF4 4.5, about 4.13 with double quantization) and sizes real models before and after from data (Llama 3 70B 131.4 / 67.7 / 36.8 GiB at BF16 / FP8 / 4-bit weights, so one data-center GPU at a 0.9 share holds 51 requests of 8,192 tokens at BF16, 76 with FP8 weights and 153 with FP8 weights and an FP8 KV cache, with no memory held in reserve, as in model-sizing 2.1 lab 1; Qwen3-30B-A3B 56.9 to about 29 GiB, memory following its total, not its active, parameters; DeepSeek-V3 about 625 GiB (671 billion parameters at 1 byte) in its native FP8 against about 1.25 TiB at BF16; gpt-oss-120b 60.8 GiB as shipped, about 4.47 bits per weight on average, against about 217.6 GiB at BF16).",
+          "labs": [
+            {
+              "name": "Work out the bits per weight of four formats with their scales (8-bit per channel, 4-bit in groups of 128 and of 32, FP8 in 128 x 128 blocks), the tiny model's weight bytes before and after, and the share of its parameters that sits in its layers' matrices",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Make BF16 and per-channel 8-bit copies of the tiny model's linear weights, take group-32 4-bit copies packed two to a byte from a supplied helper, predict each copy's GPU bytes with its scales and 512-byte blocks, and check every prediction with the GPU memory counter on the simulated GPU, in plain PyTorch with no engine",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}
