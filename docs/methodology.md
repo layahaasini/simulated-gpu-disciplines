@@ -33,6 +33,10 @@ Every lesson on a route is **basic** or **advanced**. The basic lessons, taken i
 
 The plan went through multiple review rounds (panel reviews against the design rules, persona walk-throughs as a first-time learner) before being frozen into the JSON here. The machine-checkable part is enforced by [`tools/validate.py`](../tools/validate.py): route scopes resolve, walk orders cover their scope exactly once, capstones and milestones exist, every lesson is levelled, every lesson has 1–3 labs.
 
+## 7. The derivation, run by an agent
+
+Steps 1–2 — gathering posting evidence and distilling it into responsibilities and ship bullets — also run as an agent pipeline in [`agent/`](../agent/): web research with exact quoted phrases and URLs, then distillation grounded in the route's lab catalog. The split is deliberate: judgment runs on the model, enforcement stays deterministic — [`agent/audit.py`](../agent/audit.py) resolves every claimed backing lab against the route, offline, and fails on any unbacked claim. The agent proposes into a staging area; nothing is promoted into `disciplines/` or these pages without passing the audit and a human review.
+
 ## The file formats
 
 **`disciplines/<id>.json`** — one per discipline:
