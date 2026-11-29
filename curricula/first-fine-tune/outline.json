@@ -1,0 +1,289 @@
+{
+  "track_name": "Your First Fine-Tune",
+  "description": "You prepare chat training data, load a small pretrained language model and fine-tune it for one epoch, checking the result on held-out examples it never saw, with the token batches, loss masks, losses, generated replies and training steps running on the simulated GPU while you read the GPU memory they take and the kernel launches they become, and the cleaning and splitting of the data running on the CPU.",
+  "prerequisites": [
+    "LLM Basics",
+    "Python Essentials for Agent Builders",
+    "PyTorch: Shapes",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: Computing With Tensors"
+  ],
+  "total_chapters": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Your First Fine-Tune",
+      "chapters": "1-2",
+      "description": "You prepare chat training data, load a small pretrained language model and fine-tune it for one epoch, checking the result on held-out examples it never saw, with the token batches, loss masks, losses, generated replies and training steps running on the simulated GPU while you read the GPU memory they take and the kernel launches they become, and the cleaning and splitting of the data running on the CPU.",
+      "focus": "Training Data, Fine-Tune and Check on Held-Out Data"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        10
+      ],
+      "required_count": 1,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        3,
+        4,
+        5
+      ],
+      "required_count": 3,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Training Data",
+      "phase": 1,
+      "goal": "By the end you can turn prompt and response pairs into training data: write them one JSON object per line, check one through the chat template, find where a serving template that differs from the training one changes the token IDs, and place a padded batch of their token IDs on the simulated GPU, predicting the GPU memory it takes, drop empty, broken and repeated examples, split off held-out examples the model never trains on, tokenize with a loss mask that covers only the response tokens, reading from the memory counter that a bool mask takes a quarter of a float one and from the launch records that masking skips no GPU work, and batch by length so the GPU stores less padding, with a padded batch giving the same loss as its examples alone in one forward pass of launches instead of one per example.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Format chat examples",
+        "Clean and deduplicate",
+        "Split train and held-out",
+        "Tokenize and mask the loss",
+        "Batch by length",
+        "Check a padded batch's loss"
+      ],
+      "topics": [
+        "training example",
+        "JSONL",
+        "dataset",
+        "deduplication",
+        "held-out set",
+        "train split",
+        "leakage",
+        "loss mask",
+        "pad token",
+        "causal mask"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Format chat examples",
+          "user_description": "You will write prompt and response pairs as one JSON object per line, print one of them rendered through the chat template to check it, find the first token ID at which a serving template that leaves out the end marker differs from the training render, which is why a model must be served with the template it was trained with, and place a batch of examples' token IDs, padded to 16, on the simulated GPU as one int64 tensor, predicting from its shape and entry size the GPU memory it takes and checking the prediction against the memory counter's growth.",
+          "labs": [
+            {
+              "name": "Write prompt and response pairs as JSONL, render one through the chat template, place a batch of examples' token ids, padded to 16, on the simulated GPU as one int64 tensor, and predict the GPU memory that tensor takes, checked against the growth of the GPU memory counter",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Clean and deduplicate",
+          "user_description": "You will remove empty, broken and repeated examples from a dataset and report how many of each kind were dropped.",
+          "labs": [
+            {
+              "name": "Remove empty, broken and repeated examples and report how many of each were dropped",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Split train and held-out",
+          "user_description": "You will split a dataset into training examples and held-out examples the model never trains on, and check that no example is in both.",
+          "labs": [
+            {
+              "name": "Split a dataset into training and held-out examples and check nothing is in both",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Tokenize and mask the loss",
+          "user_description": "You will turn each example into token IDs, build a loss mask that marks the response tokens, store 32 masks on the simulated GPU as bool and as float32 tensors and read from the memory counter that a bool mask takes 1 byte per token against 4, count the marked tokens on the GPU, then show with the loss computed on the GPU that it changes only when a response token changes, and read from the launch records that masking skips no GPU work: 3 marked positions and 16 run the same kernels.",
+          "labs": [
+            {
+              "name": "Turn an example into token ids, build the loss mask that marks the response tokens, store 32 masks on the simulated GPU as a bool tensor and as a float32 tensor and read from the GPU memory counter that a bool mask takes 1 byte per token against 4, and count each mask's marked tokens on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute a masked loss on the simulated GPU, show it changes only when a response token changes, and read from the launch records that masking skips no GPU work: the loss with 3 marked positions and with all 16 marked runs the same named kernels over all 16 positions",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Batch by length",
+          "user_description": "You will group examples of similar length into batches, pad the shorter ones, keep the pad tokens out of the loss mask, place the batches on the simulated GPU and read from the memory counter that grouping by length stores less padding, and count the padded share on the GPU.",
+          "labs": [
+            {
+              "name": "Group examples of similar length into padded batches with pads kept out of the loss mask, place the batches' ids on the simulated GPU and read from the GPU memory counter that grouping by length stores less padding, then count the padded share on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Check a padded batch's loss",
+          "user_description": "You will show on the simulated GPU that a padded batch gives the same loss as its examples run one at a time, because the loss mask leaves the pad tokens out and the causal mask lets each real token look only at the tokens before it, never at the pads placed after it, and read from the launch records that the batch is one forward pass of matrix-product launches against one pass per example.",
+          "labs": [
+            {
+              "name": "Show on the simulated GPU that a padded batch gives the same loss as its examples run one at a time, and read from the launch records that the padded batch is one forward pass of matrix-product launches while the examples alone are one pass each",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Fine-Tune and Check on Held-Out Data",
+      "phase": 1,
+      "goal": "By the end you can load a small pretrained model onto the simulated GPU and generate a reply, reading from the launch records that each new token is one more forward pass of 9 matrix-product launches, measure its average held-out loss before any training with forward launches only, and write the fine-tuning step yourself and fine-tune it for one epoch with it, reading from the memory counter that only the first step grows GPU memory, save a checkpoint and show the held-out loss is now below the starting loss.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Training Data"
+      },
+      "learning_outcomes": [
+        "Load a pretrained model",
+        "Measure the starting loss",
+        "Fine-tune for one epoch"
+      ],
+      "topics": [
+        "pretrained model",
+        "base model",
+        "open-weight",
+        "held-out loss",
+        "starting loss",
+        "epoch",
+        "supervised fine-tuning"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Load a pretrained model",
+          "user_description": "You will load the supplied small pretrained language model (sum-tiny-base, one layer, 17,822 parameters) and its tokenizer from a folder onto the simulated GPU, generate one reply of at most 6 tokens to an arithmetic question, the task this course fine-tunes it for, and read from the launch records that each generated token is one more forward pass of 9 matrix-product launches.",
+          "labs": [
+            {
+              "name": "Load a small pretrained language model onto the simulated GPU, generate one reply, and read from the launch records that every generated token costs one more forward pass of 9 matrix-product launches",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Measure the starting loss",
+          "user_description": "You will compute, on the simulated GPU, the base model's average loss on the 40-example held-out set before any training, weighting each batch by its response tokens, and read from the launch records that measuring it runs one forward pass of 9 matrix-product launches per batch and fewer launches than a training step, which adds a backward pass.",
+          "labs": [
+            {
+              "name": "Compute the base model's average held-out loss before any training, and read from the launch records that measuring it runs one forward pass of 9 matrix-product launches per batch and none of the extra launches a backward pass adds",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Fine-tune for one epoch",
+          "user_description": "You will write the supervised fine-tuning step yourself (clear the gradients, the loss over the response tokens only, backward, one optimizer step), check that it gives the same losses as a reference step, run it on the simulated GPU once over a 120-example slice of the training split, which is one epoch of 30 steps of 4 examples, read from the GPU memory counter that only the first step grows it while every later step reuses the same memory, save a checkpoint, and show the held-out loss is now below the starting loss.",
+          "labs": [
+            {
+              "name": "Write the supervised fine-tuning step of the small language model and check it against the reference step, then fine-tune for one epoch of 30 steps of your step over a 120-example slice, read from the GPU memory counter that only the first step grows it while every later step reuses the same memory, save a checkpoint and show the held-out loss fell",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1311 @@
+{
+  "track_name": "Fine-Tuning in Practice",
+  "description": "You learn to fine-tune well: learning-rate schedules and low-rank adapters written by hand and with PEFT, honest evaluation against the base model across seeds, fitting a run into memory with optimizer-state estimates, bfloat16 autocast and float32 master copies, the matrix products of a training step, gradient accumulation, sequence packing, adapters, recomputed activations, CPU offload, a fused loss, a compiled step and memory snapshots, saving and quantizing the result with torchao, quantization-aware training and adapters over an 8-bit base, tracking, resuming, hashing and diagnosing runs, and data-parallel, sharded and pipelined training on two GPUs, with the training, evaluation, saving and quantizing running on the simulated GPU while you check your predictions of the GPU memory each model copy, gradient, optimizer state and kept activation takes and read from the launch records and runtime logs the kernels each step, adapter, batch and seed launched, and a few of its labs (deciding from hand-written loss curves and seed results, scoring reply text, building a report table, logging, finding and plotting saved runs, and mapping a framework recipe) working on the CPU.",
+  "prerequisites": [
+    "Your First Fine-Tune",
+    "PyTorch: Computing With Tensors",
+    "Maths: Averages and Plots",
+    "LLM Inference Mechanics",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: Dtypes and Devices",
+    "LLM Basics",
+    "PyTorch: Shapes",
+    "Maths: Bits and Matrices",
+    "Python Essentials for Agent Builders",
+    "From Framework to GPU",
+    "Model Sizing"
+  ],
+  "total_chapters": 5,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Fine-Tuning in Practice",
+      "chapters": "1-5",
+      "description": "You learn to fine-tune well: learning-rate schedules and low-rank adapters written by hand and with PEFT, honest evaluation against the base model across seeds, fitting a run into memory with optimizer-state estimates, bfloat16 autocast and float32 master copies, the matrix products of a training step, gradient accumulation, sequence packing, adapters, recomputed activations, CPU offload, a fused loss, a compiled step and memory snapshots, saving and quantizing the result with torchao, quantization-aware training and adapters over an 8-bit base, tracking, resuming, hashing and diagnosing runs, and data-parallel, sharded and pipelined training on two GPUs, with the training, evaluation, saving and quantizing running on the simulated GPU while you check your predictions of the GPU memory each model copy, gradient, optimizer state and kept activation takes and read from the launch records and runtime logs the kernels each step, adapter, batch and seed launched, and a few of its labs (deciding from hand-written loss curves and seed results, scoring reply text, building a report table, logging, finding and plotting saved runs, and mapping a framework recipe) working on the CPU.",
+      "focus": "Training Control and LoRA Adapters, Held-Out Evaluation, Memory, Precision, Saving and Quantizing, Run Tracking and Diagnosis, Training on Two GPUs"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "first-fine-tune": {
+      "course_name": "Your First Fine-Tune",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "required_count": 4,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-averages-and-plots": {
+      "course_name": "Maths: Averages and Plots",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        1,
+        4,
+        6
+      ],
+      "required_count": 3,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        3
+      ],
+      "required_count": 1,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        3,
+        10,
+        13
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "from-framework-to-gpu": {
+      "course_name": "From Framework to GPU",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "model-sizing": {
+      "course_name": "Model Sizing",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Training Control and LoRA Adapters",
+      "phase": 1,
+      "goal": "By the end you can raise and then lower the learning rate with a schedule, see the first step on the simulated GPU move each weight by the rate set while the GPU runs the same launches at every rate, and count one CPU wait per recorded loss, stop training when held-out loss rises above the evaluation before and keep the best weights as one second copy in GPU memory, list a language model's layers by kind and predict the GPU memory of its parameters and buffers, freeze the base model so only trainable parameters hold gradient memory, add a low-rank adapter beside a Linear layer and read its two extra matrix-product launches, attach it on the GPU and train only it with optimizer state for the adapter alone, predict each rank and target set's adapter bytes against the memory counter and see that a higher rank adds no launches, and save an adapter as a file that loads without a GPU and loads back in place, or merge it into the base weights so the forward pass runs 9 matrix-product launches instead of 13, and attach rank-4 adapters to a larger model with the PEFT library, matching its count of trainable values to your own and showing that training moves the adapter and not the base weights.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Schedule the learning rate",
+        "Watch for overfitting",
+        "Name the layers of a language model",
+        "Freeze the base model",
+        "Add a low-rank adapter",
+        "Train only the adapter",
+        "Choose rank and targets",
+        "Merge and save adapters",
+        "Attach adapters with PEFT"
+      ],
+      "topics": [
+        "warmup",
+        "learning-rate schedule",
+        "overfitting",
+        "early stopping",
+        "attention projection",
+        "block",
+        "output layer",
+        "module name",
+        "router",
+        "expert",
+        "frozen parameter",
+        "trainable parameter",
+        "adapter",
+        "setattr",
+        "rank",
+        "adapter training",
+        "optimizer state",
+        "target layers",
+        "adapter file",
+        "merged weights",
+        "PEFT",
+        "adapter config",
+        "lora_A and lora_B",
+        "lora_alpha",
+        "labels"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Schedule the learning rate",
+          "user_description": "You will raise the learning rate over the first 5 steps and lower it afterwards with a provided schedule, show that one optimizer step on GPU weights moves each weight by about the rate you set while the launch records show the same kernels at every rate, and plot the loss of a 15-step run on the simulated GPU beside a 15-step run that kept the rate constant, counting that the run makes the CPU wait for the GPU once per step, to read the loss, and never to set the rate.",
+          "labs": [
+            {
+              "name": "Apply a provided warmup-then-decay schedule to an optimizer, trace the learning rate, show that the first step on GPU weights moves each weight by about the rate set, and read from the launch records that the GPU runs the same kernels for a step at every rate",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Train on the simulated GPU with and without the schedule, plot the two loss curves, and count with the wait counter that recording one loss per step makes the CPU wait for the GPU once per step while setting the rate makes it wait never",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Watch for overfitting",
+          "user_description": "You will decide from supplied training and held-out loss curves, plotted together, at which evaluation training should stop, and then, in a run of at most 25 steps on the simulated GPU, stop training at the first evaluation whose held-out loss is above the one before it and keep the weights of the best evaluation, reading from the GPU memory counter that the kept weights are one second copy on the GPU, not one per evaluation.",
+          "labs": [
+            {
+              "name": "Decide from two loss curves when training should stop",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Stop a fine-tuning run on the simulated GPU when held-out loss starts to rise, keep the best weights, and read from the GPU memory counter that keeping them is one second copy of the weights on the GPU, not one per evaluation",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Name the layers of a language model",
+          "user_description": "You will list the modules of the small language model by name, sort them into attention projections, feed-forward layers and the output layer, count the parameters in each kind, and predict the bytes of its parameters and buffers, checked against the GPU memory counter's growth when the model moves to the simulated GPU.",
+          "labs": [
+            {
+              "name": "List a language model's modules by name, sort them into three kinds, count their parameters, and predict the bytes its parameters and buffers take, checked against the growth of the GPU memory counter when the model moves to the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Freeze the base model",
+          "user_description": "You will switch off gradient tracking for every base model parameter, so its weights can no longer change, count how many parameters still train, predict the bytes their gradients will take, and check with the GPU memory counter on the simulated GPU that after a backward pass only the trainable parameters hold gradient memory: one new matrix's 512 bytes instead of all the weights'.",
+          "labs": [
+            {
+              "name": "Freeze every base model parameter, count how many parameters still train, predict the gradient bytes a backward pass will leave, and check on the simulated GPU with the memory counter that after backward only the trainable parameters hold gradient memory",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_5",
+          "goal": "Add a low-rank adapter",
+          "user_description": "You will add two small matrices beside one Linear layer so that their product is added to its output, show on the simulated GPU that the output is unchanged while one of the two is still all zeros, read from the launch records that the adapter adds two matrix-product launches and one add, then attach such an adapter to a named Linear layer of the language model on the GPU, on the device of the layer it replaces, read from the memory counter that its two matrices were placed on the GPU, and count the values it adds.",
+          "labs": [
+            {
+              "name": "Add two small matrices beside a Linear layer so their product is added to its output, run it on the simulated GPU, and read from the launch records that the adapter's two small products are two matrix-product launches of their own plus one add",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Attach an adapter to one named Linear layer of a language model on the simulated GPU, on the same device as the layer it replaces, read from the GPU memory counter that the adapter's two matrices were placed on the GPU, and count the values it adds",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_6",
+          "goal": "Train only the adapter",
+          "user_description": "You will fine-tune on the simulated GPU for 20 steps with the base model frozen and only the adapter training, compare held-out loss and trained-parameter count with full fine-tuning for the same 20 steps, which supplied code runs for you, and read from the GPU memory counter that the optimizer keeps state for the adapter only.",
+          "labs": [
+            {
+              "name": "Fine-tune on the simulated GPU with the base frozen and only the adapter training, compare with full fine-tuning, and read from the GPU memory counter that the optimizer keeps state for the adapter only",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_7",
+          "goal": "Choose rank and targets",
+          "user_description": "You will work out the size and GPU bytes of an adapter for ranks 4 and 8 on two sets of named Linear layers and check each byte prediction against the GPU memory counter's growth when the adapter is attached on the simulated GPU, then train those four adapters on the GPU for 6 steps each, compare held-out loss and adapter size, and read from the launch records that the higher rank adds no matrix-product launches.",
+          "labs": [
+            {
+              "name": "Work out adapter size and GPU bytes for each rank and target set before training and check each byte prediction against the growth of the GPU memory counter when the adapter is attached on the simulated GPU",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Train adapters of two ranks on two target sets on the simulated GPU, compare held-out loss and size, and read from the launch records that a higher rank makes the adapter's matrices larger but adds no launches",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_8",
+          "goal": "Merge and save adapters",
+          "user_description": "You will save an adapter trained on the simulated GPU on its own, as a file that also loads in a program with no GPU, load it back and read from the GPU memory counter that loading copies its values in place, then add it into the base weights on the GPU, check the merged model's outputs match the adapter model's within a tolerance, and read from the launch records that the merged forward pass runs 9 matrix-product launches against the adapter model's 13.",
+          "labs": [
+            {
+              "name": "Save an adapter trained on the simulated GPU on its own, as a file that also loads in a program with no GPU, load it back, and read from the GPU memory counter that loading copies its values into the adapter's GPU tensors in place",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Add an adapter into the base weights on the simulated GPU, check the merged model matches, and read from the launch records that the merged model's forward pass runs 9 matrix-product launches against the adapter model's 13",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_9",
+          "goal": "Attach adapters with PEFT",
+          "user_description": "You will attach rank-4 adapters to the q_proj and v_proj layers of the supplied tiny-llama model (2 layers, width 256) with the PEFT library on the simulated GPU, check that the library's count of trainable values, 8,192 of 1,370,368, equals the count you work out from the adapter sizes as in 1.7, take three AdamW steps and show that the base q_proj weight is bit-unchanged while every lora_B matrix is no longer all zeros. You will also read from the GPU memory counter that attaching the adapters grows it by their 32,768 bytes, 4 per trainable value.",
+          "labs": [
+            {
+              "name": "Attach rank-4 LoRA adapters to tiny-llama's q_proj and v_proj layers with the PEFT library on the simulated GPU, match the library's count of trainable values to your own count from the adapter sizes, take three AdamW steps and show that only the adapters moved",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "PEFT",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Held-Out Evaluation",
+      "phase": 1,
+      "goal": "By the end you can measure a fine-tuned model against its base on held-out perplexity, with both models resident on the simulated GPU and the memory counter showing the second takes exactly the first one's bytes, and on task accuracy scored by exact match as text, reading from the launch records that each token of a batched reply is one more forward pass, report both in one table, check a second test set of general prompts for regressions while seeing that a batch of 8 prompts launches the same matrix products as one, call a change an improvement only when the 95% confidence interval of its per-seed differences, the paired t-test, leaves out zero, across three seeds whose training steps launch identical kernels, and check a held-out set for examples that leaked from the training data, exactly or as near-copies, reporting the score with and without them.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Compute held-out perplexity",
+        "Score task accuracy",
+        "Compare with the base",
+        "Check for regressions",
+        "Repeat across seeds",
+        "Check a held-out set for contamination"
+      ],
+      "topics": [
+        "accuracy",
+        "exact match",
+        "before-and-after report",
+        "regression check",
+        "forgetting",
+        "reproducibility",
+        "paired t-test",
+        "test-set contamination",
+        "n-gram overlap",
+        "benchmark validity"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Compute held-out perplexity",
+          "user_description": "You will load the base model and the supplied fine-tuned model onto the simulated GPU together, read from the GPU memory counter that the second resident model takes exactly as many bytes as the first, every parameter and buffer, and compute perplexity on the 40-example held-out set for both.",
+          "labs": [
+            {
+              "name": "Load the base and the fine-tuned model onto the simulated GPU together, read from the GPU memory counter that the second resident model takes exactly as many bytes as the first (every parameter and buffer), and compute held-out perplexity for both",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Score task accuracy",
+          "user_description": "You will pull the final number out of replies and score them by exact match as text, never running them as code, then generate on the simulated GPU an answer of at most 6 tokens for each held-out prompt, read from the launch records that a 3-token reply for a batch of 8 prompts costs 3 forward passes of matrix-product launches, and report accuracy, the share of answers that equal the known answer.",
+          "labs": [
+            {
+              "name": "Pull the final number out of each reply and compute accuracy",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Generate an answer for each held-out prompt on the simulated GPU, one batched forward pass per generated token, read from the launch records that a 3-token reply for a batch of 8 prompts costs 3 passes of matrix-product launches, and report accuracy",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Compare with the base",
+          "user_description": "You will report held-out perplexity and accuracy before and after fine-tuning in one table and list which of the two changed by more than a set amount.",
+          "labs": [
+            {
+              "name": "Build one before-and-after table of perplexity and accuracy and list what changed",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Check for regressions",
+          "user_description": "You will run a second test set of 24 general prompts on the simulated GPU for the base and the fine-tuned model, read from the launch records that a batch of 8 prompts launches the same matrix products as one prompt, and report the drop in accuracy and whether it is larger than an allowed amount.",
+          "labs": [
+            {
+              "name": "Run a second test set of general prompts on the simulated GPU, read from the launch records that a batch of 8 prompts launches the same matrix products as one prompt, and report whether fine-tuning made the model worse there",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_5",
+          "goal": "Repeat across seeds",
+          "user_description": "You will call a change an improvement only when the 95% confidence interval of the per-seed differences between two settings run with the same seeds, the numbers that fix a run's random choices (the mean difference plus and minus the t value for n \u2212 1 degrees of freedom times their standard deviation over the square root of n), lies wholly on the better side of zero, which is the verdict of a paired t-test at the 5% level, then fine-tune on the simulated GPU with three seeds for 8 steps each, read from the launch records that the three seeds launch identical kernels, and judge the result with that interval; the reading adds the paired bootstrap for differences far from a normal shape, and why three seeds leave the interval wide.",
+          "labs": [
+            {
+              "name": "Decide from paired seed results, with a 95% confidence interval, whether one setting is an improvement over another",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Fine-tune on the simulated GPU with three seeds, read from the launch records that the three seeds' training steps launch identical kernel lists (the spread between seeds is in the numbers, not in the work), and judge the result with the paired 95% confidence interval",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_6",
+          "goal": "Check a held-out set for contamination",
+          "user_description": "You will check a supplied held-out set against its training set for test-set contamination, exact copies once spaces and case are normalized and near-copies that share a run of 8 words, find the planted ones, and report the accuracy with and without them, showing that the copies raise the score; the reading covers held-out design (split before any tuning, keep a final test set untouched and never choose settings on it), contamination of public benchmarks by web-scraped training data and how papers check for it, and benchmark validity: whether a score measures the skill it is named after.",
+          "labs": [
+            {
+              "name": "Find held-out examples that also sit in the training data, exactly or as near-copies, and report the accuracy with and without them",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Memory, Precision, Saving and Quantizing",
+      "phase": 1,
+      "goal": "By the end you can estimate a fine-tuning step's memory, check its optimizer-state part against the GPU memory counter across the first AdamW step, show from the counter that the outputs kept for backward double with the batch while the estimate does not, read how far one step's peak sits above the estimate and set the estimate against the 288 GiB the GPU reports; train in bfloat16 with autocast on the simulated GPU and see the kept Linear outputs take about half their bytes; work out the forward, data-gradient and weight-gradient products of every Linear layer and read from the runtime log the three matrix-library kernels a layer's training step launches; predict the bytes of float32 and BF16 optimizer moments against the counter and show that BF16 weights without a float32 master copy drop small updates; reach a large batch by accumulating gradients and read that it launches the matrix products once per small batch; pack sequences of different lengths into one row without one reading another, with each sequence's logits, the same per-token loss and a lower peak than padding; show what LoRA shrinks (the trainable values, the file to save, the gradient and optimizer-state bytes and the counter's growth) and what recomputing activations shrinks and the matrix products it launches again; move optimizer state and saved activations to CPU memory and read what the GPU then holds; fuse the output layer with the loss so the full logits are never stored and read the lower peak; compile a training step into generated kernels with the same loss; record a memory snapshot of a training step and see expandable segments remove the split, unused memory of a fragmented allocator; save the tuned model as a folder a new program can load and generate from with or without a GPU, loading back exactly its bytes; quantize its weights to 8 bits per tensor and per row, report the error and the size against float32 and BF16, quantize a model's Linear layers with torchao, rotate a weight before 4-bit rounding and quantize while loading one layer at a time; restore a model from its quantized weights and see a float32 copy take all its bytes while an int8 model keeps about a quarter of the weight bytes, and report the accuracy drops; train with fake quantization and convert the result; and train an adapter over a frozen 8-bit base.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Held-Out Evaluation"
+      },
+      "learning_outcomes": [
+        "Estimate fine-tuning memory",
+        "Run under autocast",
+        "Train in BF16",
+        "Name the matrix products of a training step",
+        "Keep a float32 master copy",
+        "Accumulate gradients",
+        "Pack sequences without mixing them",
+        "Compare LoRA memory",
+        "Recompute activations to save memory",
+        "Keep optimizer state on the CPU",
+        "Fuse the output layer and the loss",
+        "Compile a training step",
+        "Take a memory snapshot",
+        "Save a loadable folder",
+        "Quantize weights to int8 and plan formats",
+        "Rotate before 4-bit rounding",
+        "Check accuracy after quantizing",
+        "Train with fake quantization",
+        "Train an adapter on an 8-bit base",
+        "Quantize while loading"
+      ],
+      "topics": [
+        "training memory",
+        "activation",
+        "workspace",
+        "autocast",
+        "BF16",
+        "mixed precision",
+        "forward product",
+        "data gradient",
+        "transpose letters",
+        "optimizer moments",
+        "master copy",
+        "lost update",
+        "data-parallel size",
+        "stochastic rounding",
+        "gradient accumulation",
+        "effective batch size",
+        "packing",
+        "position id",
+        "block-diagonal mask",
+        "contamination",
+        "gradient checkpointing",
+        "CPU offload",
+        "saved activation",
+        "ZeRO-Offload and FSDP2",
+        "fused kernel",
+        "fused linear cross-entropy",
+        "GELU",
+        "torch.compile",
+        "generated kernel",
+        "Triton",
+        "memory snapshot",
+        "allocation event",
+        "segment",
+        "fragmentation",
+        "expandable segments",
+        "model folder",
+        "dequantize",
+        "per-row scale",
+        "outlier",
+        "torchao",
+        "Hadamard matrix",
+        "orthogonal matrix",
+        "Hadamard rotation",
+        "accuracy drop",
+        "deployed weights",
+        "fake quantization",
+        "quantization-aware training",
+        "convert",
+        "QLoRA",
+        "quantize while loading"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Estimate fine-tuning memory",
+          "user_description": "You will estimate the memory of weights, gradients and optimizer state from parameter counts and check the optimizer-state estimate against the GPU memory counter across the first AdamW step on the simulated GPU, with and without frozen layers; add up the bytes of the outputs a backward pass keeps, read from the counter that holding them takes exactly those bytes and twice as many for a batch twice as large while the estimate stays the same; and read the peak memory counter for one training step, report how far it sits above your total, and set your total against the memory the GPU reports, 309,220,868,096 bytes, which is 288 GiB (of 2^30 bytes), not 288 GB.",
+          "labs": [
+            {
+              "name": "Estimate the memory of weights, gradients and optimizer state from parameter counts and check the optimizer-state estimate against the GPU memory counter: the first AdamW step on the simulated GPU grows it by two values per trainable parameter value, and only for the parameters that train",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Collect the Linear and LayerNorm outputs a backward pass would keep, held on the simulated GPU, add up their bytes, read from the GPU memory counter that holding them takes exactly those bytes and twice as many for a batch twice as large, and show the weights, gradients and optimizer-state estimate does not grow with the batch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Take one training step on the simulated GPU, read its peak from the supplied peak memory counter, and report how far the peak sits above your estimate of weights, gradients, optimizer state and activations: the rest is the GPU maths library's workspace",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Run under autocast",
+          "user_description": "You will run a module on the simulated GPU in float32 and again in bfloat16 with autocast, and compare the output's dtype and values with the float32 output.",
+          "labs": [
+            {
+              "name": "Run a module on the simulated GPU in float32 and in bfloat16 with autocast, compare the two outputs, and read in the launch records that autocast ran other matrix kernels",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Train in BF16",
+          "user_description": "You will run 10 fine-tuning steps in bfloat16 (written BF16) with autocast on the simulated GPU, read from the GPU memory counter that the Linear outputs a backward pass keeps take about half their float32 bytes, compare the held-out loss with 10 steps in float32, and report which part of the memory estimate got smaller.",
+          "labs": [
+            {
+              "name": "Fine-tune in BF16 with autocast on the simulated GPU, read from the GPU memory counter that the Linear outputs a backward pass keeps take about half the bytes they take in float32, compare the held-out loss with float32 training, and say which part of the memory estimate shrank",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Name the matrix products of a training step",
+          "user_description": "You will work out from a Linear layer's sizes and the batch's tokens the three matrix products one training step runs for it, the forward product, the data-gradient product and the weight-gradient product, each as M x K x N, list them for the 7 Linear layers of one tiny-llama block from its config, and predict 3 matrix-library launches per Linear layer; then run one BF16 forward and backward pass of a Linear(512 -> 384) on 256 rows on the simulated GPU and read from the runtime log that it ran 3 kernels whose names start `Cijk_`, the two backward ones with transpose letters (`Ailk`) different from the forward one's (`Alik`) and a tile size (`MT..x..x..`) of their own, while the input gradient matches a float32 CPU reference within 1e-2.",
+          "labs": [
+            {
+              "name": "Work out the forward, data-gradient and weight-gradient products of a Linear layer as M x K x N, list them for every Linear layer of one tiny-llama block, predict the matrix-library launches of a training step, and read from the runtime log of one BF16 step on the simulated GPU the three `Cijk_` kernels it launched and their transpose letters",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Keep a float32 master copy",
+          "user_description": "You will predict the bytes AdamW's two moments take for tiny-llama's 1,362,176 parameter values in float32 and in BF16 (10,897,408 and 5,448,704 before rounding to whole 512-byte blocks) and check each against the growth of the GPU memory counter when your own AdamW step creates them on the simulated GPU, its float32 update matching torch.optim.AdamW; then show that 20 updates of -0.001 leave a BF16 weight of 1.0 at exactly 1.0 while a float32 master copy reaches 0.98, count how many values of a BF16 copy of sum-tiny-base one AdamW step at learning rate 1e-5 leaves unchanged without and with a float32 master copy, and compare the held-out loss after 10 steps in float32, with BF16 moments and a float32 master copy, and in pure BF16.",
+          "labs": [
+            {
+              "name": "Predict the bytes of AdamW's two moments in float32 and in BF16 for tiny-llama, write the AdamW update with moments of either dtype, and check the bytes against the GPU memory counter when the moments are made on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show that small updates to BF16 weights are lost without a float32 master copy, count the values one AdamW step leaves unchanged in a BF16 copy of sum-tiny-base, and compare the held-out loss of 10 steps in three precisions on the simulated GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Accumulate gradients",
+          "user_description": "You will reach a large batch on a small memory budget on the simulated GPU by adding up gradients over several equal small batches, each loss divided by the number of batches, before one optimizer step, show the result matches one large batch's gradient within a tolerance, and read from the launch records that 4 accumulated batches launch 4 times the matrix products of the one large batch.",
+          "labs": [
+            {
+              "name": "Add up gradients over several small batches on the simulated GPU, show they match one large batch, and read from the launch records that accumulating over k small batches launches k times the matrix products of the one large batch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_7",
+          "goal": "Pack sequences without mixing them",
+          "user_description": "You will pack four sequences of 5, 17, 9 and 30 tokens into one row of 61 tokens with position ids that restart at each sequence and a block-diagonal causal mask, predict that padding them to 30 takes 120 slots for the same 61 real tokens, and show with tiny-llama on the simulated GPU that the packed row's logits equal each sequence run alone, that a plain causal mask over the packed row changes the logits of sequences 2 to 4, that the sum of the token losses divided by the 57 tokens predicted (each sequence predicts its length minus one) equals the padded batch's per-token loss while the mean of the four per-sequence means does not, that, after a warm-up pass of each shape, the packed pass peaks lower on the GPU memory counter than the padded batch (907,264 against 1,742,336 bytes measured), and that the attention work, the sum of squared lengths, is 1,295 against 3,600 when padded.",
+          "labs": [
+            {
+              "name": "Pack four sequences of different lengths into one row with restarting position ids and a block-diagonal causal mask, and show with tiny-llama on the simulated GPU that the packed row gives each sequence's own logits and the padded batch's per-token loss, and that after a warm-up pass of each shape its peak on the GPU memory counter is below the padded batch's, while a plain causal mask lets sequences read each other",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_8",
+          "goal": "Compare LoRA memory",
+          "user_description": "You will take two steps of full fine-tuning and two steps of LoRA on the same model on the simulated GPU and compare what trains: the number of trainable values, the weight tensors that changed, the size of the file that must be saved, and the gradient and optimizer-state bytes, then read the GPU memory counter after a throwaway first step and see that LoRA grows it less because the frozen weights get no gradients and no optimizer state.",
+          "labs": [
+            {
+              "name": "Compare full fine-tuning with LoRA on the simulated GPU by what trains: the number of trainable values, the weights that change, the size of what must be saved, the gradient and optimizer-state bytes you predict, and the GPU memory counter, read after a throwaway first step, which grows less for LoRA because the frozen weights get no gradients and no optimizer state",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_9",
+          "goal": "Recompute activations to save memory",
+          "user_description": "You will keep fewer activations during the forward pass on the simulated GPU and let backward recompute them (gradient checkpointing), read from the GPU memory counter that the forward pass keeps fewer bytes for backward, from the launch records that backward launches every block's matrix products a second time, and show that each layer's forward now runs twice and the gradients stay the same within a tolerance.",
+          "labs": [
+            {
+              "name": "Use gradient checkpointing on the simulated GPU, read from the GPU memory counter that the forward pass now keeps fewer bytes for backward, from the launch records that backward launches every block's matrix products a second time, and show the gradients stay the same",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_10",
+          "goal": "Keep optimizer state on the CPU",
+          "user_description": "You will run Adam with its moments and a float32 master copy on the CPU, copying the gradients to the host and the updated weights back, and read from the GPU memory counter that the step grows GPU memory by 0 bytes against 12,612,608 for Adam's moments on the GPU, with parameters equal to GPU Adam's within 1e-6; then hold a forward pass's saved activations in CPU memory with save_on_cpu and read that the bytes the GPU holds after the forward pass fall from 3,147,264 to 512 while the step's peak rises from 6,831,616 to 7,876,096, because backward brings them back, with identical gradients.",
+          "labs": [
+            {
+              "name": "Keep Adam's moments and a float32 master copy of the weights on the CPU, read from the GPU memory counter that the optimizer step then adds nothing on the simulated GPU, and show the weights match Adam run on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Hold the activations a forward pass saves for backward in CPU memory with save_on_cpu, read from the GPU memory counter what the GPU then keeps after the forward pass and what the whole step peaks at on the simulated GPU, and show the gradients do not change",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_11",
+          "goal": "Fuse the output layer and the loss",
+          "user_description": "You will predict the bytes the float32 logits of 256 rows against the supplied 4,096-token output head take (4,194,304), compute the cross-entropy once as logits then loss and once with Liger's fused linear cross-entropy, which never stores all the logits, and show on the simulated GPU that the two losses agree within 1e-5 and the gradients of the hidden rows and of the head within 1e-6 while the fused pass's peak memory counter (13,370,880 bytes on the measured build) is below the unfused one's (17,040,384), then say why the course model's 62-token output layer gains nothing.",
+          "labs": [
+            {
+              "name": "Predict the bytes of a large vocabulary's logits, compute the cross-entropy once from stored logits and once with Liger's fused linear cross-entropy, and show on the simulated GPU that the losses and gradients agree while the fused pass peaks lower",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "Hugging Face Transformers",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_12",
+          "goal": "Compile a training step",
+          "user_description": "You will compile the training step of a small network (Linear 64 -> 128, GELU, Linear 128 -> 10, cross-entropy, a batch of 32) with torch.compile on the simulated GPU, using the supplied setting that stops the compiler timing candidate settings on the simulator, show that its loss equals the eager step's to 6 decimals and its gradients within 1e-7, and read from the launch records that the compiled step runs 6 generated kernels named `triton_poi_fused_...` or `triton_per_fused_...` where the eager step runs separate GELU, softmax, loss and sum kernels, with matrix-library products in both.",
+          "labs": [
+            {
+              "name": "Compile a small network's training step with torch.compile on the simulated GPU, show its loss and gradients equal the eager step's, and read from the launch records that the compiled step runs generated Triton kernels where the eager step runs separate kernels",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_13",
+          "goal": "Take a memory snapshot",
+          "user_description": "You will record the GPU memory history of one AdamW training step of tiny-llama on the simulated GPU, replay its allocation and free events to the peak of live bytes and show it equals the peak memory counter minus the bytes of the weights allocated before recording, and read the two largest allocations and the stack frames that made them; then make 20 holes of 3 MiB in GPU memory, ask for 24 MiB and read from the allocator's segments that by default it adds a new segment and leaves 82 MiB split and unused, while with expandable segments switched on it grows one segment and leaves none unused.",
+          "labs": [
+            {
+              "name": "Record the GPU memory history of one training step of tiny-llama on the simulated GPU, replay its allocation events to the peak of live bytes, and show the replayed peak equals the peak memory counter minus what was in use before recording",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Fragment GPU memory with blocks of two sizes, then ask for a larger block, and read from the allocator's segments on the simulated GPU that the default allocator adds a new segment and leaves split memory unused while expandable segments grow one segment and leave none",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_14",
+          "goal": "Save a loadable folder",
+          "user_description": "You will save the weights, config and tokenizer of a model on the simulated GPU in one folder that a newly started Python program can load and generate from, both on the GPU and in a process with no GPU, and read from the GPU memory counter that the loaded model takes exactly the bytes of the one you saved.",
+          "labs": [
+            {
+              "name": "Save weights, config and tokenizer of a model on the simulated GPU in one folder that a newly started Python program can load, on the GPU and on a machine without one, and read from the GPU memory counter that the loaded folder's model takes exactly the bytes of the model that was saved",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_15",
+          "goal": "Quantize weights to int8 and plan formats",
+          "user_description": "You will convert a fine-tuned weight tensor on the simulated GPU to 8-bit whole numbers with a scale, which is called quantization, once with one scale for the tensor and once with one scale per row, convert it back and report the largest error of each on a copy with one planted outlier row, and read from the GPU memory counter that the int8 copy takes exactly a quarter of the float32 bytes and half of the BF16 bytes; then quantize tiny-llama's Linear layers in place with torchao (quantize_ with Int8WeightOnlyConfig), show its weights are now int8 tensors on the GPU whose logits keep the float model's top token at every one of 16 positions, and plan a format per layer under a byte budget that keeps the most sensitive layer in 16 bits.",
+          "labs": [
+            {
+              "name": "Convert a weight tensor to 8-bit whole numbers on the simulated GPU with one scale for the tensor and with one scale per row, convert back and report the largest error of each on a copy with a planted outlier row, and predict the bytes of the float32, BF16 and int8 copies, read from the GPU memory counter: the int8 copy takes a quarter of the float32 bytes and half of the BF16 bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Quantize every Linear layer of tiny-llama in place with torchao's quantize_ and Int8WeightOnlyConfig on the simulated GPU, check that its weights are now int8 tensors whose logits keep the float model's top token, predict the bytes of each layer at 16 and 8 bits, and plan a format per layer under a byte budget that keeps the most sensitive layer in 16 bits",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_16",
+          "goal": "Rotate before 4-bit rounding",
+          "user_description": "You will show on a weight with planted outlier channels that a 32-wide Hadamard rotation before 4-bit block rounding on the simulated GPU lowers the rounding error, while the product is unchanged when nothing is rounded.",
+          "labs": [
+            {
+              "name": "Rotate a weight with planted outlier channels by a 32-wide Hadamard matrix before 4-bit block rounding on the simulated GPU and show the rounding error falls while the product is unchanged when nothing is rounded",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_17",
+          "goal": "Check accuracy after quantizing",
+          "user_description": "You will restore the model from its quantized weights on the simulated GPU as a float32 copy and read from the GPU memory counter that it takes exactly the bytes of the original, then keep the weights in int8 with torchao, as a deployed model does, and read that the GPU now holds about a quarter of the Linear weights' bytes plus their scales, rerun the held-out accuracy test on both and report each drop.",
+          "labs": [
+            {
+              "name": "Restore a model from its quantized weights on the simulated GPU as a float32 copy and read from the GPU memory counter that it takes exactly the bytes of the original (quantizing saved file space, not GPU memory, once the weights are float32 again), then keep the Linear weights in int8 with torchao as a deployed model does and read that the GPU holds far fewer bytes, rerun held-out accuracy on both and report each drop",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_18",
+          "goal": "Train with fake quantization",
+          "user_description": "You will prepare tiny-llama for quantization-aware training with torchao (QATConfig over an int4-weight, int8-activation config with groups of 32) on the simulated GPU, read from the GPU memory counter that preparing adds no bytes, count with forward hooks the 45 calls of its fake-quantize modules in one forward pass, and show the fake-quantized loss differs from the plain loss; then train the prepared model for 2 steps on the CPU, convert it on the GPU and show that the converted model's loss equals its fake-quantized loss within 1e-3 and that its Linear weights are now stored as int8 values.",
+          "labs": [
+            {
+              "name": "Prepare tiny-llama for quantization-aware training with torchao on the simulated GPU, read from the GPU memory counter that preparing adds no bytes, count the fake-quantize calls of one forward pass with forward hooks, and show the fake-quantized loss differs from the plain loss",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Train a prepared tiny-llama for 2 steps on the CPU, convert it on the simulated GPU, and show that the converted model's loss equals its fake-quantized loss and that its Linear weights are now stored as int8 values",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_19",
+          "goal": "Train an adapter on an 8-bit base",
+          "user_description": "You will quantize tiny-llama's Linear layers to int8 with torchao as a frozen base, read from the GPU memory counter that its Linear weights now take about a quarter of their float32 bytes, attach rank-4 PEFT adapters to q_proj and v_proj, take three AdamW steps on the simulated GPU and show that the loss changes, that only the 8,192 adapter values receive gradients and that the int8 base weights stay bit-unchanged, which is the idea behind QLoRA.",
+          "labs": [
+            {
+              "name": "Quantize tiny-llama's Linear layers to int8 with torchao as a frozen base, read from the GPU memory counter what that frees, attach rank-4 PEFT adapters to q_proj and v_proj, train three steps on the simulated GPU and show that only the adapters receive gradients while the int8 base stays bit-unchanged",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "PEFT",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_20",
+          "goal": "Quantize while loading",
+          "user_description": "You will predict from each layer's bytes the GPU peak of loading a whole 16-bit model and then making its FP8 copies against quantizing it to FP8 while loading it, one layer at a time, then load the model that second way on the simulated GPU and read from the GPU's peak memory counter that the peak is the 8-bit model plus twice its largest 16-bit layer (its 16-bit copy and the temporary of the division), below the first way's.",
+          "labs": [
+            {
+              "name": "Predict the GPU peak of loading a 16-bit model and then quantizing it against quantizing it to FP8 while loading, one layer at a time, then quantize a model while loading it on the simulated GPU and read from the peak memory counter that the peak is the 8-bit model plus twice its largest 16-bit layer",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Run Tracking and Diagnosis",
+      "phase": 1,
+      "goal": "By the end you can log each run to its own folder and compare logged runs on one chart, resume a stopped run so its loss curve matches a run that never stopped and see the optimizer's state return to GPU memory, test whether a run repeats exactly and read that both runs launched identical kernels, prove two runs bit-identical by hashing each step's loss and gradient norm, find the first module where a planted difference enters and see that a row-by-row hash catches two swapped tokens of a routing map that a whole-tensor sum misses, find from the gradient norm the step where a loss blows up on the simulated GPU though every step launched the same kernels, stop it with gradient clipping and its extra launches, find with the maths library's numerics scanner the first matrix product that produced a NaN, and report a training bug as a short script that fails the same way every time and still launches the failing step's kernels, with the software versions and the GPU it ran on.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Held-Out Evaluation"
+      },
+      "learning_outcomes": [
+        "Log a run",
+        "Resume a training run",
+        "Compare tracked runs",
+        "Check run determinism",
+        "Prove two runs identical by hashing",
+        "Debug unstable training",
+        "Write a reproduction report"
+      ],
+      "topics": [
+        "run log",
+        "run folder",
+        "resume",
+        "training state",
+        "determinism",
+        "gradient norm",
+        "hash",
+        "struct.pack",
+        "dropout",
+        "routing map",
+        "NumPy",
+        "gradient clipping",
+        "numerics scanner",
+        "HIPBLASLT_* variables",
+        "minimal reproduction",
+        "bug report"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Log a run",
+          "user_description": "You will write each run's settings, seed and metrics to its own folder and, from the folders alone, name the run that produced a given loss curve.",
+          "labs": [
+            {
+              "name": "Write a run's settings, seed and metrics to its own folder",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Name the run that produced a given loss curve, from the run folders alone",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Resume a training run",
+          "user_description": "You will save parameters, optimizer state and step number together, stop a run on the simulated GPU after 8 steps, read from the GPU memory counter that loading the state puts the optimizer's moment tensors back on the GPU, continue for 8 more steps, and show the loss curve matches a 16-step run that was never stopped.",
+          "labs": [
+            {
+              "name": "Save training state on the simulated GPU, stop, resume, read from the GPU memory counter that loading the state puts the optimizer's moment tensors back on the GPU, and show the loss curve matches an unbroken run",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Compare tracked runs",
+          "user_description": "You will load several logged runs and plot their held-out loss on one chart with a legend that names each run's settings.",
+          "labs": [
+            {
+              "name": "Plot several logged runs' held-out loss on one chart with a legend naming their settings",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Check run determinism",
+          "user_description": "You will run the same 8-step training job twice on the simulated GPU with the same seed, read from the launch records that the two runs launched identical kernels, wave instructions included, compare the parameters, and report whether the run is deterministic, meaning it repeats exactly.",
+          "labs": [
+            {
+              "name": "Run the same training job twice on the simulated GPU with one seed, read from the launch records that the two runs launched identical kernels, record for record, wave instructions included, and report whether the parameters repeat exactly",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Prove two runs identical by hashing",
+          "user_description": "You will hash the float bits of each step's loss and gradient norm, the size of all gradients taken together, with SHA-256 for two 3-step runs of tiny-llama in two separate processes on the simulated GPU and show every hash matches; then plant an unseeded dropout in one feed-forward layer of a second run, find the first step whose hashes differ and, with supplied forward hooks that hand you each module's input and output to hash, name the first module whose input hashes match and whose output hashes differ; and show that two routing maps of the supplied tiny mixture-of-experts model's top-2 experts with two tokens swapped have the same whole-tensor sum but different row-by-row hashes. You will also count with the CPU-wait counter that hashing a GPU tensor waits for the GPU, twice per module.",
+          "labs": [
+            {
+              "name": "Hash the float bits of each step's loss and gradient norm with SHA-256, show that two 3-step runs of tiny-llama in two separate processes on the simulated GPU give the same hash at every step, and find the first step at which a run with a planted difference stops matching",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Hash every module's input and output with forward hooks to name the first module where a planted difference enters a forward pass on the simulated GPU, and show that hashing a routing map row by row catches two swapped tokens that a whole-tensor sum misses",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "NumPy",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Debug unstable training",
+          "user_description": "You will log the gradient norm at every step of a run on the simulated GPU, find the step where its loss blows up, read from the launch records that every step up to the blow-up launched the same kernels, then stop the blow-up on the GPU with gradient clipping and see that clipping adds the same norm-and-scale launches to every step; and plant a NaN in a float16 matrix product and find with the GPU maths library's numerics scanner the first product that produced it, whose log names the call and its sizes.",
+          "labs": [
+            {
+              "name": "Log the gradient norm at every step of a run on the simulated GPU, find where its loss blows up, and read from the launch records that every step up to the blow-up launched the same kernels: the blow-up is in the numbers, not in the work",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Stop a loss blow-up on the simulated GPU with gradient clipping, and read from the launch records that clipping adds the same norm-and-scale launches to every step",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Plant a NaN in a float16 matrix product on the simulated GPU, predict how many NaNs the product holds, and switch on the GPU maths library's numerics scanner so that its log names the first product that made one and its sizes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_7",
+          "goal": "Write a reproduction report",
+          "user_description": "You will cut a training bug on the simulated GPU down to a short script that fails the same way every time, read from the launch records that its one step still launches every kernel of the long script's failing step, and write a report giving the software versions, the GPU's name, architecture and compute units read live, the steps, and the expected and the actual result.",
+          "labs": [
+            {
+              "name": "Cut a training bug on the simulated GPU down to a short script that fails the same way every time, and read from the launch records that the short script's one step still launches every kernel of the long script's failing step",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a reproduction report with the software versions, the simulated GPU's name, architecture and compute units, the steps, and the expected and actual result",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "Training on Two GPUs",
+      "phase": 1,
+      "goal": "By the end you can split each batch between two ranks on the two simulated GPUs and average their gradients with one put per step so that they equal the full-batch gradient, shard the parameters and their optimizer state across the two ranks with an all-gather and a reduce-scatter built from puts and read from the GPU memory counter that each rank holds under half the one-GPU state, run a model split into two pipeline stages through a one-forward-one-backward schedule whose idle slots you count, its gradients equal to one GPU's, map the settings of a framework's post-training recipe onto the run this course has built, and name the standard collectives these puts carry out as MPI and torch.distributed call them.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Memory, Precision, Saving and Quantizing"
+      },
+      "learning_outcomes": [
+        "Average gradients across two GPUs",
+        "Gather and scatter halves with puts",
+        "Shard the optimizer state",
+        "Schedule a pipeline",
+        "Map a framework recipe onto your run",
+        "Name the standard collectives"
+      ],
+      "topics": [
+        "rank of a process",
+        "put",
+        "Infinity Fabric and xGMI",
+        "symmetric memory",
+        "barrier",
+        "mpirun",
+        "shard",
+        "reduce-scatter",
+        "ZeRO",
+        "stage",
+        "micro-batch",
+        "1F1B schedule",
+        "bubble",
+        "training recipe",
+        "Primus",
+        "YAML",
+        "context parallelism",
+        "collective",
+        "MPI",
+        "torch.distributed",
+        "process group",
+        "communication backend",
+        "broadcast",
+        "NCCL"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Average gradients across two GPUs",
+          "user_description": "You will split each 8-example batch between two ranks, one on each simulated GPU, run the forward and backward pass of sum-tiny-base on each half, send your flattened gradient to the other rank with one put through the supplied MoRI helper and average it with the one you receive, predict the 71,288 bytes each rank puts per step, and show over 10 steps that the averaged gradient equals the full-batch gradient worked out on the CPU and that both ranks' parameters stay bit-identical.",
+          "labs": [
+            {
+              "name": "Split each 8-example batch between two ranks on the two simulated GPUs, average the flattened gradients with one put per step through the supplied MoRI helper, and show over 10 steps that the averaged gradient equals the full-batch gradient and that both ranks stay bit-identical",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Gather and scatter halves with puts",
+          "user_description": "You will split sum-tiny-base's 17,822 flattened parameters into two halves of 8,911 values, one kept by each rank on the two simulated GPUs, gather the full parameters from both halves with puts through the supplied MoRI helper (an all-gather) and check that each rank then holds the whole vector bit for bit, run one forward and backward pass on each rank's half of the batch, send the other rank its half of your gradient and average it with your own (a reduce-scatter), predict the 35,644 bytes each put carries, and show that each rank's half equals that half of the full-batch gradient worked out on the CPU within 1e-5.",
+          "labs": [
+            {
+              "name": "Split sum-tiny-base's flattened parameters into two halves, one per rank on the two simulated GPUs, gather the full parameters from both halves with puts through the supplied MoRI helper and check them against the whole vector, then reduce-scatter one step's gradients with puts and show each rank's half equals that half of the full-batch gradient",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Shard the optimizer state",
+          "user_description": "You will keep on each rank only its half of sum-tiny-base's flattened parameters, 8,911 values, and their two AdamW moments, while the supplied job gathers the parameters and reduce-scatters the gradients with the puts of 5.2, predict and read from the GPU memory counter that the sharded state takes 107,520 bytes per rank against 228,864 for the whole model's parameters and moments on one GPU, and show with SGD that the parameters after 10 steps equal a one-GPU run within 1e-6.",
+          "labs": [
+            {
+              "name": "Keep half of sum-tiny-base's flattened parameters and their AdamW moments on each rank while the supplied job gathers the full parameters and reduce-scatters the gradients with the puts of 5.2, read from the GPU memory counter that the sharded state is under half the one-GPU state, and show with SGD that 10 steps equal a one-GPU run",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Schedule a pipeline",
+          "user_description": "You will split sum-deep-base's 4 layers over the two ranks, embeddings and blocks 0 and 1 on the first, blocks 2 and 3, the final norm, the output layer and the loss on the second, extend the supplied step table of a one-forward-one-backward schedule for 2 micro-batches to 4 micro-batches of 2 examples, predict the 3,840 bytes of each activation sent forward and each gradient sent back, run the schedule with the supplied put, and show that the table has 10 slots with 2 idle slots per stage, 2(p - 1) for p = 2 stages, and that all 70 parameter gradients equal the one-GPU full-batch gradient within 1e-6.",
+          "labs": [
+            {
+              "name": "Extend the supplied step table of a one-forward-one-backward schedule for two stages and two micro-batches to four micro-batches, predict the bytes each stage sends, run sum-deep-base split over the two simulated GPUs through it with the supplied MoRI helper, and show the gradients equal one GPU's",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Map a framework recipe onto your run",
+          "user_description": "You will read a supplied excerpt of a Primus post-training recipe, a YAML file that a supplied reader flattens to dotted keys, map each setting this course has taught (learning rate and its schedule, LoRA rank, alpha and target layers, precision, micro and global batch sizes, and the tensor, pipeline and context parallel sizes) onto the matching setting of this course's LoRA run, list the settings with no match here, and compute from the recipe's batch sizes the gradient-accumulation steps Megatron derives for a data-parallel size, and the optimizer-state bytes per rank.",
+          "labs": [
+            {
+              "name": "Read a supplied excerpt of a Primus post-training recipe, flattened to dotted keys by the supplied reader, map each setting this course has taught onto this course's LoRA run, list the settings with no match, and compute the gradient-accumulation steps Megatron derives from the recipe's batch sizes and the optimizer-state bytes per rank",
+              "tools": [
+                "Python",
+                "Megatron",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Name the standard collectives",
+          "user_description": "You will write plain-Python functions that give what each rank holds after all_reduce, all_gather, reduce_scatter and broadcast of small per-rank lists, for 2 and 4 ranks, and check them against hand-worked results; the reading matches each step of this chapter (the averaged gradient of 5.1, the gather and the half-gradient exchange of 5.2) to the collective it carries out, and explains collective semantics as MPI defines them and as torch.distributed exposes them, a process group of ranks and a communication backend that moves the bytes (gloo on CPUs; NCCL, NVIDIA's library, on its GPUs), while every lab of this course moves its bytes through MoRI.",
+          "labs": [
+            {
+              "name": "Write what all_reduce, all_gather, reduce_scatter and broadcast leave on each rank, as plain-Python functions over per-rank lists, and check them for 2 and 4 ranks",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ]
+}

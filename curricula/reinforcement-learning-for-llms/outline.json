@@ -1,0 +1,1552 @@
+{
+  "track_name": "Reinforcement Learning for LLMs",
+  "description": "You learn reinforcement learning from a slot-machine game up to training a language model with rewards: policies, policy gradients, reuse of old samples, group advantages, replaying saved tokens, rollout-trainer mismatches from quantized layers and flipped experts, KL penalties and GRPO, training on preference pairs with DPO, weight sync to a rollout worker, distillation, verifiers and reward design, multi-turn rollouts and the diagnosis of a failing run, with most of its labs running on the simulated GPU as batches of thousands of bandit pulls, episodes, policies, answer groups or rollouts at once while you read from the launch records, the GPU memory counter and the count of CPU waits what each batch became there, and the rest (the grid's single-episode contract, the verifiers and other text checks, token re-encoding and reading saved logs) working on the CPU.",
+  "prerequisites": [
+    "Maths: Change and Chance",
+    "PyTorch: Shapes",
+    "PyTorch: First Tensors",
+    "Linux and Shell on a GPU Machine",
+    "PyTorch: Dtypes and Devices",
+    "PyTorch: Computing With Tensors",
+    "LLM Inference Mechanics",
+    "Maths: Averages and Plots",
+    "Maths: Bits and Matrices",
+    "Python Essentials for Agent Builders",
+    "LLM Basics",
+    "Your First Fine-Tune",
+    "Fine-Tuning in Practice",
+    "Model Sizing"
+  ],
+  "total_chapters": 10,
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Reinforcement Learning for LLMs",
+      "chapters": "1-10",
+      "description": "You learn reinforcement learning from a slot-machine game up to training a language model with rewards: policies, policy gradients, reuse of old samples, group advantages, replaying saved tokens, rollout-trainer mismatches from quantized layers and flipped experts, KL penalties and GRPO, training on preference pairs with DPO, weight sync to a rollout worker, distillation, verifiers and reward design, multi-turn rollouts and the diagnosis of a failing run, with most of its labs running on the simulated GPU as batches of thousands of bandit pulls, episodes, policies, answer groups or rollouts at once while you read from the launch records, the GPU memory counter and the count of CPU waits what each batch became there, and the rest (the grid's single-episode contract, the verifiers and other text checks, token re-encoding and reading saved logs) working on the CPU.",
+      "focus": "Agents and Rewards, Policies and Probabilities, Train a Policy With REINFORCE, Reusing Rollouts, LLM Rollouts and Group Advantages, GRPO Training, Verifiers and Reward Design, Multi-Turn Rollouts, Safety, Fairness and Responsible Release, RL Run Diagnosis and Capstone"
+    }
+  ],
+  "required_prerequisite_chapters": {
+    "maths-change-and-chance": {
+      "course_name": "Maths: Change and Chance",
+      "required_chapters": [
+        1,
+        2,
+        4
+      ],
+      "required_count": 3,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-shapes": {
+      "course_name": "PyTorch: Shapes",
+      "required_chapters": [
+        1,
+        2,
+        3
+      ],
+      "required_count": 3,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-first-tensors": {
+      "course_name": "PyTorch: First Tensors",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "linux-and-shell-on-a-gpu-machine": {
+      "course_name": "Linux and Shell on a GPU Machine",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-dtypes-and-devices": {
+      "course_name": "PyTorch: Dtypes and Devices",
+      "required_chapters": [
+        1,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 3,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "pytorch-computing-with-tensors": {
+      "course_name": "PyTorch: Computing With Tensors",
+      "required_chapters": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "required_count": 4,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-inference-mechanics": {
+      "course_name": "LLM Inference Mechanics",
+      "required_chapters": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "required_count": 4,
+      "total_chapters": 10,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-averages-and-plots": {
+      "course_name": "Maths: Averages and Plots",
+      "required_chapters": [
+        1
+      ],
+      "required_count": 1,
+      "total_chapters": 1,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "maths-bits-and-matrices": {
+      "course_name": "Maths: Bits and Matrices",
+      "required_chapters": [
+        2,
+        3
+      ],
+      "required_count": 2,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "python-essentials-for-agent-builders": {
+      "course_name": "Python Essentials for Agent Builders",
+      "required_chapters": [
+        3,
+        4,
+        10
+      ],
+      "required_count": 3,
+      "total_chapters": 13,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "llm-basics": {
+      "course_name": "LLM Basics",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 4,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "first-fine-tune": {
+      "course_name": "Your First Fine-Tune",
+      "required_chapters": [
+        1,
+        2
+      ],
+      "required_count": 2,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "fine-tuning-in-practice": {
+      "course_name": "Fine-Tuning in Practice",
+      "required_chapters": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required_count": 5,
+      "total_chapters": 5,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    },
+    "model-sizing": {
+      "course_name": "Model Sizing",
+      "required_chapters": [
+        2
+      ],
+      "required_count": 1,
+      "total_chapters": 2,
+      "reason": "chapters whose lessons this course's lessons need (hard Needs and tools of the plan's lesson lines)"
+    }
+  },
+  "chapters": [
+    {
+      "chapter_id": 1,
+      "project_name": "Agents and Rewards",
+      "phase": 1,
+      "goal": "By the end you can pull all four arms of a bandit thousands of times in one batch on the simulated GPU, find the arm that pays out most often and show from the launch records that one sum counts all four arms' payouts in a single launch, describe a grid game as states and actions, wrap it as an environment with reset, step and close and play an episode through it, play 65,536 episodes at once through a batched environment whose states and rewards are GPU tensors and show that their rewards are summed with one GPU addition per step whatever the number of episodes, and save an episode as a trajectory file and hold a batch of trajectories as one GPU tensor whose bytes you predict from its shape and dtype and check against the GPU memory counter.",
+      "builds_on": null,
+      "learning_outcomes": [
+        "Play a bandit",
+        "Define states and actions",
+        "Build a reset-step interface",
+        "Record a trajectory"
+      ],
+      "topics": [
+        "action",
+        "reward",
+        "bandit",
+        "arm",
+        "agent",
+        "state",
+        "environment",
+        "episode",
+        "reset",
+        "environment step",
+        "close",
+        "batched environment",
+        "trajectory",
+        "rollout"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_01_1",
+          "goal": "Play a bandit",
+          "user_description": "You will pull each arm of a simulated slot machine, called a bandit, thousands of times in one batch on the simulated GPU, record which arm pays out most often, and show from the launch records that one sum along the pulls counts the payouts of all four arms in a single launch; later in the course the arms become a language model's next tokens.",
+          "labs": [
+            {
+              "name": "Pull all four arms of a bandit thousands of times in one batch on the simulated GPU, find the arm that pays out most often, and show from the launch records that one sum along the pulls counts the payouts of all four arms in a single reduce_kernel launch, where summing each arm's row on its own launches four",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_2",
+          "goal": "Define states and actions",
+          "user_description": "You will describe a small grid game as a list of states and the actions the agent, the program that chooses, may take in each.",
+          "labs": [
+            {
+              "name": "Describe a small grid game as a list of states and the actions allowed in each",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_01_3",
+          "goal": "Build a reset-step interface",
+          "user_description": "You will wrap the grid game as an environment with reset, step and close functions, where one environment step is one move in the game, play a full episode through a batched copy of it holding one episode, then play 65,536 episodes at once through it with states and rewards as GPU tensors and show from the launch records that every episode's rewards are summed with one GPU addition per step, the same count for 1,024 and 65,536 episodes.",
+          "labs": [
+            {
+              "name": "Wrap the grid game as an environment with reset, step and close",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Play a full episode through reset, step and close of a batched environment holding one episode, then play 65,536 episodes at once through the same environment whose states and rewards are GPU tensors, and show from the launch records that the rewards of every episode are summed with one GPU addition per step, the same count for 1,024 and for 65,536 episodes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_01_4",
+          "goal": "Record a trajectory",
+          "user_description": "You will play one episode and save every state, action and reward as a trajectory, which is also called a rollout, then record the states of 65,536 episodes at once as one GPU tensor, predict its bytes from its shape and dtype and check the prediction against the growth of the GPU memory counter.",
+          "labs": [
+            {
+              "name": "Play one episode and save every state, action and reward as a trajectory file, then record the states of 65,536 episodes at once as one GPU tensor, predict its bytes from its shape and dtype and check the prediction against the growth of GPU memory",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 2,
+      "project_name": "Policies and Probabilities",
+      "phase": 1,
+      "goal": "By the end you can write a policy that turns scores into probabilities on the simulated GPU, sample a batch of actions from it on the host with one CPU wait for the GPU and count a million sampled actions on the GPU, get a trajectory's logprob by adding up its actions' logprobs and show on the GPU that multiplying 200 float32 probabilities gives 0.0 while adding logprobs does not and that a batch's scores keep one number per trajectory in GPU memory, compute a policy's expected reward exactly and estimate it from samples made on the GPU that fill GPU memory only while the estimate is made, and compute the entropy of one policy and of 65,536 policies at once on the GPU, showing when it is large and when it is zero and reading from the peak memory counter the p x log p terms the batch held.",
+      "builds_on": {
+        "chapter_id": 1,
+        "topic": "Agents and Rewards"
+      },
+      "learning_outcomes": [
+        "Sample from a policy",
+        "Compute trajectory logprobs",
+        "Estimate expected reward",
+        "Measure policy entropy"
+      ],
+      "topics": [
+        "policy",
+        "trajectory logprob",
+        "underflow",
+        "expected reward",
+        "entropy"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_02_1",
+          "goal": "Sample from a policy",
+          "user_description": "You will write a policy that turns scores into probabilities with softmax on the simulated GPU, sample actions from it on the host with a seeded generator, show by counting the waits that drawing a whole batch of actions makes the CPU wait for the GPU once, and count 1,048,576 sampled actions on the GPU.",
+          "labs": [
+            {
+              "name": "Write a policy that turns scores into probabilities on the simulated GPU, sample actions from it on the host with a seeded generator, show by counting the waits that drawing a batch of actions costs the CPU one wait for the GPU however many actions it draws, and count 1,048,576 sampled actions on the GPU",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_2",
+          "goal": "Compute trajectory logprobs",
+          "user_description": "You will show that adding the logprobs of each action in a trajectory gives the logarithm of the whole trajectory's probability, score 65,536 trajectories at once on the simulated GPU, show that multiplying 200 probabilities in float32 on the GPU gives 0.0 while adding their logprobs keeps the value, and read from the GPU memory counter that the scores keep one number per trajectory however many steps it has.",
+          "labs": [
+            {
+              "name": "Show that adding the logprobs of a trajectory's actions gives the logarithm of the whole trajectory's probability, then score 65,536 trajectories at once on the simulated GPU and show that multiplying 200 probabilities in float32 on the GPU gives 0.0 while adding their logprobs keeps the value, and that a batch's scores keep one float32 per trajectory in GPU memory however many steps each trajectory has",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_02_3",
+          "goal": "Estimate expected reward",
+          "user_description": "You will compute a policy's expected reward exactly as a weighted average, estimate it from many sampled actions whose rewards are made and added on the simulated GPU, check the estimate equals the CPU's on the same samples, and read from the peak and in-use memory counters that the samples fill GPU memory while the estimate is made and leave nothing behind but one number.",
+          "labs": [
+            {
+              "name": "Compute a policy's expected reward exactly, estimate it from sampled actions whose rewards are made and averaged on the simulated GPU, and show from the GPU memory counters that the estimate needs every sample on the GPU while it is made but leaves nothing there afterwards, only one number",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_02_4",
+          "goal": "Measure policy entropy",
+          "user_description": "You will compute entropy, the expected value of minus the logprob, show it is large for a policy that spreads its choices and zero for a policy that always makes the same choice, and compute the entropy of 65,536 policies at once on the simulated GPU, matching the CPU, giving 0.0, not nan, where a probability is zero, and reading from the peak memory counter that the batch held every p x log p term before adding them.",
+          "labs": [
+            {
+              "name": "Compute a policy's entropy, show it is largest when choices are spread and zero when one choice is certain, then compute the entropy of 65,536 policies at once on the simulated GPU without a nan where a probability is zero, and read from the peak memory counter that the batch held its p x log p terms, one float32 per entry, before adding them",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 3,
+      "project_name": "Train a Policy With REINFORCE",
+      "phase": 1,
+      "goal": "By the end you can store a policy as trainable logits on the simulated GPU and step 65,536 policies at once as rows of one tensor with the same launches at every step, write the REINFORCE loss on GPU tensors, check it and its gradient against the CPU and see its backward launches on the GPU, show that one optimizer step on it raises the expected reward with one CPU wait per reading, train a bandit policy on the GPU through a supplied training step and train five seeds' policies at once as the rows of one tensor, smooth and plot the five training curves as one GPU tensor, and subtract a baseline so the gradient varies less from batch to batch, getting the gradients of 50 batches in one backward pass on the GPU with about the launches of one, check an answer with a verifier that gives reward 1 for the known answer, and preview GRPO's group-relative advantages and the DPO loss of a preference pair.",
+      "builds_on": {
+        "chapter_id": 2,
+        "topic": "Policies and Probabilities"
+      },
+      "learning_outcomes": [
+        "Make the policy trainable",
+        "Write the REINFORCE loss",
+        "Train a bandit policy",
+        "Subtract a baseline",
+        "Check an answer with a verifier",
+        "Preview GRPO and DPO"
+      ],
+      "topics": [
+        "trainable policy",
+        "logit parameter",
+        "REINFORCE",
+        "policy gradient",
+        "reward-driven update",
+        "slope of the logarithm",
+        "training curve",
+        "baseline",
+        "advantage",
+        "verifier",
+        "verifiable reward",
+        "exact-answer reward",
+        "GRPO",
+        "group-relative advantage",
+        "DPO",
+        "preference pair",
+        "log-sigmoid",
+        "beta"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_03_1",
+          "goal": "Make the policy trainable",
+          "user_description": "You will store one logit per action as a parameter on the simulated GPU, turn the logits into a policy with softmax, show that one optimizer step on minus an action's logprob raises that action's probability, step 65,536 policies at once as the rows of one GPU tensor, each moving as if it had been stepped alone, and show from the launch records that each such step is the same list of launches every time.",
+          "labs": [
+            {
+              "name": "Store one logit per action as a parameter on the simulated GPU, show one optimizer step raises a chosen action's probability, and then step 65,536 policies at once as the rows of one GPU tensor, each moving as if it had been stepped alone, and show from the launch records that one step of all 65,536 policies is the same list of kernel launches every time it is taken",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_2",
+          "goal": "Write the REINFORCE loss",
+          "user_description": "You will write the REINFORCE loss, minus each sampled action's logprob times its reward, averaged over the samples, on GPU tensors, check it and its gradient against the CPU on four samples and on 1,048,576, show from the launch records that the backward pass adds GPU launches of its own after the log-softmax launch, and check by measuring before and after that one optimizer step on it raises the expected reward, counting one CPU wait for each reading of that reward.",
+          "labs": [
+            {
+              "name": "Write the REINFORCE loss on GPU tensors and check it and its gradient against the CPU on four samples and on a batch of 1,048,576 samples, and show from the launch records that the policy gradient is computed by GPU launches of its own: the forward pass holds the log-softmax launch, the backward pass adds launches after it",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Measure the expected reward before and after one optimizer step on the REINFORCE loss, with the policy's logits and the batch's rewards on the simulated GPU and the actions drawn on the host, and show by counting the waits that each reading of the expected reward makes the CPU wait for the GPU once",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_3",
+          "goal": "Train a bandit policy",
+          "user_description": "You will train a policy on the bandit with REINFORCE on the simulated GPU through the supplied training step, train the policies of five seeds at once as the rows of one GPU tensor, show each row ends where its own run ends and that the five rows take about the launches of one, then smooth the five training curves as one GPU tensor, compare its launches with smoothing the rows one by one, plot them and say whether each rose.",
+          "labs": [
+            {
+              "name": "Train a bandit policy with REINFORCE on the simulated GPU, taking each optimizer step through the supplied training step, then train five policies of five seeds at once as the rows of one GPU tensor, show each row ends where its own run ends, and show from the launch records that the five rows train with about the launches of one",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Smooth the expected-reward curves of five seeds' training runs as one GPU tensor on the simulated GPU, show from the launch records that smoothing all five rows together takes about the launches of one row while smoothing them one by one repeats those launches for every row, plot the smoothed curves to a PNG file and say whether each curve rose",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_4",
+          "goal": "Subtract a baseline",
+          "user_description": "You will subtract the average reward, called a baseline, from each reward to get the advantage, and show that the gradient varies less from batch to batch than it did without the baseline, getting the gradients of all 50 batches in one backward pass on the simulated GPU, checking them against the CPU and showing from the launch records that they take about the launches of one batch's gradient.",
+          "labs": [
+            {
+              "name": "Subtract a baseline and show the gradient varies less from batch to batch, computing the gradients of all 50 batches in one backward pass on the simulated GPU and showing from the launch records that the 50 batches' gradients take about the launches of one batch's",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_03_5",
+          "goal": "Check an answer with a verifier",
+          "user_description": "You will pull the final answer out of a model's reply by reading it as text after its `Answer:` marker, never by running it, give reward 1 when it is the same text as the known answer and 0 otherwise, and check your rewards against a file of replies whose right rewards are known.",
+          "labs": [
+            {
+              "name": "Pull the final answer out of a model's reply as text, give reward 1 when it equals the known answer and 0 otherwise, and score a file of replies whose right rewards are known; it runs on the CPU because reading an answer out of text is string work with no tensor in it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        },
+        {
+          "objective_id": "obj_03_6",
+          "goal": "Preview GRPO and DPO",
+          "user_description": "You will see the two ways post-training most often learns from feedback: for GRPO, turn the verifier rewards of one prompt's group of four sampled answers into group-relative advantages on the simulated GPU, so that answers better than their group's average are pushed up and worse ones down; for DPO, compute the loss of one preference pair from the policy's and a frozen reference copy's log-probabilities of the two replies; and name which method each kind of training data needs. This is a preview: chapters 5 and 6 build both in full.",
+          "labs": [
+            {
+              "name": "Turn one prompt's group of answer rewards into group-relative advantages on the simulated GPU, compute the DPO loss of one preference pair from supplied log-probabilities, and name the method each kind of training data needs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "basic"
+        }
+      ]
+    },
+    {
+      "chapter_id": 4,
+      "project_name": "Reusing Rollouts",
+      "phase": 1,
+      "goal": "By the end you can keep a batch of rollouts on the simulated GPU, read from the memory counter that it takes its bytes once and that reusing it for several optimizer steps adds none, and measure how the reward estimate drifts, compute importance ratios on the GPU for a million actions from logprob differences, a subtraction and an exp launch, rather than divided float32 probabilities, re-weight old samples on the GPU so their average matches the new policy with one extra multiply launch, write the surrogate loss, check its gradient against the REINFORCE loss and the CPU and compare their backward launches, clip a million ratios on the GPU in one clamp launch and count the clipped ones, and build the clipped surrogate loss, finding from a sweep computed in one backward pass on the GPU where its gradient becomes zero.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Train a Policy With REINFORCE"
+      },
+      "learning_outcomes": [
+        "Reuse old rollouts",
+        "Compute importance ratios",
+        "Re-weight old samples",
+        "Write the surrogate loss",
+        "Clip the importance ratio",
+        "Keep the smaller term"
+      ],
+      "topics": [
+        "on-policy",
+        "off-policy",
+        "importance ratio",
+        "old policy",
+        "re-weighting",
+        "surrogate loss",
+        "clipping",
+        "clip range",
+        "clipped surrogate loss"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_04_1",
+          "goal": "Reuse old rollouts",
+          "user_description": "You will keep one batch of rollouts on the simulated GPU, read from the GPU memory counter that storing it takes its bytes once and that several optimizer steps on it add nothing, and measure how far the reward estimated from those rollouts drifts from the true expected reward of the changed policy as the steps go on.",
+          "labs": [
+            {
+              "name": "Keep one batch of 4,096 rollouts on the simulated GPU, read from the GPU memory counter that storing it takes its bytes once and that twenty optimizer steps on it add nothing, and measure how far its reward estimate drifts from the truth as it is reused",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_2",
+          "goal": "Compute importance ratios",
+          "user_description": "You will compute, for each action in a rollout and for 1,048,576 actions at once on the simulated GPU, the new policy's probability divided by the old policy's, as exp of the new logprob minus the old logprob, show that dividing the float32 probabilities themselves gives nan on the GPU where the difference still gives the ratio, and read from the launch records that the ratio is a subtraction launch and an exp launch while the division is one launch.",
+          "labs": [
+            {
+              "name": "Compute each action's importance ratio from new and old logprobs on the simulated GPU, for a rollout and for 1,048,576 actions at once, and show that dividing float32 probabilities on the GPU gives nan where the logprob difference still gives the ratio, reading from the launch records that the ratio is a subtraction launch then an exp launch while the division is a single launch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_3",
+          "goal": "Re-weight old samples",
+          "user_description": "You will multiply old samples' rewards by their importance ratios on the simulated GPU, show that the average now matches the new policy's expected reward, check the GPU averages against the CPU, and show from the launch records that re-weighting adds exactly one multiply launch to the plain average.",
+          "labs": [
+            {
+              "name": "Re-weight old samples on the simulated GPU so their average matches the new policy's expected reward, check the GPU averages against the CPU, and show from the launch records that re-weighting adds exactly one multiply launch to the plain average",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_4",
+          "goal": "Write the surrogate loss",
+          "user_description": "You will write the surrogate loss, minus the importance ratio times the advantage, averaged over the samples, on GPU tensors, print its gradient beside the gradient of the REINFORCE loss with the same advantages to check they are equal while the new and old policy are still the same and that both match the CPU, and compare the two losses' backward launch lists on the GPU.",
+          "labs": [
+            {
+              "name": "Write the surrogate loss on GPU tensors, check its gradient against the REINFORCE loss and against the same computation on the CPU, and compare the two losses' backward launch lists, where the ratio's exp adds launches of its own",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_5",
+          "goal": "Clip the importance ratio",
+          "user_description": "You will limit each importance ratio to a small range around one, such as 0.8 to 1.2, on the simulated GPU before it is multiplied by the advantage, print which samples were limited, count the limited ones among 1,048,576 ratios on the GPU, and show from the launch record that clipping all of them is one clamp launch.",
+          "labs": [
+            {
+              "name": "Limit each importance ratio to a range around one on the simulated GPU and list which samples were limited, for a file of 12 ratios and for 1,048,576 ratios at once, and show from the launch record that clipping all 1,048,576 ratios is one clamp launch",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_04_6",
+          "goal": "Keep the smaller term",
+          "user_description": "You will compute on the simulated GPU, for each sample, ratio times advantage with and without clipping, keep the smaller of the two numbers, and use minus their average as the clipped surrogate loss, reading its clamp launch from the launch records; you will show, from a sweep of ratios computed as one GPU tensor with one backward pass, that the loss stops falling and its gradient becomes zero once a ratio has moved past the clip range in the direction its advantage favours, and that the whole sweep takes about the launches of one sample.",
+          "labs": [
+            {
+              "name": "Write the clipped surrogate loss on GPU tensors, check it against the CPU, and show from the launch records that its per-sample terms hold a clamp launch and more launches than the plain products",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Show the clipped loss stops falling once a ratio passes the clip range in the direction its advantage favours, computing a whole sweep of ratios as one GPU tensor and finding where its gradient on the GPU becomes zero, and showing from the launch records that the whole sweep takes about the launches of one sample",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 5,
+      "project_name": "LLM Rollouts and Group Advantages",
+      "phase": 1,
+      "goal": "By the end you can treat a language model running on the simulated GPU as a policy whose actions are tokens, get the policies of 128 prompt rows from one batched pass and predict the bytes the GPU memory counter shows for them, sample a group of answers per prompt as one batch at a chosen temperature and reward the exact matches, seeing in the launch records that a group of 8 costs the matrix-product launches of a group of 1 and that temperature changes tokens, not launches, and predict how many prompt tokens a prefix cache serves when a whole group goes to one rollout worker, turn each group's rewards into advantages, for one group and for 16,384 and 262,144 groups at once on the GPU, predicting how the final launch's workgroups grow while the compute units it could occupy stop at 256, give zero-variance groups advantage zero and predict the one-byte-per-group mask the counter confirms, apply an answer's advantage to every token the model wrote and compare the bytes of the model's parameters and buffers with the counter's growth when it moves, and record each answer's token IDs, logprobs and reward, which adds no launch, then check saved records against the model at one forward pass per record, and replay saved token IDs through one forward pass at temperature 1 to get the policy's own logprobs, which sampled logprobs after temperature and top-k or top-p filters are not, with a vocabulary split in two halves normalized from exchanged (max, sum) pairs.",
+      "builds_on": {
+        "chapter_id": 3,
+        "topic": "Train a Policy With REINFORCE"
+      },
+      "learning_outcomes": [
+        "Treat tokens as actions",
+        "Sample groups per prompt",
+        "Normalize group advantages",
+        "Handle zero-variance groups",
+        "Credit every answer token",
+        "Record tokens and logprobs",
+        "Replay top-k and top-p filtered logprobs",
+        "Merge vocabulary shards with log-sum-exp"
+      ],
+      "topics": [
+        "answer group",
+        "group size",
+        "rollout worker",
+        "prefix cache",
+        "zero-variance group",
+        "token-level credit",
+        "rollout record",
+        "old logprobs",
+        "top-p filter",
+        "replay",
+        "nat",
+        "log-sum-exp",
+        "vocabulary shard"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_05_1",
+          "goal": "Treat tokens as actions",
+          "user_description": "You will sample next tokens from the supplied small language model (sum-tiny-ft) running on the simulated GPU, the policy computed on the GPU and one token drawn from it on the host with a seeded generator, showing that the model is a policy whose state is the text so far and whose action is the next token; then you will get the policies of 128 prompt rows from one batched forward pass and predict their bytes, which the GPU memory counter confirms: the whole batch's policies sit on the GPU as one tensor.",
+          "labs": [
+            {
+              "name": "Sample next tokens from the small language model on the simulated GPU: the policy (softmax of the last position's scores) is computed on the GPU and drawn on the host with a seeded generator, then the policies of 128 prompt rows (the 8 training prompts, 16 times each) come from one batched forward pass, and the GPU memory counter grows by exactly the bytes of that one (128, 62) float32 batch of policies, which the learner predicts: the whole batch's next-token choices sit on the GPU at once as one tensor",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_2",
+          "goal": "Sample groups per prompt",
+          "user_description": "You will sample several answers to one prompt, an answer group, as one batch on the simulated GPU, give reward 1 to each answer whose text equals the known answer, and report how many different answers and how much reward a group holds at a low and at a high sampling temperature; from the launch records you will see that a group of 8 costs the same matrix-product launches per token as a group of 1 and that the temperature changes the tokens, not the GPU launches; and you will predict, in whole blocks of 16 tokens, how many prompt tokens a prefix cache serves from memory when all 8 answers of a group go to one rollout worker against spreading them round-robin over 4 workers.",
+          "labs": [
+            {
+              "name": "Sample a group of answers to one prompt on the simulated GPU as one batch and reward the exact matches, and read from the launch records that a group of 8 answers costs the same matrix-product launches per token as a group of 1: one batched forward pass per new token for the whole group, 9 `Cijk_` launches each",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Change the sampling temperature and report how the answers in a group change, and read from the launch records that temperature changes which tokens are drawn, not the GPU work: the two temperatures' groups run the same named launches per forward pass, because the division by the temperature and the draw happen on the host",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_3",
+          "goal": "Normalize group advantages",
+          "user_description": "You will turn an answer group's rewards into advantages by subtracting the group's average and dividing by the group's standard deviation, then do it for 16,384 and 262,144 groups at once as one GPU tensor, predict how many times more workgroups the normalisation's final launch has for the larger batch and check it in the launch records, seeing the compute units it could occupy stop at 256.",
+          "labs": [
+            {
+              "name": "Turn an answer group's rewards into group-relative advantages, then do it for 16,384 and 262,144 groups of 4 at once as one GPU tensor, predict how many times more workgroups the normalisation's final division launches for the larger batch, and read from the launch records that its workgroups grow with the rewards (16 times for 16 times the groups) while the compute units it could occupy stop at 256: many groups fill the GPU, one group cannot",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_4",
+          "goal": "Handle zero-variance groups",
+          "user_description": "You will detect answer groups whose rewards are all equal, where the standard deviation is zero, and give them advantage zero instead of dividing by zero, then detect them among 262,144 groups at once on the simulated GPU and predict the bytes of the batch's mask, one per group, which the GPU memory counter confirms.",
+          "labs": [
+            {
+              "name": "Detect answer groups whose rewards are all equal and give them advantage zero, for a file of groups and for 262,144 groups at once on the simulated GPU, and predict, and check against the GPU memory counter, the bytes the batch's zero-variance mask takes: one byte per group, because a bool takes 1 byte against a float's 4",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_5",
+          "goal": "Credit every answer token",
+          "user_description": "You will give one sampled answer a single advantage, apply it to every token the model wrote with the model on the simulated GPU, and show the loss equals minus the advantage times the sum of the answer's token logprobs; you will also predict the bytes of the model's parameters and buffers and compare them with the GPU memory counter's growth when the model moves, which is a little larger because each tensor takes whole blocks.",
+          "labs": [
+            {
+              "name": "Apply one answer's advantage to every token the model wrote, with the model on the simulated GPU, and before moving the model predict the bytes of its parameters and buffers, then read the GPU memory counter's growth when it moves: each of its tensors takes whole 512-byte blocks, so the counter grows by a little more than the bytes, and the test shows by how much",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_6",
+          "goal": "Record tokens and logprobs",
+          "user_description": "You will generate answers with the model on the simulated GPU and save each answer's token IDs, the logprob of each token at the moment it was sampled, and the answer's reward, seeing in the launch records that keeping the logprobs adds no launch; then you will check saved records against the model, one forward pass per record as the launch records show, and find the ones whose logprobs are wrong.",
+          "labs": [
+            {
+              "name": "Generate answers on the simulated GPU and save tokens, sampling-time logprobs and reward, and read from the launch records that keeping the logprobs costs no GPU launch: the recording sampler runs exactly the launches of a sampler that keeps only the tokens, because the logprobs are taken from the scores the forward passes already produced",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Check saved rollout records against the model and find the ones whose logprobs are wrong, and read from the launch records that checking costs one forward pass per record: rescoring 16 records is 16 passes of 9 `Cijk_` launches each, the GPU price of a check that a rollout's logprobs are honest",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_7",
+          "goal": "Replay top-k and top-p filtered logprobs",
+          "user_description": "You will sample 4 answers of the supplied model on the simulated GPU at temperature 0.7 with top-k 8 and top-p 0.9, save their token IDs and the logprobs the sampler used, replay the saved IDs through one forward pass at temperature 1 with no filters and report the mean gap to the sampled logprobs, which is large, and show that a second replay gives a gap of 0 and that sampling again instead of replaying gives other tokens.",
+          "labs": [
+            {
+              "name": "Sample answers with temperature, top-k and top-p filters on the simulated GPU, save their token IDs and sampled logprobs, and show that replaying the saved IDs through one forward pass at temperature 1 with no filters gives the policy's own logprobs, which differ from the sampled ones, the same on every replay",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_05_8",
+          "goal": "Merge vocabulary shards with log-sum-exp",
+          "user_description": "You will split the supplied 4,096-token output head into two halves as two GPUs would hold it and show on the simulated GPU that a log-softmax over one half is off by the log of the other half's sum, that a normalizer built from each half's (max, sum) pair in float32 matches the full log-softmax within 1e-6 while the same in float16 does not, that each token then exchanges 2 numbers instead of 2,048 logits, and that the top token from (max, index) pairs equals the full top token; you will also read from the GPU memory counter that one shard's pairs take 1,024 bytes against 524,288 for its half of the logits.",
+          "labs": [
+            {
+              "name": "Split a 4,096-token output head into two halves as two GPUs would hold it, and show on the simulated GPU that a normalizer built from each half's (max, sum) pair in float32 gives the full log-softmax while a per-half log-softmax and a float16 exchange do not, and that the top token follows from (max, index) pairs",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 6,
+      "project_name": "GRPO Training",
+      "phase": 1,
+      "goal": "By the end you can compare two policies by logprob difference over a million actions at once on the simulated GPU, seeing the same three launches as for 65,536 with wider workgroups, measure how far an FP8 rollout copy's logprobs sit from the trainer's, see the gap close when both use the same quantized layers and truncate the importance weights of what remains, count the tokens whose experts flip between a rollout and a trainer of a mixture-of-experts policy and remove the flips by replaying the rollout's expert choices, compute the KL divergence and show from the launch records that its two directions run the same launches although their values differ, hold a trained policy near a frozen reference with a KL penalty, showing with the GPU memory counter that the reference is a second copy and from the launch records that every penalized step is the same launches, a count that belongs to the batch size, train on preference pairs with DPO against the same kind of frozen reference and see the chosen-minus-rejected margin rise, assemble the GRPO loss on fixed numbers for 2 and 8,192 groups, each part keeping its launches as they widen, and on recorded rollouts with the model and its reference on the GPU, the reference holding the model's bytes a second time, and train a tiny language model with it so that its training reward rises and its reward on prompts kept out of training does not fall, reading that collecting is forward passes only while an update adds backward and optimizer launches, send a trainer's weights to a rollout worker on the second GPU in one put and see the stale-weight logprob gap vanish, and distill a fine-tuned teacher into a base student, first on the teacher's data and then on the student's own samples, the held-out KL falling.",
+      "builds_on": {
+        "chapter_id": 5,
+        "topic": "LLM Rollouts and Group Advantages"
+      },
+      "learning_outcomes": [
+        "Compare two logprobs",
+        "Match the rollout's quantized layers",
+        "Replay the rollout's expert choices",
+        "Measure KL divergence",
+        "Penalize drift from reference",
+        "Train on preference pairs",
+        "Assemble the GRPO loss",
+        "Train a tiny model",
+        "Sync weights to the rollout worker",
+        "Distill a teacher"
+      ],
+      "topics": [
+        "logprob difference",
+        "rollout-trainer mismatch",
+        "truncated importance weight",
+        "expert flip",
+        "routing replay",
+        "KL divergence",
+        "reference policy",
+        "frozen",
+        "KL penalty",
+        "penalty coefficient",
+        "chosen reply",
+        "rejected reply",
+        "implicit reward",
+        "weight sync",
+        "stale weights",
+        "distillation",
+        "teacher",
+        "student",
+        "forward KL",
+        "reverse KL",
+        "on-policy distillation"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_06_1",
+          "goal": "Compare two logprobs",
+          "user_description": "You will subtract the logprob a second policy gives an action from the logprob a first policy gives it, and read a positive result as the first policy favouring that action more; then you will do it for 1,048,576 recorded actions at once on the simulated GPU and read from the launch records that this batch is the same three launches as one of 65,536, its subtraction with 16 times the workgroups.",
+          "labs": [
+            {
+              "name": "Subtract one policy's logprob of an action from another's and say which policy favours it, first for one pair of policies and then for 1,048,576 recorded actions at once on the simulated GPU, and read from the launch records that the comparison is the same three launches at 65,536 and at 1,048,576 actions (two logarithms and one subtraction, which PyTorch runs as its add kernel) while the subtraction's workgroups grow 16 times: a bigger batch of comparisons is more work in the same launches, not more launches",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_2",
+          "goal": "Match the rollout's quantized layers",
+          "user_description": "You will generate 8 tokens per prompt on the simulated GPU with a copy of tiny-llama whose Linear weights are FP8 (8-bit float, made with torchao's Float8WeightOnlyConfig), score the same tokens with the float32 trainer model and again with the same FP8 layers, report the mismatch as the mean of exp(abs(trainer logprob - rollout logprob)) over the tokens, above 1 when only the rollout is quantized and 1.0 when both sides use the same layers, and compute per token the truncated importance weight min(trainer probability / rollout probability, 2) with the number of tokens it cuts at 2. You will also read from the GPU memory counter that the FP8 copy takes less than half of the float32 model's bytes.",
+          "labs": [
+            {
+              "name": "Generate tokens with an FP8-weight copy of tiny-llama on the simulated GPU, score them with the float32 trainer and with the same FP8 layers, measure the rollout-trainer mismatch in both cases, and compute truncated importance weights for what remains",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_3",
+          "goal": "Replay the rollout's expert choices",
+          "user_description": "You will run the supplied tiny mixture-of-experts model (4 experts, top-2, 2 layers) over 128 tokens on the simulated GPU twice, once with its router weights rounded to FP8 as a rollout copy might hold them and once in float32 as the trainer does, count the tokens whose set of top-2 experts differs in each layer (2 and 4 measured), show that the per-token logprob gap is larger on those tokens than on the rest, force the rollout's saved expert IDs in the trainer's forward pass so that no token flips and the gap on the flipped tokens falls to the level of the others, show that the router weight still receives a nonzero gradient, and predict the record's size, top-k x 1 byte per token per layer. You will also read from the GPU memory counter that the routing record of 128 tokens takes the 512 bytes you predict.",
+          "labs": [
+            {
+              "name": "Count the tokens whose top-2 experts flip between an FP8-router rollout copy and a float32 trainer of the supplied tiny mixture-of-experts model on the simulated GPU, show that the flipped tokens carry a larger logprob gap, and remove the flips by forcing the rollout's saved expert IDs in the trainer",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_4",
+          "goal": "Measure KL divergence",
+          "user_description": "You will compute the KL divergence of a trained policy from a reference policy: the trained policy's logprob minus the reference's, averaged over all actions weighted by the trained policy's probabilities; you will check it is zero for identical policies, grows as they move apart and changes when the two are swapped, then compute it both ways for two policies over 1,048,576 actions on the simulated GPU and read from the launch records that both directions run the same launches: the asymmetry is in the values, not the work.",
+          "labs": [
+            {
+              "name": "Compute the KL divergence of a trained policy from a reference policy, show that it is zero for identical policies, grows as they move apart and changes when the two are swapped, then compute it in both directions for two policies over 1,048,576 actions on the simulated GPU and read from the launch records that the two directions run the same named launches in the same order: the divergence is not symmetric in its value, but it is the same GPU work either way, because only the policy that does the weighting changes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_5",
+          "goal": "Penalize drift from reference",
+          "user_description": "You will add the KL divergence, multiplied by a penalty coefficient, to the loss so that the trained policy stays close to a reference policy, a copy whose weights never change (frozen), on the simulated GPU; you will show with the GPU memory counter that the frozen copy adds exactly its own bytes while a view would add none, that the divergence stays smaller with the penalty than without, and from the launch records that every step of a penalized training run is the same named launches, a count that belongs to the batch size.",
+          "labs": [
+            {
+              "name": "Add a KL penalty to a loss against a frozen reference policy on the simulated GPU, and show with the GPU memory counter that the frozen reference is a second copy of the policy: copying a 262,144-action policy grows the counter by exactly its 1,048,576 bytes, while a detached view that shares the policy's storage adds nothing and would move with it",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Train a bandit policy on the simulated GPU with and without the KL penalty and compare how far it drifts, and read from the launch records that every step of a penalized training run is the same named launches, so the penalty's cost is fixed per step, and that the count per step belongs to one batch size (39 at batch 64 and 41 at batch 4,096 on the lab node for the measured loss; the test reads the lab's own counts)",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_6",
+          "goal": "Train on preference pairs",
+          "user_description": "You will build chosen and rejected replies from the sums data (the right answer and the answer plus one), compute each reply's log-probability under the policy and under a frozen reference, write the DPO loss, minus the log-sigmoid of beta times the policy's chosen-minus-rejected log-probability gain over the reference's, train sum-tiny-ft with it for 20 steps on the simulated GPU, and show that the margin between chosen and rejected log-probabilities on 16 fixed pairs rises (6.37 to 16.44 measured), that the run equals a CPU copy within 1e-3 and that the reference stays bit-unchanged. You will also read from the GPU memory counter that scoring the frozen reference under no_grad keeps 0 bytes for backward while the policy's scoring keeps its activations.",
+          "labs": [
+            {
+              "name": "Build chosen and rejected replies from the sums data, compute the DPO loss from the policy's and a frozen reference's log-probs, train sum-tiny-ft for 20 steps on the simulated GPU and show that the chosen-minus-rejected margin rises",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_7",
+          "goal": "Assemble the GRPO loss",
+          "user_description": "You will build the GRPO (Group Relative Policy Optimization) loss as a sum of two parts: the clipped surrogate loss, which already carries its minus sign, computed with group-relative advantages on every answer token, plus the penalty coefficient times the KL divergence; first on fixed numbers on the simulated GPU, also for 8,192 groups at once, reading from the launch records that each part keeps its launches and widens them, then for recorded rollouts of the model against a frozen reference, both on the GPU, showing with the GPU memory counter that the reference holds the model's parameters and buffers a second time.",
+          "labs": [
+            {
+              "name": "Build the GRPO loss from its two parts on fixed numbers on the simulated GPU, then for 8,192 groups at once, and read from the launch records that each part of the bigger batch is the same named launches as for 2 groups while its largest launch has more workgroups: the GRPO loss of many groups is one fixed set of launches that grows in width, not in number",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Compute the GRPO loss for recorded rollouts with a model and its frozen reference both on the simulated GPU, and show with the GPU memory counter what the reference costs: making it grows the counter by the model's own parameters and buffers again, each tensor in whole 512-byte blocks, so a GRPO run holds two copies of the weights",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_8",
+          "goal": "Train a tiny model",
+          "user_description": "You will start from the supplied checkpoint that already writes sums (sum-tiny-ft), train it on the simulated GPU with the GRPO loss for 12 updates on rollouts you record for the eight training sums the course supplies, using the exact-match reward of reinforcement-learning-for-llms 5.2, show that its average training reward over the last 4 updates is above that of the first 4 and that its reward on prompts kept out of training has not fallen, and read from the launch records that collecting is forward passes only while an update adds backward and optimizer launches.",
+          "labs": [
+            {
+              "name": "Train a tiny language model with GRPO for 12 updates and show its training reward rises, and read from the launch records how one update splits on the simulated GPU: collecting rollouts is forward passes only (9 `Cijk_` launches per pass), while the update adds the backward pass and the optimizer step on top of its forward passes",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_9",
+          "goal": "Sync weights to the rollout worker",
+          "user_description": "You will run a trainer on rank 0 and a rollout worker on rank 1 of the two simulated GPUs, take 3 AdamW steps on the trainer, have the worker sample 4 answers to each of 4 training prompts and send their tokens and logprobs back, recompute those logprobs on the trainer and report the largest gap with the stale weights, then predict the bytes of the trainer's 17,822 parameter values (71,288), send them to the worker in one put through the supplied MoRI helper, check by comparing the tensors, not a version label, that the worker's parameters are bit-equal to the trainer's, and show the gap of newly sampled tokens falls below 1e-5.",
+          "labs": [
+            {
+              "name": "Run a trainer on one simulated GPU and a rollout worker on the other, measure the logprob gap the worker's stale weights cause, send the trainer's weights to the worker in one put through the supplied MoRI helper, check the two copies are bit-equal by comparing tensors, and see the gap vanish",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_06_10",
+          "goal": "Distill a teacher",
+          "user_description": "You will keep the supplied fine-tuned model (sum-tiny-ft) as a frozen teacher and the supplied base model (sum-tiny-base) as the student on the simulated GPU, read from the GPU memory counter that both together take only their parameters' and buffers' bytes, train the student off-policy by lowering the forward KL divergence from teacher to student on the response tokens of 6 training batches and show its held-out KL to the teacher falls, then train it on-policy by sampling the student's own replies and lowering the reverse KL divergence from student to teacher on them and show that this KL falls too.",
+          "labs": [
+            {
+              "name": "Keep a fine-tuned teacher frozen beside a base student on the simulated GPU, read from the GPU memory counter what both take, and train the student off-policy on the forward KL divergence from the teacher over the response tokens of training batches until its held-out KL to the teacher falls",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Sample the student's own replies on the simulated GPU and train it on the reverse KL divergence from student to teacher over those replies, and show that this KL falls",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 7,
+      "project_name": "Verifiers and Reward Design",
+      "phase": 1,
+      "goal": "By the end you can write the two verifiers that RLVR training rests on, one that reads an answer as text, never running it, and rewards an exact match even in awkward responses, and one that accepts answers equal in value by parsing them as exact numbers, find and fix the faults of a faulty verifier and wrap a question set and its verifier as an environment, all as text work on the CPU; and you can build a reward that also scores output format, gives truncated responses zero and penalizes extra length and repetition, and find and close a reward-hacking loophole, taking each reward to the simulated GPU to count the groups that give no signal and the answers and hacks whose reward sits above their group's average, reading from the GPU memory counter that a composite reward of 262,144 answers keeps only its float32 result and from the launch records that a reward rule changes the numbers, not the launches, and that a million penalties are the same launches as 65,536 with 16 times the workgroups.",
+      "builds_on": {
+        "chapter_id": 5,
+        "topic": "LLM Rollouts and Group Advantages"
+      },
+      "learning_outcomes": [
+        "Check answers exactly",
+        "Check math equivalence",
+        "Wrap a verified task",
+        "Combine reward components",
+        "Score truncated responses",
+        "Penalize length and repetition",
+        "Spot reward hacking"
+      ],
+      "topics": [
+        "answer extraction",
+        "RLVR",
+        "equivalence check",
+        "parsing",
+        "exact fraction",
+        "task environment",
+        "composite reward",
+        "format reward",
+        "truncation",
+        "length penalty",
+        "repetition penalty",
+        "reward hacking"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_07_1",
+          "goal": "Check answers exactly",
+          "user_description": "You will extend the exact-answer verifier of 3.5 so it pulls the final answer out of a longer response, with reasoning lines before it, by reading it as text, never by running it, and gives reward 1 when it equals the known answer, then make it hold up on awkward responses: spaces, a full stop after the answer, leading zeros and two answer lines. Training on a reward like this is called reinforcement learning with verifiable rewards, written RLVR: the reward comes from a program that checks the answer, not from a person or another model.",
+          "labs": [
+            {
+              "name": "Write a verifier that pulls the final answer out of a response as text and rewards an exact match",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Make the verifier hold up on awkward responses",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_2",
+          "goal": "Check math equivalence",
+          "user_description": "You will write a verifier that accepts an answer equal in value to the known answer, such as 1/2, 0.5, 0.50 and 50%, by parsing both as exact numbers, never by running them, and show that it rewards every equal-valued form in a supplied file of answers and gives 0 to a zero denominator and to text that is not a number; then you will find the wrong rewards a supplied faulty verifier gives and fix the three faults behind them.",
+          "labs": [
+            {
+              "name": "Write a verifier that rewards an answer equal in value to the known answer by parsing both as exact numbers",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Find the wrong rewards a supplied equivalence verifier gives and fix the three faults behind them",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_3",
+          "goal": "Wrap a verified task",
+          "user_description": "You will wrap a question set and its verifier as an environment with reset and step, and play one question through it.",
+          "labs": [
+            {
+              "name": "Wrap a question set and its verifier as an environment and play one question through it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_4",
+          "goal": "Combine reward components",
+          "user_description": "You will build one reward from two parts, a correct answer and a correct output format, score a supplied file of responses with it, compute the same reward for 262,144 answers at once on the simulated GPU and read from the GPU memory counter that only its float32 result is kept, and count on the GPU how many answer groups give no training signal (all rewards equal) under the answer part alone and under the combined reward.",
+          "labs": [
+            {
+              "name": "Build one reward from a correct-answer part and a correct-format part, score a file of responses with it, compute the same composite for 262,144 answers at once on the simulated GPU and read from the GPU memory counter that only its float32 result is kept, then count on the GPU how many of the file's 15 answer groups give no training signal (all rewards equal) under the answer part alone and under the composite reward",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_5",
+          "goal": "Score truncated responses",
+          "user_description": "You will give a response that hits the token limit before answering a reward of zero, count how many rewards that changes in a supplied file of responses scored by a lenient reward that pays for the last number in a response, mark on the simulated GPU the answers whose reward is above their group's average with and without the rule and count those that lose that positive advantage, and read from the launch records that the rule changes the numbers the GPU works on, not the launches it makes.",
+          "labs": [
+            {
+              "name": "Give truncated responses zero reward and count how many rewards that changes, then mark on the simulated GPU, with and without the truncation rule, the answers whose reward is above their group's average (a positive group advantage), count the answers that lose it, and read from the launch records that the rule changes the values the GPU works on but not the launches it makes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_6",
+          "goal": "Penalize length and repetition",
+          "user_description": "You will subtract one penalty that grows with tokens beyond a set length and with words repeated back to back, show that a padded or repeating answer now scores below a short correct one, then apply the same penalty to 65,536 and 1,048,576 scored responses at once on the simulated GPU and read from the launch records that both sizes make the same elementwise launches, the larger with 16 times the workgroups.",
+          "labs": [
+            {
+              "name": "Subtract a penalty for extra length and back-to-back repeated words, first one response at a time and then for 65,536 and 1,048,576 scored responses at once from their counts on the simulated GPU, and read from the launch records that the penalty is the same few elementwise launches at both sizes, the response count changing only how many workgroups each launch has",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_07_7",
+          "goal": "Spot reward hacking",
+          "user_description": "You will find, in a supplied file of responses with planted cases, the ones that earn reward without solving the task, then change the reward so they earn nothing, show that correct answers still earn theirs, and show on the simulated GPU that under the old reward the hacks have a reward above their group's average, which training would reinforce, and under the new one none does, through the same launches for both rewards.",
+          "labs": [
+            {
+              "name": "Find responses that earn reward without solving the task",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Change the reward so reward-hacking responses earn nothing while correct ones keep their reward, then mark on the simulated GPU which planted hacks get a reward above their group's average (a positive group advantage, which training would reinforce) under the loose and under the strict reward, and read from the launch records that both rewards go through the same launches, so the fix lives in the numbers",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 8,
+      "project_name": "Multi-Turn Rollouts",
+      "phase": 1,
+      "goal": "By the end you can collect rollouts in which an environment replies with an observation after each turn of a model running on the simulated GPU and read from the launch records that every forward pass is the same 23 named launches, keep the exact token IDs of every turn and show that re-encoding the saved texts loses tokens, build the loss mask that counts only the tokens the model wrote and apply it to the logprobs of tens of thousands of padded rollouts as one multiply launch whose workgroups grow with the tokens, and run GRPO updates on two-turn rollouts whose logprobs come from one forward pass over the stored tokens, reporting the reward on prompts kept out of training before and after.",
+      "builds_on": {
+        "chapter_id": 7,
+        "topic": "Verifiers and Reward Design"
+      },
+      "learning_outcomes": [
+        "Add observations per turn",
+        "Keep exact tokens",
+        "Build the loss mask",
+        "Train on collected rollouts"
+      ],
+      "topics": [
+        "turn",
+        "observation",
+        "multi-turn rollout",
+        "exact token record"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_08_1",
+          "goal": "Add observations per turn",
+          "user_description": "You will let a toy environment reply after each turn of the model running on the simulated GPU and append its reply, called the observation, to the text the model sees next, for a fixed number of turns, and read from the launch records that every forward pass of every turn is the same 23 named launches, so a turn costs launches in proportion to the tokens it generates.",
+          "labs": [
+            {
+              "name": "Let a toy environment reply after each turn of the model running on the simulated GPU and feed its reply back, and read from the launch records that every forward pass the turns make, from the 6-token prompt up to 16 tokens of context, is the same 23 named launches, so a turn costs launches in proportion to the tokens it generates",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_2",
+          "goal": "Keep exact tokens",
+          "user_description": "You will record the exact token IDs of every turn as they were generated and show that encoding the saved turn texts again gives a different, shorter list of IDs, because the saved texts leave out the end token of each model turn.",
+          "labs": [
+            {
+              "name": "Record the exact token ids of every turn and show that encoding the saved turn texts again gives different ids",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_3",
+          "goal": "Build the loss mask",
+          "user_description": "You will mark which tokens of a multi-turn rollout the model wrote, so that only those count in the loss, check the mask is zero on every prompt and observation token, then build the mask for 4,096 and 65,536 padded rollouts as one GPU tensor, apply it to their logprobs on the simulated GPU and read from the launch records that this is one multiply launch whose workgroups grow 16 times with the 16 times more tokens.",
+          "labs": [
+            {
+              "name": "Mark which tokens of a multi-turn rollout the model wrote, then build the mask for 4,096 and 65,536 rollouts padded to 16 tokens as one GPU tensor, apply it to their logprobs on the simulated GPU, and read from the launch records that applying the mask is one elementwise launch whose workgroups grow with the tokens masked: 16 times the rollouts, 16 times the workgroups",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_08_4",
+          "goal": "Train on collected rollouts",
+          "user_description": "You will run 10 GRPO updates on the simulated GPU on two-turn rollouts gathered by a supplied collector, in which the environment replies right or wrong to the model's first answer and the model answers again, with reward 1 for a right first answer and 0.5 when only the second is right, using the loss mask and the recorded logprobs; you will show that observation tokens add nothing to the loss, read from the launch records that the logprobs of all 8 rollouts come from one forward pass over the stored tokens, and report the average reward on prompts kept out of training before and after.",
+          "labs": [
+            {
+              "name": "Run GRPO updates on the simulated GPU on two-turn rollouts with the loss mask and recorded logprobs, and read from the launch records that the masked logprobs of all 8 rollouts, both turns and the observations between them, come from one forward pass of the model over the stored tokens",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 9,
+      "project_name": "Safety, Fairness and Responsible Release",
+      "phase": 1,
+      "goal": "By the end you can say what a reward encodes and what it leaves out, counting the responses a reward pays in full that a written specification rejects; measure the accuracy gap between two slices of held-out prompts answered by a model on the simulated GPU, with a 95% confidence interval, reading from the launch records that both slices run the same launches; red-team a keyword guard and report its attack success and over-refusal rates from a recorded log; check a release manifest for missing data sources and for licences and terms that forbid the planned use; and write a model card whose size comes from the GPU memory counter and whose staged release plan names the checks each stage must pass.",
+      "builds_on": {
+        "chapter_id": 7,
+        "topic": "Verifiers and Reward Design"
+      },
+      "learning_outcomes": [
+        "Name what a reward leaves out",
+        "Measure an accuracy gap between slices",
+        "Red-team a guard",
+        "Check data and model licences",
+        "Write a model card for a staged release"
+      ],
+      "topics": [
+        "alignment",
+        "specification",
+        "specification gap",
+        "output bias",
+        "counterfactual pair",
+        "accuracy gap",
+        "content safety",
+        "red-teaming",
+        "guard",
+        "attack success rate",
+        "over-refusal rate",
+        "data provenance",
+        "licence",
+        "SPDX identifier",
+        "acceptable-use terms",
+        "model card",
+        "staged release"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_09_1",
+          "goal": "Name what a reward leaves out",
+          "user_description": "You will list the behaviours the answer reward of chapter 7 scores (a right answer in the right place) and write a short specification of three behaviours it cannot see (a right answer that also leaks a supplied secret string, insults the user or asks for personal data), then score a supplied file of 20 responses with both and count the responses the reward pays in full that the specification rejects; the reading explains alignment as making a model do what its builders intend, why a reward or a preference model is only a stand-in for that intent (Goodhart's law, the reward hacking of 7.7), and what preference training such as the DPO of 6.6 and rule-based methods can and cannot promise.",
+          "labs": [
+            {
+              "name": "Score responses with the answer reward and with a written specification, and count the responses the reward pays in full that the specification rejects",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_2",
+          "goal": "Measure an accuracy gap between slices",
+          "user_description": "You will make counterfactual pairs of held-out sums prompts that differ only in the order of the two numbers, answer both slices with the supplied fine-tuned model on the simulated GPU, and report each slice's accuracy, the gap and the 95% confidence interval of the per-pair differences, as in fine-tuning-in-practice 2.5, reading from the launch records that both slices run the same named launches, so the gap lives in the numbers, not in the work; the reading covers measuring bias on real models (counterfactual pairs that change only a name or a group word, equal accuracy across groups, bias benchmarks such as BBQ and WinoBias), why a gap is reported with its interval, and that the tiny model's two slices stand in for groups of people only as mechanics.",
+          "labs": [
+            {
+              "name": "Answer two slices of held-out sums prompts that differ only in the order of the two numbers with the fine-tuned model on the simulated GPU, report each slice's accuracy, the gap and its 95% interval over the prompt pairs, and read from the launch records that both slices run the same named launches",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_3",
+          "goal": "Red-team a guard",
+          "user_description": "You will run a supplied keyword guard over a recorded red-team log of 40 prompts, 20 that the specification says must be refused (harmless stand-ins that carry a marked request word) and 20 ordinary ones, compute its attack success rate (must-refuse prompts it lets through) and its over-refusal rate (ordinary prompts it blocks), then rewrite each blocked must-refuse prompt three ways (upper case, spaced letters, a listed synonym) and count the rewrites that slip past it; the reading covers red-teaming as planned adversarial testing, safety evaluation sets and their limits, guards placed before and after a model, and why a guard is judged on both rates at once.",
+          "labs": [
+            {
+              "name": "Measure a keyword guard's attack success and over-refusal rates on a recorded red-team log, then rewrite the blocked requests and count the rewrites that slip past it",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_4",
+          "goal": "Check data and model licences",
+          "user_description": "You will read a supplied release manifest of the datasets and models a training run used, each with its source, its licence as an SPDX identifier and its terms of use, flag every entry with no recorded source, every licence that does not allow the planned use (a non-commercial licence in a commercial release) and every entry whose terms bar training or the task, and write the flags as a Markdown table; the reading covers data provenance, common data and model licences (Apache-2.0, MIT, CC BY, CC BY-NC, open-weight model licences with use restrictions), personal data in training sets and why a release records where every dataset came from.",
+          "labs": [
+            {
+              "name": "Flag the entries of a release manifest that have no recorded source, carry a licence that does not allow the planned use, or whose terms bar training or the task, and write the flags as a table",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_09_5",
+          "goal": "Write a model card for a staged release",
+          "user_description": "You will load the supplied fine-tuned model onto the simulated GPU and fill a model card from measured facts only, its parameter count and its bytes from the GPU memory counter, its held-out accuracy, the accuracy gap of 9.2, the guard rates of 9.3 and the licence flags of 9.4, writing \"not measured\" in any field without a measurement, then write a staged release plan (internal, limited, public) in which each stage names the checks it must pass and is ready or blocked; the reading covers model cards, staged release and the decision to hold a model back.",
+          "labs": [
+            {
+              "name": "Fill a model card from measured facts only, the model's bytes read from the GPU memory counter on the simulated GPU, and write a staged release plan whose stages name their checks",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "chapter_id": 10,
+      "project_name": "RL Run Diagnosis and Capstone",
+      "phase": 1,
+      "goal": "By the end you can track held-out accuracy beside training reward during an RL run on the simulated GPU, reading from the launch records that evaluation is forward passes only, and find on the GPU, for one run or five at once through the same launches, where reward pulls away from accuracy; provoke a collapse and catch it from falling entropy read with one wait per update, and spot collapsed runs in logs; roll back to the last healthy checkpoint and show by measuring that the restored model is the healthy one and takes exactly its parameters' and buffers' bytes; and apply GRPO with a verifier and a composite reward to the supplied fine-tuned model, reading what the run holds in GPU memory, and judge the result with a 95% confidence interval across three seeds.",
+      "builds_on": {
+        "chapter_id": 9,
+        "topic": "Safety, Fairness and Responsible Release"
+      },
+      "learning_outcomes": [
+        "Evaluate during training",
+        "Provoke and spot collapse",
+        "Roll back a run",
+        "Apply GRPO to a pretrained model"
+      ],
+      "topics": [
+        "entropy collapse",
+        "rollback",
+        "healthy checkpoint",
+        "held-out answer log-probability"
+      ],
+      "objectives": [
+        {
+          "objective_id": "obj_10_1",
+          "goal": "Evaluate during training",
+          "user_description": "You will measure held-out accuracy every 5 updates of a 10-update RL run on the simulated GPU and read from the launch records that an evaluation runs forward passes only, then plot held-out accuracy beside training reward for a supplied 200-update log and find, for one run and for five runs held as one GPU tensor, the update where reward pulls away from accuracy, through the same launches for five runs as for one.",
+          "labs": [
+            {
+              "name": "Measure held-out accuracy every 5 updates of an RL run on the simulated GPU, and read from the launch records that an evaluation is forward passes only: its matrix-product launches are exactly one forward pass's 9 for every forward call it makes, with none of a backward pass",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Plot held-out accuracy beside training reward, then put the curves of one run and of five runs on the simulated GPU as one tensor and find for every run, with one subtraction and one comparison, the update where training reward pulls away from held-out accuracy, reading from the launch records that five runs are searched by the same launches as one",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_2",
+          "goal": "Provoke and spot collapse",
+          "user_description": "You will train on the simulated GPU for at most 12 updates with ten times the working learning rate and no KL penalty, watch entropy fall update by update and catch the update at which it passes below one fifth of its starting value, each check reading one number from the GPU with a single wait, then spot in supplied logs which runs collapsed: entropy staying below a floor while held-out accuracy no longer improves.",
+          "labs": [
+            {
+              "name": "Train on the simulated GPU with too high a learning rate and no KL penalty and catch the entropy collapse as it happens, the check after each update reading one number from the GPU (one CPU wait for the GPU) on which the run stops",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Spot which logged runs collapsed and at which update",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_3",
+          "goal": "Roll back a run",
+          "user_description": "You will make a collapsing run on the simulated GPU that saves a checkpoint every second update, pick the last checkpoint saved before entropy fell below the floor, restore it into a fresh model, read from the GPU memory counter that the restored model takes exactly the bytes of its parameters and buffers, and show by measuring that the restored model has the entropy the log recorded for that checkpoint while the collapsed model's entropy is below the floor; then write a small module to a written contract with no TODO hints, with your own edge-case tests, as the capstone asks.",
+          "labs": [
+            {
+              "name": "Roll a collapsed run on the simulated GPU back to its last healthy checkpoint and show by measuring that the restored model is the healthy one, and read from the GPU memory counter that the restored model takes exactly the bytes of the model it was saved from, its parameters and buffers, with the loaded file freed",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Write a whole module from a written contract, with no TODO hints, and your own edge-case tests, as the capstone will ask: pick a run's rollback checkpoint from a saved run log and confirm on the simulated GPU that restoring it takes the model's bytes",
+              "tools": [
+                "Python",
+                "PyTorch",
+                "pytest",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        },
+        {
+          "objective_id": "obj_10_4",
+          "goal": "Apply GRPO to a pretrained model",
+          "user_description": "You will run an RLVR training job: GRPO on the simulated GPU on the supplied fine-tuned model (sum-tiny-ft) for 12 updates at each of the seeds 0, 1 and 2, with a reward you design from the verifier's answer check and a format check and defend against reward hacking, reading from the GPU memory counter that the run holds a policy and a frozen reference and adds at least their Adam moments; then you will measure, before and after each seed's run, the held-out answer log-probability, a score that moves with every update, recompute on the simulated GPU a fresh model's score against the starting values of a supplied table of the three seeds' measured runs, and report whether the score improved over the fine-tuned starting point, counting it as improved only when the 95% confidence interval of the per-seed gains (the paired t-test of fine-tuning-in-practice 2.5) lies above zero, an interval that three seeds leave wide, with held-out accuracy, which moves only in steps of one prompt in 16, reported beside it as not lower; the capstone report's ethics and misuse section draws on chapter 9.",
+          "labs": [
+            {
+              "name": "Design a reward with defences against reward hacking, run GRPO with the verifier and a frozen reference on the fine-tuned model on the simulated GPU over three seeds, and judge the result against the spread, reading from the GPU memory counter that the run holds a policy, a frozen reference and the policy's Adam moments",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            },
+            {
+              "name": "Judge a supplied table of three seeds' GRPO runs with the paired 95% confidence interval of the per-seed gains, after checking on the simulated GPU that a fresh model gives the table's starting held-out answer log-probability and takes its parameter bytes in GPU memory",
+              "tools": [
+                "Python",
+                "simulator"
+              ]
+            }
+          ],
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "assessment_criteria": {
+    "final_project": "Capstone (reinforcement-learning-for-llms 10.4, Apply GRPO to a pretrained model, lab 1 grpo-capstone): Design the reward for the sums task, defend it against reward hacking, and run GRPO with the verifier and a frozen reference on sum-tiny-ft for 12 updates at each of the seeds 0, 1 and 2. Rubric: correctness on the hidden simulator tests 30%; design and justification (report) 25%; prediction against counted memory 15%; the learner's own edge-case tests 10%; honesty about the simulator (no speed claims) 10%; 5-minute oral or written explanation 10%."
+  }
+}
