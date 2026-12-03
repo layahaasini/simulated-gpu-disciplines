@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="The agent loop: input (live job postings and the curriculum rules) feeds the agent, which is an LLM plus a deterministic harness exchanging prompts and structured JSON; the agent emits staged output; a human reviews only the flags and promotes; flagged findings loop back into the agent, and a weekly drift cron re-pulls today's market into the input.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#6366a8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .t  { font-family: Newsreader, 'Iowan Old Style', Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; }
+      .s  { font-family: Geist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 11px; }
+      .s2 { font-family: Geist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 10px; font-style: italic; }
+      .c  { font-family: Newsreader, 'Iowan Old Style', Georgia, 'Times New Roman', serif; font-size: 13.5px; font-style: italic; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="938" height="498" rx="12" fill="#fdfbf4" stroke="#e6e0d2"/>
+
+  <!-- input -->
+  <g>
+    <rect x="28" y="118" width="170" height="84" rx="8" fill="#f5f1e4" stroke="#525597"/>
+    <text class="t" x="113" y="146" text-anchor="middle" fill="#2f3052">input</text>
+    <text class="s" x="113" y="166" text-anchor="middle" fill="#525597">live job postings +</text>
+    <text class="s" x="113" y="182" text-anchor="middle" fill="#525597">the curriculum rules</text>
+  </g>
+  <line x1="200" y1="150" x2="232" y2="150" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- the agent: LLM + harness -->
+  <g>
+    <rect x="240" y="44" width="450" height="230" rx="10" fill="#eef0f7" stroke="#6366a8" stroke-width="1.5"/>
+    <text class="t" x="465" y="74" text-anchor="middle" fill="#2f3052" font-size="16">the agent &#8212; harness + LLM</text>
+
+    <rect x="262" y="96" width="190" height="152" rx="8" fill="#2f3052"/>
+    <text class="t" x="357" y="122" text-anchor="middle" fill="#fdfbf4">harness</text>
+    <text class="s" x="357" y="142" text-anchor="middle" fill="#b2b8dc">plain Python, deterministic;</text>
+    <text class="s" x="357" y="162" text-anchor="middle" fill="#b2b8dc">prompts in &#8594; staged JSON out</text>
+    <text class="s" x="357" y="182" text-anchor="middle" fill="#b2b8dc">gates: verify &#183; audit &#8212; exit 1</text>
+    <text class="s" x="357" y="202" text-anchor="middle" fill="#b2b8dc">seeded defects test the panel</text>
+    <text class="s" x="357" y="226" text-anchor="middle" fill="#b2b8dc">writes only agent/out/</text>
+
+    <rect x="476" y="96" width="190" height="152" rx="8" fill="#44467d"/>
+    <text class="t" x="571" y="122" text-anchor="middle" fill="#fdfbf4">LLM &#8212; Claude Opus</text>
+    <text class="s" x="571" y="142" text-anchor="middle" fill="#d6daec">all the judgment:</text>
+    <text class="s" x="571" y="160" text-anchor="middle" fill="#d6daec">research &#183; distill &#183; design</text>
+    <text class="s" x="571" y="178" text-anchor="middle" fill="#d6daec">lessons &#183; the review panel</text>
+    <text class="s" x="571" y="200" text-anchor="middle" fill="#d6daec">one tool: web search;</text>
+    <text class="s" x="571" y="216" text-anchor="middle" fill="#d6daec">no file-write, no git &#8212;</text>
+    <text class="s" x="571" y="232" text-anchor="middle" fill="#d6daec">it never touches the repo</text>
+
+    <line x1="454" y1="140" x2="472" y2="140" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+    <line x1="474" y1="205" x2="456" y2="205" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+  </g>
+  <line x1="692" y1="150" x2="718" y2="150" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- output -->
+  <g>
+    <rect x="724" y="118" width="188" height="84" rx="8" fill="#f5f1e4" stroke="#525597"/>
+    <text class="t" x="818" y="146" text-anchor="middle" fill="#2f3052">output</text>
+    <text class="s" x="818" y="166" text-anchor="middle" fill="#525597">evidence &#183; claims &#183; designs</text>
+    <text class="s" x="818" y="182" text-anchor="middle" fill="#525597">lessons + verdicts, staged</text>
+  </g>
+  <path d="M818 202 L818 391 L588 391" fill="none" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- human review -->
+  <g>
+    <rect x="360" y="356" width="220" height="70" rx="8" fill="#ffffff" stroke="#b2b8dc"/>
+    <text class="t" x="470" y="382" text-anchor="middle" fill="#1e1f34">human review</text>
+    <text class="s" x="470" y="400" text-anchor="middle" fill="#44467d">reads only the flags,</text>
+    <text class="s" x="470" y="414" text-anchor="middle" fill="#44467d">promotes into the repo</text>
+  </g>
+
+  <!-- inner loop: flags go back into the agent -->
+  <path d="M356 391 L218 391 L218 254 L236 254" fill="none" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+  <text class="s2" x="146" y="372" text-anchor="middle" fill="#44467d">flags loop back &#8212;</text>
+  <text class="s2" x="146" y="387" text-anchor="middle" fill="#44467d">regenerate, never hand-edit</text>
+
+  <!-- outer loop: the weekly drift cron re-pulls the market -->
+  <path d="M470 430 L470 456 L60 456 L60 206" fill="none" stroke="#6366a8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text class="s2" x="265" y="449" text-anchor="middle" fill="#44467d">weekly drift cron re-pulls today's market &#8212; the loop runs itself</text>
+
+  <text class="c" x="470" y="484" text-anchor="middle" fill="#44467d">Judgment runs on the model. Enforcement stays deterministic. A human promotes &#8212; then the loop runs again.</text>
+</svg>

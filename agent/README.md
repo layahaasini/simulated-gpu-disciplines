@@ -106,6 +106,38 @@ proposed analysis per discipline, and one JSON per generated lesson. The
 audit needs no key and runs anywhere. Generate lessons a few at a time and
 read them — the audit catches rule violations, not bad teaching.
 
+## Trust: narrowing the human gate
+
+Rules catch what rules can check; everything else used to need a human
+reading every artifact. The review stage (`review.py`) narrows that gate
+with two independent mechanisms per staged lesson:
+
+- **Blind re-solve** — a second pass takes the quiz without the answer
+  key; any disagreement with the key flags the question. Independent
+  re-derivation, the double-entry bookkeeping of quizzes.
+- **A two-reviewer panel** — a principal systems engineer briefed only on
+  correctness (recompute every number, check every lab contract) and a
+  principal GenAI education engineer briefed only on teaching quality.
+  Both return structured findings with severities, never prose.
+
+A lesson with no blockers and a clean solve is marked `promote`; anything
+else is `flag`, and a human looks at exactly the flagged points. The
+human's job shifts from reading everything to owning the promotion
+policy, spot-checking a sample of promoted lessons, and **calibrating the
+reviewers with seeded defects**: a planted wrong answer key must be
+caught, or the reviewer doesn't count.
+
+```
+python3 agent/review.py first-gpu-kernel 1.1 1.2   # review two lessons
+python3 agent/review.py --staged                   # review everything staged
+```
+
+Keeping the curriculum current is scheduled, not remembered: the
+`market-drift` workflow (.github/workflows/drift.yml) re-derives every
+role analysis from the live market weekly, verifies the fresh evidence,
+and audits the new claims against the committed routes — a red run means
+the industry moved, and names the claims it moved away from.
+
 ## Why the committed disciplines already pass
 
 `audit.py` with no flags audits the four committed `disciplines/*.json` —

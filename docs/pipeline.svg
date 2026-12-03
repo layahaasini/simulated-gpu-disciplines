@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 304" role="img" aria-label="The pipeline: live job postings feed research, distill, design and lessons stages; a deterministic audit and an evidence verifier gate everything before a human review promotes it.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 372" role="img" aria-label="The pipeline: live job postings feed research, distill, design and lessons stages; an evidence verifier, a deterministic audit and an automated review panel gate everything; a human promotes, reading only the flags; a survey measures market breadth and a weekly drift run re-derives everything from the live market.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M1 1 L8 5 L1 9" fill="none" stroke="#6366a8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <style>
       .t { font-family: Newsreader, 'Iowan Old Style', Georgia, 'Times New Roman', serif; font-size: 15px; font-weight: 600; }
-      .s { font-family: Geist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 11.5px; }
+      .s { font-family: Geist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 11px; }
       .c { font-family: Newsreader, 'Iowan Old Style', Georgia, 'Times New Roman', serif; font-size: 13.5px; font-style: italic; }
     </style>
   </defs>
-  <rect x="1" y="1" width="938" height="302" rx="12" fill="#fdfbf4" stroke="#e6e0d2"/>
+  <rect x="1" y="1" width="938" height="370" rx="12" fill="#fdfbf4" stroke="#e6e0d2"/>
 
-  <!-- top row: input + the four agent stages -->
+  <!-- top row: input + the four build stages (model judgment) -->
   <g>
     <rect x="28" y="36" width="160" height="58" rx="8" fill="#f5f1e4" stroke="#525597"/>
     <text class="t" x="108" y="62" text-anchor="middle" fill="#2f3052">live job postings</text>
@@ -46,25 +46,47 @@
   <line x1="292" y1="94" x2="292" y2="164" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
   <line x1="476" y1="94" x2="476" y2="164" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
   <line x1="660" y1="94" x2="660" y2="164" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
-  <path d="M844 94 L844 148 L720 148 L720 164" fill="none" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="844" y1="94" x2="844" y2="164" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
 
-  <!-- bottom row: the gates (solid ink-purple) and the human -->
+  <!-- gate row: verify + audit are deterministic (ink); review is model-run but adversarial (dusk) -->
   <g>
-    <rect x="212" y="170" width="160" height="58" rx="8" fill="#2f3052" stroke="#2f3052"/>
-    <text class="t" x="292" y="196" text-anchor="middle" fill="#fdfbf4">verify</text>
-    <text class="s" x="292" y="213" text-anchor="middle" fill="#b2b8dc">re-fetch every cited page</text>
+    <rect x="212" y="170" width="160" height="70" rx="8" fill="#2f3052" stroke="#2f3052"/>
+    <text class="t" x="292" y="194" text-anchor="middle" fill="#fdfbf4">verify</text>
+    <text class="s" x="292" y="212" text-anchor="middle" fill="#b2b8dc">re-fetch every cited page</text>
+    <text class="s" x="292" y="227" text-anchor="middle" fill="#b2b8dc">blocked &#8800; passed</text>
   </g>
   <g>
-    <rect x="420" y="170" width="320" height="58" rx="8" fill="#2f3052" stroke="#2f3052"/>
-    <text class="t" x="580" y="196" text-anchor="middle" fill="#fdfbf4">deterministic audit</text>
-    <text class="s" x="580" y="213" text-anchor="middle" fill="#b2b8dc">no claim without a lab &#8212; plain Python, offline, exit 1</text>
+    <rect x="420" y="170" width="260" height="70" rx="8" fill="#2f3052" stroke="#2f3052"/>
+    <text class="t" x="550" y="194" text-anchor="middle" fill="#fdfbf4">deterministic audit</text>
+    <text class="s" x="550" y="212" text-anchor="middle" fill="#b2b8dc">every stage's rules, machine-checked</text>
+    <text class="s" x="550" y="227" text-anchor="middle" fill="#b2b8dc">plain Python, offline, exit 1</text>
   </g>
   <g>
-    <rect x="772" y="170" width="152" height="58" rx="8" fill="#ffffff" stroke="#b2b8dc"/>
-    <text class="t" x="848" y="196" text-anchor="middle" fill="#1e1f34">human review</text>
-    <text class="s" x="848" y="213" text-anchor="middle" fill="#44467d">promotes or rejects</text>
+    <rect x="704" y="170" width="220" height="70" rx="8" fill="#44467d" stroke="#44467d"/>
+    <text class="t" x="814" y="194" text-anchor="middle" fill="#fdfbf4">review</text>
+    <text class="s" x="814" y="212" text-anchor="middle" fill="#d6daec">blind quiz re-solve + 2-reviewer panel</text>
+    <text class="s" x="814" y="227" text-anchor="middle" fill="#d6daec">calibrated with seeded defects</text>
   </g>
-  <line x1="744" y1="199" x2="768" y2="199" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
 
-  <text class="c" x="470" y="272" text-anchor="middle" fill="#44467d">Judgment runs on the model. Enforcement stays deterministic. A human promotes.</text>
+  <!-- bottom row: breadth sidecar, scheduled drift, and the narrowed human gate -->
+  <line x1="108" y1="94" x2="108" y2="262" stroke="#6366a8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+  <g>
+    <rect x="28" y="268" width="160" height="58" rx="8" fill="#f5f1e4" stroke="#525597" stroke-dasharray="5 4"/>
+    <text class="t" x="108" y="292" text-anchor="middle" fill="#2f3052">survey &#8212; breadth</text>
+    <text class="s" x="108" y="310" text-anchor="middle" fill="#525597">% of 60+ postings per tool</text>
+  </g>
+  <line x1="490" y1="266" x2="490" y2="246" stroke="#6366a8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+  <g>
+    <rect x="280" y="268" width="340" height="58" rx="8" fill="#f5f1e4" stroke="#525597" stroke-dasharray="5 4"/>
+    <text class="t" x="450" y="292" text-anchor="middle" fill="#2f3052">weekly drift run &#8212; CI cron</text>
+    <text class="s" x="450" y="310" text-anchor="middle" fill="#525597">re-derive from today's market; red = the industry moved</text>
+  </g>
+  <line x1="814" y1="244" x2="814" y2="262" stroke="#6366a8" stroke-width="1.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="704" y="268" width="220" height="58" rx="8" fill="#ffffff" stroke="#b2b8dc"/>
+    <text class="t" x="814" y="292" text-anchor="middle" fill="#1e1f34">human review</text>
+    <text class="s" x="814" y="310" text-anchor="middle" fill="#44467d">promotes &#8212; reading only the flags</text>
+  </g>
+
+  <text class="c" x="470" y="354" text-anchor="middle" fill="#44467d">Judgment runs on the model. Enforcement stays deterministic. A human promotes &#8212; now reading only the flags.</text>
 </svg>
