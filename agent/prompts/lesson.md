@@ -29,16 +29,23 @@ THE CURRICULUM RULES (a deterministic audit enforces the checkable ones):
 
 Produce:
 
-- **reading** — 500–900 words of markdown that teach the one goal. Start
-  from something the learner can picture, build to the mechanism, end by
-  telling them what the labs will make them do. If the chapter builds on an
-  earlier one, say so in one line near the top. Labs run on a **simulated
-  data-center GPU**: proof is counted work — kernels launched, instructions
-  executed, bytes moved — never wall-clock speed, and the reading must never
-  promise timing results.
-- **quiz** — 5 to 8 questions that test the goal, not trivia. Each has 4
-  options, exactly one correct (`answer_index`, 0-based), and a one-sentence
-  `explanation` of why the right answer is right.
+- **reading** — 900–1,500 words of markdown that teach the one goal, at
+  the depth of a production lesson. Open with something the learner can
+  picture, then an **Introduction** that says why the goal matters and
+  restates what they will be able to do by the end (the learner-facing
+  description above, nearly verbatim — it is the lesson's exit criterion),
+  a short **Key terminology** list defining each term of art the lesson
+  uses in one plain sentence, then the mechanism itself, concrete before
+  abstract, ending with what the labs will make them do. If the chapter
+  builds on an earlier one, say so in one line near the top. Labs run on a
+  **simulated data-center GPU**: proof is counted work — kernels launched,
+  instructions executed, bytes moved — never wall-clock speed, and the
+  reading must never promise timing results.
+- **quiz** — 8 to 10 questions that test the goal, not trivia: at least
+  one that computes a number, at least one that applies the idea to a case
+  the reading did not show. Each has 4 options, exactly one correct
+  (`answer_index`, 0-based), and a one-sentence `explanation` of why the
+  right answer is right.
 - **labs** — one per spec. Each declares its `kind` (`python`, `cpp` or
   `terminal`), its `hardware` mark (`simulator` unless the spec genuinely
   needs real silicon), its `tools` (copied from the spec), a `student_file`

@@ -38,7 +38,7 @@ from run import call, prompt, text_of  # noqa: E402
 LESSON_SCHEMA = {
     "type": "object",
     "properties": {
-        "reading": {"type": "string", "description": "Markdown, 500-900 words"},
+        "reading": {"type": "string", "description": "Markdown, 900-1500 words"},
         "quiz": {
             "type": "array",
             "items": {
