@@ -323,7 +323,7 @@ def audit_lesson(course: str, ch_no: int, lesson_no: int, data: dict) -> list:
     for i, q in enumerate(quiz, start=1):
         if not 3 <= len(q["options"]) <= 5:
             errors.append(f"quiz q{i}: {len(q['options'])} options (must be 3-5)")
-        elif not 0 <= q["answer_index"] < len(q["options"]):
+        if not 0 <= q["answer_index"] < len(q["options"]):
             errors.append(f"quiz q{i}: answer_index out of range")
 
     # Labs: one per spec in the outline, same tools, valid kind and mark.
