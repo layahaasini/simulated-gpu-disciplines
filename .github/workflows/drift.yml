@@ -1,0 +1,47 @@
+# Weekly drift check: has the hiring market moved away from the committed
+# curriculum? Re-runs research + distill against today's postings, then
+# audits the fresh claims against the committed routes. A red run means
+# drift worth a human look, not a broken build.
+#
+# Needs the ANTHROPIC_API_KEY repository secret. Each run costs a few
+# dollars of API usage; the schedule keeps it to once a week.
+name: market-drift
+on:
+  schedule:
+    - cron: "0 17 * * 1" # Mondays 9am PT
+  workflow_dispatch: {}
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic
+
+      - name: Offline gates on the committed curriculum
+        run: |
+          python3 tools/validate.py
+          python3 agent/audit.py
+
+      - name: Re-derive the role analyses from today's market
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 agent/run.py
+
+      - name: Verify fresh evidence against the live pages
+        run: python3 agent/verify.py
+
+      - name: Audit fresh claims against the committed routes (drift signal)
+        run: python3 agent/audit.py --proposed
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drift-${{ github.run_id }}
+          path: |
+            agent/evidence/
+            agent/out/
